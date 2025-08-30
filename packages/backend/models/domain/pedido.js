@@ -54,6 +54,11 @@ export class Pedido{
     getHistorialEstados(){
         return this.historialEstados;
     }
+
+    getVendedor()
+    {
+        return this.items[0].producto.getVendedor()
+    }
     
     setId(nuevoId){
         this.id = nuevoId

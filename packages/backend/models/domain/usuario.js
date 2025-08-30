@@ -11,6 +11,10 @@ export class Usuario
         this.tipo = tipo;
         this.fechaAlta = fechaAlta;
     }
+
+    serNotificado(notificacion){
+        //TODO
+    }
     
     /* No sé si sean necesarios
     // De momento los getters y setters los implemento de forma manual

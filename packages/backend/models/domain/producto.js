@@ -16,7 +16,9 @@ this.stock=stock;
 this.fotos=fotos;
 this.activo=activo;
 }
-
+getVendedor(){
+return this.vendedor
+}
 estaDisponible(cantidad) {
     return cantidad <= this.stock
 }
