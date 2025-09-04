@@ -20,15 +20,15 @@ export class FactoryNotification{
     //to do: ver de internacionalizar mensajes (
     MensajeSegunEstadoPedido(pedido){
         switch(pedido.estado){
-           case EstadoPedido.PENDIENTE: {
-            return 'Nuevo pedido - Id: ${pedido.id} - Comprador: ${pedido.comprador} - Items: ${pedido.getItems} - Dirección de Entrega: ${pedido.direccionEntrega}'
-           }
-           case EstadoPedido.ENVIADO: {
-            return 'El pedido ${pedido.id} fue enviado'
-           }
-           case EstadoPedido.CANCELADO: {
-            return 'El pedido ${pedido.id} fue cancelado'
-           }
+           case EstadoPedido.PENDIENTE: 
+            return `Nuevo pedido - Id: ${pedido.id} - Comprador: ${pedido.comprador} - Items: ${pedido.getItems} - Dirección de Entrega: ${pedido.direccionEntrega}`
+        
+           case EstadoPedido.ENVIADO: 
+            return `El pedido ${pedido.id} fue enviado`
+           
+           case EstadoPedido.CANCELADO: 
+            return `El pedido ${pedido.id} fue cancelado`
+           
         }
     }
 
