@@ -1,8 +1,12 @@
 import { EstadoPedido } from "./estadoPedido";
 import { Pedido } from "./pedido";
 import { direccionEntrega } from "./direccionEntrega";
+import { messages } from "./messages";
 
 export class FactoryNotification{
+    constructor(lang='es'){
+        this.lang = lang;
+    }
 
     crearSegunPedido(pedido){
               
@@ -20,16 +24,18 @@ export class FactoryNotification{
     //to do: ver de internacionalizar mensajes (
     MensajeSegunEstadoPedido(pedido){
         switch(pedido.estado){
-           case EstadoPedido.PENDIENTE: 
-            return `Nuevo pedido - Id: ${pedido.id} - Comprador: ${pedido.comprador} - Items: ${pedido.getItems} - Dirección de Entrega: ${pedido.direccionEntrega}`
-        
-           case EstadoPedido.ENVIADO: 
-            return `El pedido ${pedido.id} fue enviado`
-           
-           case EstadoPedido.CANCELADO: 
-            return `El pedido ${pedido.id} fue cancelado`
-           
-        }
+            case EstadoPedido.PENDIENTE:
+                return messages[this.lang].pedido.pendiente(pedido);
+
+            case EstadoPedido.ENVIADO:
+                return messages[this.lang].pedido.enviado(pedido);
+
+            case EstadoPedido.CANCELADO:
+                return messages[this.lang].pedido.cancelado(pedido);
+
+            default:
+      return messages[lang].pedido.desconocido(pedido);
+  }
     }
 
     DestinatarioSegunEstadoPedido(pedido){
@@ -40,10 +46,14 @@ export class FactoryNotification{
         case EstadoPedido.CANCELADO: {
             return pedido.getVendedor()
         }
-        case EstadoPedido.PEDIENTE: {
+        case EstadoPedido.PENDIENTE: {
             return pedido.getVendedor()
         }
         }
+    }
+
+    setLang(lang){
+        this.lang = lang;
     }
 
 }

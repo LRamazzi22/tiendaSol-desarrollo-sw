@@ -3,7 +3,7 @@ import {categoria} from "./categoria"
 import {moneda} from "./moneda"
 
 export class Producto{
-constructor(id, vendedor, titulo, descripcion, categorias, precio, moneda, stock, fotos, activo){
+constructor(id, vendedor, titulo, descripcion, categorias = [], precio, moneda, stock, fotos = [], activo){
 
 this.id = id;
 this.vendedor=vendedor

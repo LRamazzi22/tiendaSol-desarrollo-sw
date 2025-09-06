@@ -7,14 +7,14 @@ import { direccionEntrega } from "./direccionEntrega";
 
 
 export class Pedido{
-    constructor(id,comprador,items,total,moneda,direccionEntrega,estado,fechaCreacion,historialEstados){
+    constructor(id,comprador,items=[],total,moneda,direccionEntrega,estado,fechaCreacion,historialEstados = []){
         this.id=id;
         this.comprador= comprador;
         this.items = items;
         this.total = total;
         this.moneda = moneda;
         this.direccionEntrega= direccionEntrega;
-        this.estado=estado
+        this.estado = estado
         this.fechaCreacion = fechaCreacion;
         this.historialEstados = historialEstados;
     }
