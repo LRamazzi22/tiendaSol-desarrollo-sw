@@ -11,11 +11,8 @@ export class FactoryNotification{
     crearSegunPedido(pedido){
               
     let nuevaNotificacion = new Notificacion(
-        0, // harcodeado mientras no se tenga base de datos
         this.DestinatarioSegunEstadoPedido(pedido),
         this.MensajeSegunEstadoPedido(pedido),
-        TimeRanges.now(),
-        fechaLeida,
     )
 
     return nuevaNotificacion

@@ -3,18 +3,10 @@ import {categoria} from "./categoria"
 import {moneda} from "./moneda"
 
 export class Producto{
-constructor(id, vendedor, titulo, descripcion, categorias = [], precio, moneda, stock, fotos = [], activo){
-
-this.id = id;
-this.vendedor=vendedor
-this.titulo=titulo;
-this.descripcion=descripcion;
-this.categorias=categorias;
-this.precio=precio;
-this.moneda=moneda;
-this.stock=stock;
-this.fotos=fotos;
-this.activo=activo;
+constructor( vendedor, titulo, descripcion){
+    this.vendedor=vendedor
+    this.titulo=titulo;
+    this.descripcion=descripcion;
 }
 getVendedor(){
 return this.vendedor
@@ -22,19 +14,18 @@ return this.vendedor
 estaDisponible(cantidad) {
     return cantidad <= this.stock
 }
-
+//agregarValidaciones, error si es menor a 0
+//Nunca valido, reduzco directamente
 reducirStock(cantidad){
     this.setStock(Math.max(this.stock - cantidad, 0));
 }
 
 aumentarCantidad(cantidad){
     this.setStock(this.stock + cantidad)
-    return
 }
 
 setStock(cantidad){
     this.stock = cantidad
-    return
 }
 
 }

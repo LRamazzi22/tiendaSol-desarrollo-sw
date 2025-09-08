@@ -7,16 +7,13 @@ import { direccionEntrega } from "./direccionEntrega";
 
 
 export class Pedido{
-    constructor(id,comprador,items=[],total,moneda,direccionEntrega,estado,fechaCreacion,historialEstados = []){
-        this.id=id;
+    constructor(comprador,moneda,direccionEntrega,estado,fechaCreacion){
         this.comprador= comprador;
-        this.items = items;
-        this.total = total;
         this.moneda = moneda;
         this.direccionEntrega= direccionEntrega;
         this.estado = estado
         this.fechaCreacion = fechaCreacion;
-        this.historialEstados = historialEstados;
+        
     }
 
     getId(){
@@ -94,14 +91,14 @@ export class Pedido{
     }
 
     calcularTotal(){
-        return this.items.reduce((acumulador, item) => acumulador + item.subtotal(), 0);
+        total = this.items.reduce((acumulador, item) => acumulador + item.subtotal(), 0);
     }
-
+//agregar validaciones de estado, el estado no tiene que ser una lista. 
     actualizarEstado(nuevoEstado, usuario, motivo){
         const estadoGenerado = new CambioEstadoPedido(Date.now(),nuevoEstado,usuario, motivo);
         this.historialEstados.push(estadoGenerado);
     }
-
+//cambiar el nombre de consultar stock
     validarStock(){
         return all.items.every(item => item.consultarStock())
     }
