@@ -2,16 +2,13 @@ import { TipoUsuario } from "./tipoUsuario.js"
 
 export class Usuario
 {
-    constructor(nombre, email, telefono, tipo, fechaAlta)
+    constructor(nombre, email, telefono, tipo)
     {
         this.nombre = nombre;
         this.email = email;
         this.telefono = telefono;
         this.tipo = tipo;
-        this.fechaAlta = fechaAlta;
+        this.fechaAlta = new Date();
     }
 
-    serNotificado(notificacion){
-        //TODO
-    }
 }

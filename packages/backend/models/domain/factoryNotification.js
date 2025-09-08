@@ -18,7 +18,6 @@ export class FactoryNotification{
     return nuevaNotificacion
     }
 
-    //to do: ver de internacionalizar mensajes (
     MensajeSegunEstadoPedido(pedido){
         switch(pedido.estado){
             case EstadoPedido.PENDIENTE:
