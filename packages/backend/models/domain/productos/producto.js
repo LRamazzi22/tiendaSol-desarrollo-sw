@@ -1,6 +1,6 @@
-import {usuario} from "./usuario";
-import {categoria} from "./categoria"
-import {moneda} from "./moneda"
+import { Usuario } from "../usuarios/usuario";
+import { Categoria } from "./categoria";
+import {Moneda} from "./moneda"
 
 export class Producto{
 constructor( vendedor, titulo, descripcion){

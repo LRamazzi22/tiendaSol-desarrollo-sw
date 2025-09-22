@@ -1,7 +1,7 @@
 import { EstadoPedido } from "./estadoPedido"
 import { CambioEStadoPedido } from "./cambioEstadoPedido"
-import { Moneda} from "./moneda";
-import { Usuario } from "./usuario";
+import { Moneda} from "../productos/moneda";
+import { Usuario } from "../usuarios/usuario";
 import { ItemPedido } from "./itemPedido";
 import { direccionEntrega } from "./direccionEntrega";
 

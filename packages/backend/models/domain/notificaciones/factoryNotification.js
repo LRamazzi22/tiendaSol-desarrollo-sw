@@ -1,6 +1,6 @@
-import { EstadoPedido } from "./estadoPedido";
-import { Pedido } from "./pedido";
-import { direccionEntrega } from "./direccionEntrega";
+import { EstadoPedido } from "../pedidos/estadoPedido";
+import { Pedido } from "../pedidos/pedido";
+import { direccionEntrega } from "../pedidos/direccionEntrega";
 import { messages } from "./messages";
 
 export class FactoryNotification{

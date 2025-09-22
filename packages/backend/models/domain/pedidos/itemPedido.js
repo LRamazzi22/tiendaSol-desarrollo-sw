@@ -1,4 +1,4 @@
-import {producto} from "./producto"
+import {Producto} from "../productos/producto"
 
 export class ItemPedido {
 
