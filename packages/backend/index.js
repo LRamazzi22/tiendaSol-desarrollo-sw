@@ -1,6 +1,14 @@
-import "dotenv/config";
+import dotenv from "dotenv";
 import express from "express";
 import cors from "cors";
+
+import { Server } from "../../server.js";
+import routes from "./routes/routes.js";
+import { ProductoController } from "./controllers/productoController.js";
+import { ProductoService } from "./services/productoService.js";
+import { ProductoRepository } from "./models/repositories/productoRepository.js";
+
+dotenv.config();
 
 const app = express();
 app.use(express.json());
@@ -16,7 +24,16 @@ app.get("/health", (req, res) => {
   res.json({ message: "OK" });
 });
 
-app.listen(process.env.SERVER_PORT, () => {
-  console.log(`Backend escuchando en puerto ${process.env.SERVER_PORT}`);
-});
 
+const port = process.env.SERVER_PORT || 3001;
+const server = new Server(app, port);
+
+const productoRepository = new ProductoRepository();
+const productoService = new ProductoService(productoRepository); 
+const productoController = new ProductoController(productoService);
+
+server.setController(ProductoController, productoController);
+
+routes.forEach(route => server.addRoute(route));
+server.configureRoutes();
+server.launch();
