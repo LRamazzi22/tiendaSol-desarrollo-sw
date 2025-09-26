@@ -1,0 +1,24 @@
+import express from "express";
+import { ProductoController } from "../controllers/ProductoController.js";
+
+const path = "/productos";
+
+export default function productoRoutes(getController) {
+    const router = express.Router();
+
+    // agregar producto
+    router.post(path, (req, res, next) => {
+        getController(ProductoController).crearProducto(req, res, next)
+    });
+
+    router.delete(path, (req, res, next) => {
+        getController(ProductoController).eliminarProducto(req, res, next)
+    });
+
+    router.patch(path + "/stock", (req, res, next) => {
+        getController(ProductoController).agregarStock(req, res, next)
+    });
+
+
+    return router;
+}

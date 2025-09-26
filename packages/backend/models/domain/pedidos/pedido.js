@@ -1,105 +1,109 @@
-import { EstadoPedido } from "./estadoPedido"
-import { CambioEStadoPedido } from "./cambioEstadoPedido"
-import { Moneda} from "../productos/moneda";
-import { Usuario } from "../usuarios/usuario";
-import { ItemPedido } from "./itemPedido";
-import { direccionEntrega } from "./direccionEntrega";
+import { EstadoPedido } from "./estadoPedido.js";
+import { CambioEstadoPedido } from "./cambioEstadoPedido.js";
 
+export class Pedido {
 
-export class Pedido{
-    constructor(comprador,moneda,direccionEntrega,estado,fechaCreacion){
-        this.comprador= comprador;
+    id;
+    total; // calculado
+    constructor(comprador, moneda, direccionEntrega, items) { // actualizamos constructor
+        this.comprador = comprador;
+        this.items = items; // empieza vacío, se los agregamos dsp
         this.moneda = moneda;
-        this.direccionEntrega= direccionEntrega;
-        this.estado = estado
-        this.fechaCreacion = fechaCreacion;
-        
+        this.direccionEntrega = direccionEntrega;
+        this.estado = EstadoPedido.PENDIENTE;
+        this.fechaCreacion = new Date();
+        this.historialEstados = []; // empieza vacío
     }
 
-    getId(){
+    agregarItem(item) {
+        this.items.push(item);
+    }
+
+    getId() {
         return this.id;
     }
 
-    getComprador(){
+    getComprador() {
         return this.comprador;
     }
 
-    getItems(){
+    getItems() {
         return this.items;
     }
 
-    getTotal(){
+    getTotal() {
         return this.total;
     }
 
-    getMoneda(){
+    getMoneda() {
         return this.moneda;
     }
 
-    getDireccionEntrega(){
+    getDireccionEntrega() {
         return this.direccionEntrega;
     }
 
-    getEstado(){
+    getEstado() {
         return this.estado;
     }
 
-    getFechaCreacion(){
+    getFechaCreacion() {
         return this.fechaCreacion;
     }
 
-    getHistorialEstados(){
+    getHistorialEstados() {
         return this.historialEstados;
     }
 
-    getVendedor()
-    {
+    getVendedor() {
         return this.items[0].producto.getVendedor()
     }
-    
-    setId(nuevoId){
+
+    setId(nuevoId) {
         this.id = nuevoId
         return
     }
 
-    setComprador(nuevoComprador){
+    setComprador(nuevoComprador) {
         this.comprador = nuevoComprador;
     }
 
-    setItems(nuevosItems){
+    setItems(nuevosItems) {
         this.items = nuevosItems;
     }
 
-    setTotal(nuevoTotal){
-        this.total= nuevoTotal;
+    setTotal(nuevoTotal) {
+        this.total = nuevoTotal;
     }
 
-    setMoneda(nuevaMoneda){
-        this.moneda= nuevaMoneda;
+    setMoneda(nuevaMoneda) {
+        this.moneda = nuevaMoneda;
     }
 
-    setDireccionEntrega(nuevaDireccion){
-        this.direccionEntrega= nuevaDireccion;
+    setDireccionEntrega(nuevaDireccion) {
+        this.direccionEntrega = nuevaDireccion;
     }
 
-    setEstado(nuevoEstado){
+    setEstado(nuevoEstado) {
         this.estado = nuevoEstado;
     }
 
-    setFechaCreacion(nuevaFecha){
+    setFechaCreacion(nuevaFecha) {
         this.fechaCreacion = nuevaFecha;
     }
 
-    calcularTotal(){
-        total = this.items.reduce((acumulador, item) => acumulador + item.subtotal(), 0);
-    }
-//agregar validaciones de estado, el estado no tiene que ser una lista. 
-    actualizarEstado(nuevoEstado, usuario, motivo){
-        const estadoGenerado = new CambioEstadoPedido(Date.now(),nuevoEstado,usuario, motivo);
-        this.historialEstados.push(estadoGenerado);
-    }
-//cambiar el nombre de consultar stock
-    validarStock(){
+    calcularTotal() {
+            total = this.items.reduce((acumulador, item) => acumulador + item.subtotal(), 0);
+
+        }
+        //agregar validaciones de estado, el estado no tiene que ser una lista. 
+    actualizarEstado(nuevoEstado, usuario, motivo) {
+            this.estado = nuevoEstado;
+            const estadoGenerado = new CambioEstadoPedido(Date.now(), nuevoEstado, usuario, motivo);
+            this.historialEstados.push(estadoGenerado);
+        }
+        //cambiar el nombre de consultar stock
+    validarStock() {
         return all.items.every(item => item.consultarStock())
     }
 

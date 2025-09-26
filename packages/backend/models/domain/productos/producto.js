@@ -1,31 +1,47 @@
-import { Usuario } from "../usuarios/usuario";
-import { Categoria } from "./categoria";
-import {Moneda} from "./moneda"
+export class Producto {
+    id;
+    constructor(vendedor, titulo, descripcion, precio, moneda) {
+        this.vendedor = vendedor
+        this.titulo = titulo;
+        this.descripcion = descripcion;
+        this.precio = precio;
+        this.moneda = moneda;
+        this.stock = 0; // Tomé la decisión de setearlo dsp att: Lucas A.
+        this.categoria = [];
+        this.fotos = [];
+        this.activo = true; // por default empieza activo
+    }
 
-export class Producto{
-constructor( vendedor, titulo, descripcion){
-    this.vendedor=vendedor
-    this.titulo=titulo;
-    this.descripcion=descripcion;
-}
-getVendedor(){
-return this.vendedor
-}
-estaDisponible(cantidad) {
-    return cantidad <= this.stock
-}
-//agregarValidaciones, error si es menor a 0
-//Nunca valido, reduzco directamente
-reducirStock(cantidad){
-    this.setStock(Math.max(this.stock - cantidad, 0));
-}
+    setStock(stockNuevo) {
+        this.stock = stockNuevo; // A validar
+    }
 
-aumentarCantidad(cantidad){
-    this.setStock(this.stock + cantidad)
-}
+    sumarStock(stockAdicional) {
+        this.stock += stockAdicional;
+    }
 
-setStock(cantidad){
-    this.stock = cantidad
-}
+    eliminarProducto() {
+        this.activo = false;
+    }
+
+    getVendedor() {
+        return this.vendedor
+    }
+    estaDisponible(cantidad) {
+            return cantidad <= this.stock
+        }
+        //agregarValidaciones, error si es menor a 0
+        //Nunca valido, reduzco directamente
+    reducirStock(cantidad) {
+        this.setStock(Math.max(this.stock - cantidad, 0));
+    }
+
+    aumentarCantidad(cantidad) {
+        this.setStock(this.stock + cantidad)
+    }
+
+    setStock(cantidad) {
+        this.stock = cantidad
+    }
 
 }

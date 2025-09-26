@@ -1,0 +1,50 @@
+import { ProductoService } from "../services/ProductoService.js";
+import { NotFoundError } from "../errors/NotFoundError.js";
+import { Producto } from "../models/domain/productos/producto.js";
+
+export class ProductoController {
+    constructor(productoService) {
+        this.productoService = productoService;
+    }
+
+    async crearProducto(req, res, next) {
+        try {
+            const productoCreado = await this.productoService.crearProducto(req.body);
+
+            if (productoCreado === null) {
+                return res.status(400).json({ error: "No se pudo crear el pedido" });
+            }
+            return res.status(201).json(productoCreado);
+        } catch (err) {
+            next(err); // propaga el error al middleware
+        }
+    }
+
+    async agregarStock(req, res, next) {
+        try {
+            const productoModificado = await this.productoService.agregarStock(req.params.id, req.body);
+
+            if (productoModificado === null) {
+                return res.status(400).json({ error: "No se pudo agregar stock" });
+            }
+            return res.status(201).json(productoModificado);
+        } catch (err) {
+            next(err); // propaga el error al middleware
+        }
+    }
+
+    async eliminarProducto(req, res, next) {
+        try {
+            const productoEliminado = await this.productoService.eliminarProducto(req.params.id);
+            if (productoEliminado === null) {
+                return res.status(404).json({ error: "Producto no encontrado" });
+            }
+            return res.status(200).json(productoEliminado);
+        } catch (err) {
+            next(err); // propaga el error al middleware
+        }
+    }
+
+
+
+}
