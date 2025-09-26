@@ -11,20 +11,25 @@ export class ProductoRepository{
     // Provisional hasta ver Mongo
     static productoPath= path.join(__dirname, "../../data/productos.json")
 
-    async buscarPorVendedor(idVendedor, page = 1, limit = 10) {
+    async buscarPorVendedor(idVendedor, page = 1, limit = 10, filtros) {
     try {
       const data = await fs.readFile(ProductoRepository.productoPath, "utf-8");
       const productosJson = JSON.parse(data);
-
+     
       // Filtrar por vendedor
-      const filtrados = productosJson.filter(
+      const productosFiltrados = productosJson.filter(
         p => Number(p.vendedorId) === Number(idVendedor)
       );
-      if (filtrados.length === 0) return null;
 
+      let productosFiltradosFinal = productosFiltrados;
+
+      if (productosFiltrados.length === 0) return null;
+      if(filtros != null){
+         productosFiltradosFinal = await this.buscarConFiltros(filtros, productosFiltrados)
+      }
       // Paginacion
       const offset = (page - 1) * limit;
-      const paginados = filtrados.slice(offset, offset + Number(limit));
+      const paginados = productosFiltradosFinal.slice(offset, offset + Number(limit));
 
       // Mapear a instancias de Producto
       const productos = paginados.map(p => {
@@ -38,7 +43,7 @@ export class ProductoRepository{
       });
 
       return {
-        total: filtrados.length,
+        total: productosFiltradosFinal.length,
         page: Number(page),
         limit: Number(limit),
         data: productos
@@ -47,5 +52,61 @@ export class ProductoRepository{
       console.error("Error leyendo productos:", error);
       return null;
     }
+  }
+
+  async buscarConFiltros(filtros, productos){
+    
+      const {maxPrice} = filtros;
+      const {minPrice} = filtros;
+      const {nombre} = filtros;
+      const {categoria} = filtros;
+      const {descripcion} = filtros;
+      const {orden} = filtros;
+    let productosADevolver = productos
+
+    if(maxPrice) {
+        productosADevolver = this.precioMenorQue(maxPrice, productosADevolver)
+    }
+    if(minPrice) {
+        productosADevolver = this.precioMayorQue(minPrice, productosADevolver)
+    }
+    if(nombre) {
+        productosADevolver = this.FindByName(nombre, productosADevolver)
+    }
+    if(categoria) {
+        productosADevolver = this.FindByCategoria(categoria, productosADevolver)
+    }
+    if(descripcion) {
+        productosADevolver = this.FindByDescripcion(descripcion, productosADevolver)
+    }
+    if(orden){
+      switch (orden){
+        case 'asc': 
+          return productosADevolver.sort((a, b) => a.precio - b.precio);
+        case 'desc': 
+          return productosADevolver.sort((a, b) => b.precio - a.precio);
+        default:
+          throw new Error(400,"El orden es invalido");
+      }
+    }
+
+    return productosADevolver
+    
+  }
+
+  precioMenorQue(precioMaximo, productos) {
+        return productos.filter(p => p.precio < precioMaximo)
+    }
+  precioMayorQue(precioMinimo, productos) {
+        return productos.filter(p => p.precio > precioMinimo)
+    }
+  FindByName(nombre, productos) {
+        return productos.filter(p => String(p.titulo).toLowerCase().includes(String(nombre).toLowerCase()))
+    }
+  FindByCategoria(categoria, productos) {
+        return productos.filter(p => String(p.categoria).toLowerCase().includes(String(categoria).toLowerCase()))
+    }
+  FindByDescripcion(descripcion, productos) {
+        return productos.filter(p => String(p.descripcion).toLowerCase().includes(String(descripcion).toLowerCase()))
   }
 }

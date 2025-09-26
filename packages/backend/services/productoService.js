@@ -3,7 +3,9 @@ export class ProductoService{
         this.productoRepository = productoRepository
     }
 
-    async buscarPorVendedor(idVendedor, page, limit){
-        return await this.productoRepository.buscarPorVendedor(idVendedor, page, limit);
+    async buscarPorVendedor(idVendedor, page, limit,filtros){
+        return await this.productoRepository.buscarPorVendedor(idVendedor, page, limit,filtros);
     }
+
+    
 }
