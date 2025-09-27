@@ -37,6 +37,7 @@ export class ProductoRepository{
         producto.precio = p.precio;
         producto.stock = p.stock;
         producto.moneda = p.moneda;
+        producto.cantidadVentas=p.cantidadVentas
         producto.categoria = Array.isArray(p.categoria) ? p.categoria : [p.categoria];
         producto.activo = p.activo;
         return producto;
@@ -85,8 +86,10 @@ export class ProductoRepository{
           return productosADevolver.sort((a, b) => a.precio - b.precio);
         case 'desc': 
           return productosADevolver.sort((a, b) => b.precio - a.precio);
+        case 'ventas':
+          return productosADevolver.sort((a, b) => b.cantidadVentas - a.cantidadVentas);
         default:
-          throw new Error(400,"El orden es invalido");
+          throw new Error("Inserte un orden valido");
       }
     }
 
