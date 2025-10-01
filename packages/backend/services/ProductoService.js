@@ -15,7 +15,7 @@ export class ProductoService {
         producto.setStock(data.stock);
         this.productoRepository.save(producto);
         return producto;
-
+        //No es necesario tener un stock inicial
     }
 
     async agregarStock(idProducto, cantidad) {

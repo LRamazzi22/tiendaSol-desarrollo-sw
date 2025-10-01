@@ -32,19 +32,27 @@ export class PedidoService {
             data.pais
         );
 
+        console.log(data.items);
         const itemsPedidos = await Promise.all(
+
             data.items.map(async({ idProducto, cantidad }) => {
+
                 const producto = await validarProductoEncontrado(idProducto, this.productoRepository);
+
+                if (!producto.estaDisponible(cantidad)) {
+                    throw new Error(`El producto ${producto.titulo} no tiene stock suficiente`);
+                }
+                producto.reducirStock(cantidad);
                 return new ItemPedido(producto, cantidad);
-            })
-        );
+
+            }));
 
         const pedidoNuevo = new Pedido(comprador, Moneda[data.monedaCodigo], direccionEntrega, itemsPedidos);
 
         await this.pedidoRepository.save(pedidoNuevo);
 
         const notificacion = this.factoryNotificacion.crearSegunPedido(pedidoNuevo);
-
+        //Guardar la notifiacacion en el repositorio correspondiente
         return pedidoNuevo;
     }
 
