@@ -7,6 +7,10 @@ import routes from "./routes/routes.js";
 import { ProductoController } from "./controllers/productoController.js";
 import { ProductoService } from "./services/productoService.js";
 import { ProductoRepository } from "./models/repositories/productoRepository.js";
+import { MongoDBClient } from "./config/database.js";
+import { UsuarioController } from "./controllers/usuarioController.js";
+import { UsuarioService } from "./services/usuarioService.js";
+import { UsuarioRepository } from "./models/repositories/usuarioRepository.js";
 
 dotenv.config();
 
@@ -28,12 +32,27 @@ app.get("/health", (req, res) => {
 const port = process.env.SERVER_PORT || 3001;
 const server = new Server(app, port);
 
-const productoRepository = new ProductoRepository();
-const productoService = new ProductoService(productoRepository); 
-const productoController = new ProductoController(productoService);
 
+//Repositories
+const productoRepository = new ProductoRepository();
+const usuarioRepository = new UsuarioRepository();
+
+//Services
+const productoService = new ProductoService(productoRepository); 
+const usuarioService = new UsuarioService(usuarioRepository); 
+
+//Controllers
+const productoController = new ProductoController(productoService);
+const usuarioController = new UsuarioController(usuarioService);
+
+//Registro de controllers
 server.setController(ProductoController, productoController);
+server.setController(UsuarioController, usuarioController);
+
 
 routes.forEach(route => server.addRoute(route));
 server.configureRoutes();
 server.launch();
+
+//Conexion a la base de mongo
+MongoDBClient.connect();

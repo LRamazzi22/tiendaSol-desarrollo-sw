@@ -1,15 +1,28 @@
-import fs from "node:fs/promises";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { ProductoModel } from "../../schemas/productoSchema.js";
 import { Producto } from "../domain/productos/producto.js";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
 export class ProductoRepository{
+  constructor(){
+    this.model = ProductoModel
+  }
 
-    // Provisional hasta ver Mongo
-    static productoPath= path.join(__dirname, "../../data/productos.json")
+  async save(producto){
+    const nuevoProducto = new this.model(producto)
+    return await nuevoProducto.save()
+  }
+
+  async deleteById(id){
+    return await this.model.findByIdAndDelete(id)
+  }
+
+  async updateStock(id, nuevoStock){
+    return await this.model.findByIdAndUpdate(id, { stock: nuevoStock }, { new: true });
+  }
+
+
+  //TODO: rehacer buscarPorVendedor
+
+  /* 
 
     async buscarPorVendedor(idVendedor, page = 1, limit = 10, filtros) {
     try {
@@ -111,5 +124,5 @@ export class ProductoRepository{
     }
   FindByDescripcion(descripcion, productos) {
         return productos.filter(p => String(p.descripcion).toLowerCase().includes(String(descripcion).toLowerCase()))
-  }
+  } */
 }
