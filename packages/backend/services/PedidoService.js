@@ -22,6 +22,13 @@ export class PedidoService {
     async crearPedido(data) {
         const comprador = await validarUsuarioEncontrado(data.compradorId, this.usuarioRepository);
 
+        if (comprador.tipo !== TipoUsuario.COMPRADOR) {
+            throw new Error("El usuario debe ser de tipo COMPRADOR para crear un pedido");
+        }
+        if (!data.items || data.items.length === 0) {
+            throw new Error("El pedido debe contener al menos un item");
+        }
+
         const direccionEntrega = new DireccionEntrega(
             data.calle,
             data.altura,
@@ -32,7 +39,7 @@ export class PedidoService {
             data.pais
         );
 
-        console.log(data.items);
+        
         const itemsPedidos = await Promise.all(
 
             data.items.map(async({ idProducto, cantidad }) => {
@@ -60,36 +67,56 @@ export class PedidoService {
 
     async modificarEstadoPedido(pedidoId, motivo, nuevoEstado, usuarioId) {
 
-        const usuario = await validarUsuarioEncontrado(usuarioId, this.usuarioRepository);
+    const usuario = await validarUsuarioEncontrado(usuarioId, this.usuarioRepository);
+    const pedido  = await this.validarPedidoEncontrado(pedidoId);
 
-        const pedido = await this.validarPedidoEncontrado(pedidoId);
-
-        //Ver si el usuario que cancela tiene que ser el mismo del que compra
-        if (usuario.tipo == TipoUsuario.VENDEDOR && nuevoEstado == EstadoPedido.ENVIADO) {
-
-            pedido.actualizarEstado(nuevoEstado, usuario, motivo);
-            await this.pedidoRepository.save(pedido);
-            const notificacion = this.factoryNotificacion.crearSegunPedido(pedido);
-            return pedido;
-        }
-
-        if (
-            usuario.tipo == TipoUsuario.COMPRADOR &&
-            nuevoEstado == EstadoPedido.CANCELADO &&
-            pedido.estado != EstadoPedido.ENVIADO &&
-            pedido.estado != EstadoPedido.ENTREGADO
-        ) {
-            pedido.actualizarEstado(nuevoEstado, usuario, motivo);
-            await this.pedidoRepository.save(pedido);
-            const notificacion = this.factoryNotificacion.crearSegunPedido(pedido);
-            return pedido;
-        }
-        return null; // acción no permitida
+    if (pedido.estado === nuevoEstado) {
+        throw new Error(`El pedido ya está en estado ${nuevoEstado}`);
     }
+
+    const esCancelable = (p) =>
+        p.estado !== EstadoPedido.ENVIADO && p.estado !== EstadoPedido.ENTREGADO;
+
+    const aplicar = async () => {
+        pedido.actualizarEstado(nuevoEstado, usuario, motivo);
+        await this.pedidoRepository.save(pedido);
+        this.factoryNotificacion.crearSegunPedido(pedido);
+        return pedido;
+    };
+
+  switch (usuario.tipo) {
+    case TipoUsuario.VENDEDOR:
+      if (nuevoEstado === EstadoPedido.ENVIADO) {
+        return await aplicar();
+      }
+      break;
+
+    case TipoUsuario.COMPRADOR:
+      if (nuevoEstado === EstadoPedido.CANCELADO && esCancelable(pedido)) {
+        return await aplicar();
+      }
+      break;
+    }
+
+  throw new Error(
+    `Acción no permitida para el usuario ${usuarioId} con rol ${usuario.tipo} hacia ${nuevoEstado}`
+  );
+}
+
 
 
     async obtenerHistorialPedidos(usuarioId) {
-        return await this.pedidoRepository.obtenerHistorialPedidos(usuarioId);
+        const historialPedidos = await this.pedidoRepository.obtenerHistorialPedidos(usuarioId);
+
+        if (historialPedidos === null) {
+            throw new NotFoundError(`El usuario con id: ${usuarioId} no se ha encontrado`);
+        }
+
+        if (historialPedidos.length === 0) {
+            throw new NotFoundError(`El usuario con id: ${usuarioId} no tiene pedidos en su historial`);
+        }
+      
+        return historialPedidos;
     }
 
 

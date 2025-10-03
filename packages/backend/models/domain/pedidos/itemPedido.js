@@ -14,11 +14,6 @@ export class ItemPedido {
         }
         //estamos seteando dentro del atributo.
         //hay que disminuir el stock cuando el estado es confimado
-    consultarStock() {
-        if (producto.reducirStock(this.cantidad) < 0)
-            return false;
-        else
-            return true;
-    }
+
 
 }

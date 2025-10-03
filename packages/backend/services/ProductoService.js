@@ -19,13 +19,15 @@ export class ProductoService {
     }
 
     async agregarStock(idProducto, cantidad) {
-        const producto = await validarProductoEncontrado(idProducto, productoRepository);
+        const producto = await validarProductoEncontrado(idProducto, this.productoRepository);
         producto.sumarStock(cantidad);
-        return this.productoRepository.update(producto);
+        //Método update a implementar --> Ver como integrar con mongo
+        //this.productoRepository.update(producto);
+        return producto;
     }
 
     async eliminarProducto(idProducto) {
-        const producto = await validarProductoEncontrado(idProducto, productoRepository);
+        const producto = await validarProductoEncontrado(idProducto, this.productoRepository);
         producto.eliminarProducto();
         return producto;
     }

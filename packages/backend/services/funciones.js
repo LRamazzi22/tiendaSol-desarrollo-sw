@@ -12,7 +12,7 @@ export async function validarUsuarioEncontrado(usuarioId, usuarioRepository) {
 export async function validarProductoEncontrado(idProducto, productoRepository) {
     const producto = await productoRepository.findById(idProducto);
     if (!producto) {
-        throw new NotFoundError(`El pedido de id: ${idProducto} no se ha encontrado`);
+        throw new NotFoundError(`Producto de id: ${idProducto} no se ha encontrado`);
     }
     return producto;
 }

@@ -6,13 +6,19 @@ export class Pedido {
     id;
     total; // calculado
     constructor(comprador, moneda, direccionEntrega, items) { // actualizamos constructor
+
+        if (comprador.tipo !== "COMPRADOR") { //Validar que el usuario sea comprador
+            throw new Error("El usuario debe ser de tipo COMPRADOR para crear un pedido");
+        }
         this.comprador = comprador;
-        this.items = items; // empieza vacío, se los agregamos dsp
+        this.items = items; // lista de ItemPedido
         this.moneda = moneda;
         this.direccionEntrega = direccionEntrega;
         this.estado = EstadoPedido.PENDIENTE;
         this.fechaCreacion = new Date();
-        this.historialEstados = []; // empieza vacío
+        this.historialEstados = [new CambioEstadoPedido(this.estado, this, this.comprador, "Pedido creado")]; 
+
+ 
     }
 
     agregarItem(item) {
@@ -93,18 +99,18 @@ export class Pedido {
     }
 
     calcularTotal() {
-            total = this.items.reduce((acumulador, item) => acumulador + item.subtotal(), 0);
+        this.total = this.items.reduce((acumulador, item) => acumulador + item.subTotal(), 0);
 
         }
         //agregar validaciones de estado, el estado no tiene que ser una lista. 
     actualizarEstado(nuevoEstado, usuario, motivo) {
             this.estado = nuevoEstado;
-            const estadoGenerado = new CambioEstadoPedido(Date.now(), nuevoEstado, usuario, motivo);
+            const estadoGenerado = new CambioEstadoPedido(nuevoEstado, this, usuario, motivo);
             this.historialEstados.push(estadoGenerado);
         }
         //cambiar el nombre de consultar stock
-    validarStock() {
-        return all.items.every(item => item.consultarStock())
+    consultarStock() {
+        return this.items.every(item => item.consultarStock())
     }
 
 }
