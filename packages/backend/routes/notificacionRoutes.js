@@ -1,37 +1,24 @@
 import { NotificacionController } from "../controllers/notificacionController.js";
 import express from "express";
-import { loggerMiddleware } from "../middlewares/loggerMiddleware.js";
 
 const pathNotificaciones = "/notificaciones";
 
 export default function notificacionRoutes(getController) {
     const router = express.Router();
 
-    router.use(loggerMiddleware);
-
-    // Endpoint para obtener notificaciones no leídas de un usuario
-    router.get(pathNotificaciones + "/unread/:idUsuario", async (req, res) => {
-        try {
-            await getController(NotificacionController).obtenerNoLeidas(req, res);
-        } catch (err) {
-            res.status(500).json({ error: "Error interno del servidor" });
-        }
+    // Obtener notificaciones no leidas de un usuario
+    router.get(pathNotificaciones + "/no-leidas/:idUsuario", (req, res, next) => {
+        getController(NotificacionController).noLeidas(req, res, next);
     });
 
-    router.get(pathNotificaciones + "/read/:idUsuario", async (req, res) => {
-        try {
-            await getController(NotificacionController).obtenerLeidas(req, res);
-        } catch (err) {
-            res.status(500).json({ error: "Error interno del servidor" });
-        }
+    // Obtener notificaciones leidas de un usuario
+    router.get(pathNotificaciones + "/leidas/:idUsuario", (req, res, next) => {
+        getController(NotificacionController).leidas(req, res, next);
     });
 
-    router.patch(pathNotificaciones + "/read/:idNotificacion", async (req, res) => {
-        try {
-            await getController(NotificacionController).marcarComoLeida(req, res);
-        } catch (err) {
-            res.status(500).json({ error: "Error interno del servidor" });
-        }
+    // Marcar una notificacion como leida
+    router.post(pathNotificaciones + "/leida/:idNotificacion", (req, res, next) => {
+        getController(NotificacionController).leida(req, res, next);
     });
 
     return router;

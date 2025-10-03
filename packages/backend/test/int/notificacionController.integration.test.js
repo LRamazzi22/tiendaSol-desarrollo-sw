@@ -1,4 +1,3 @@
-// packages/backend/test/int/notificacionController.integration.test.js
 import request from "supertest";
 import express from "express";
 import { NotificacionService } from "../../services/notificacionService.js";
