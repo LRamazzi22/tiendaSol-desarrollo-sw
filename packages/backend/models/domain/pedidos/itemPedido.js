@@ -15,5 +15,8 @@ export class ItemPedido {
         //estamos seteando dentro del atributo.
         //hay que disminuir el stock cuando el estado es confimado
 
-
+    
+    restituirStock() {
+        this.producto.aumentarStock(this.cantidad);
+    }
 }

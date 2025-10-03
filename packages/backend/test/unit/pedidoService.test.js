@@ -81,7 +81,7 @@ describe("PedidoService.crearPedido", () => {
         expect(resultado.items[0].cantidad).toBe(2);
 
         
-        expect(productoMock.stock).toBe(0);
+        expect(productoMock.stock).toBe(2);
 
         
         expect(resultado.moneda).toBe(Moneda.DOLAR_USA);
@@ -180,6 +180,8 @@ describe("PedidoService.crearPedido", () => {
     
     const usuarioVendedorMock =  new Usuario("Juan Pérez", "juan.perez@example.com", "123456789", "VENDEDOR")
     const usuarioCompradorMock =  new Usuario("Ana Gómez", "ana.gomez@example.com", "987654321", "COMPRADOR")
+    const productoMock = new Producto(usuarioVendedorMock,"IPhone 17", "abcd", 999, "PESO_ARG");
+    productoMock.setStock(4);
         const pedidoMock = new Pedido(
             usuarioCompradorMock,
             Moneda.DOLAR_USA,
@@ -194,7 +196,7 @@ describe("PedidoService.crearPedido", () => {
             ),
             [
                 new ItemPedido(
-                    new Producto(usuarioVendedorMock,"IPhone 17", "abcd", 999, "PESO_ARG"),
+                    productoMock,
                     2
                 )
             ]
@@ -221,17 +223,27 @@ describe("PedidoService.crearPedido", () => {
         expect(resultado.estado).toBe(EstadoPedido.ENVIADO);
         expect(mockPedidoRepository.findById).toHaveBeenCalledWith("PED001");
         expect(mockPedidoRepository.save).toHaveBeenCalledWith(pedidoMock);
-        });       
+        });
 
+    test("Un vendedor marca un pedido como confirmado y el stock se reduce", async() => {
+         pedidoMock.estado = EstadoPedido.PENDIENTE;
+         const resultado = await pedidoService.modificarEstadoPedido("PED001", "Confirmado", EstadoPedido.CONFIRMADO, "U002");
+         expect(resultado).toBeInstanceOf(Pedido);
+         expect(resultado.estado).toBe(EstadoPedido.CONFIRMADO);
+         expect(mockPedidoRepository.findById).toHaveBeenCalledWith("PED001");
+         expect(mockPedidoRepository.save).toHaveBeenCalledWith(pedidoMock);
+         expect(pedidoMock.items[0].producto.stock).toBe(2); // El stock se redujo
+     });
 
     test("Un comprador puede cancelar un pedido que no ha sido enviado", async() => {
-
+        pedidoMock.items[0].producto.setStock(4);
         pedidoMock.estado = EstadoPedido.PENDIENTE;
         const resultado = await pedidoService.modificarEstadoPedido("PED001", "Cambio de planes", EstadoPedido.CANCELADO, "U001");
         expect(resultado).toBeInstanceOf(Pedido);
         expect(resultado.estado).toBe(EstadoPedido.CANCELADO);
         expect(mockPedidoRepository.findById).toHaveBeenCalledWith("PED001");
         expect(mockPedidoRepository.save).toHaveBeenCalledWith(pedidoMock);
+        expect(pedidoMock.items[0].producto.stock).toBe(4); 
     });  
         
     test("Falla cuando un comprador intenta cancelar un pedido que ya fue enviado", async() => {

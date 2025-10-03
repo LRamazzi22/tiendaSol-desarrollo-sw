@@ -3,7 +3,7 @@ import { messages } from "./messages.js";
 import { Notificacion } from "./notificacion.js"
 
 export class FactoryNotificacion {
-    constructor(lang = 'es') {
+    constructor(lang) {
         this.lang = lang;
     }
 
@@ -27,9 +27,10 @@ export class FactoryNotificacion {
 
             case EstadoPedido.CANCELADO:
                 return messages[this.lang].pedido.cancelado(pedido);
-
+            case EstadoPedido.CONFIRMADO:
+                return messages[this.lang].pedido.confirmado(pedido);
             default:
-                return messages[lang].pedido.desconocido(pedido);
+                return messages[this.lang].pedido.desconocido(pedido);
         }
     }
 

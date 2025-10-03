@@ -113,4 +113,8 @@ export class Pedido {
         return this.items.every(item => item.consultarStock())
     }
 
+    restituirStock() {
+        this.items.forEach(item => item.restituirStock());
+    }
+
 }

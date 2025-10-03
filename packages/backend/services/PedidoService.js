@@ -16,7 +16,7 @@ export class PedidoService {
         this.pedidoRepository = pedidoRepository;
         this.usuarioRepository = usuarioRepository;
         this.productoRepository = productoRepository;
-        this.factoryNotificacion = new FactoryNotificacion();
+        this.factoryNotificacion = new FactoryNotificacion("es");
     }
 
     async crearPedido(data) {
@@ -49,7 +49,7 @@ export class PedidoService {
                 if (!producto.estaDisponible(cantidad)) {
                     throw new Error(`El producto ${producto.titulo} no tiene stock suficiente`);
                 }
-                producto.reducirStock(cantidad);
+                //producto.reducirStock(cantidad);
                 return new ItemPedido(producto, cantidad);
 
             }));
@@ -89,12 +89,34 @@ export class PedidoService {
       if (nuevoEstado === EstadoPedido.ENVIADO) {
         return await aplicar();
       }
+      if (nuevoEstado === EstadoPedido.CONFIRMADO && pedido.estado === EstadoPedido.PENDIENTE) {
+            pedido.items = await Promise.all(pedido.items.map(async (i) => {
+
+                const producto = i.producto
+
+                if (!producto.estaDisponible(i.cantidad)) {
+                    throw new Error(`El producto ${producto.titulo} no tiene stock suficiente`);
+                }
+                producto.reducirStock(i.cantidad);
+                return new ItemPedido(producto, i.cantidad);
+
+            }));
+
+            return await aplicar();
+
+      }
       break;
 
     case TipoUsuario.COMPRADOR:
-      if (nuevoEstado === EstadoPedido.CANCELADO && esCancelable(pedido)) {
+      if (nuevoEstado === EstadoPedido.CANCELADO && pedido.estado === EstadoPedido.CONFIRMADO) {
+        pedido.restituirStock();
         return await aplicar();
       }
+
+      else if (nuevoEstado === EstadoPedido.CANCELADO && esCancelable(pedido)) {
+        return await aplicar();
+      }
+
       break;
     }
 
