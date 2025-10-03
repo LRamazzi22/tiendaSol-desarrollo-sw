@@ -19,6 +19,20 @@ export class ProductoRepository{
     return await this.model.findByIdAndUpdate(id, { stock: nuevoStock }, { new: true });
   }
 
+  async findByIdVendedor(idVendedor, page = 1, limit = 10){
+    const offset = (page - 1) * limit
+
+    const total = await this.model.countDocuments({vendedor: idVendedor})
+    const data = await this.model.find({vendedor: idVendedor}).skip(offset).limit(limit)
+
+    return {
+      total,
+      page: Number(page),
+      limit: Number(limit),
+      data
+    }
+  }
+
 
   //TODO: rehacer buscarPorVendedor
 

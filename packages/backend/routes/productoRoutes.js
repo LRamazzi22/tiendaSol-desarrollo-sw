@@ -18,6 +18,11 @@ export default function productoRoutes(getController){
         getController(ProductoController).updateStock(req, res, next);
     });
 
+    router.get(pathProducto + "/:idVendedor", (req, res, next) => {
+        getController(ProductoController).findByIdVendedor(req, res, next);
+    });
+
+
 
     /* router.get(pathProducto + "/:idVendedor", (req, res) => {
         getController(ProductoController).buscarPorVendedor(req, res);
