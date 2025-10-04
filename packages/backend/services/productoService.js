@@ -15,14 +15,10 @@ export class ProductoService{
         return await this.productoRepository.updateStock(id, nuevoStock);
   }
 
-  async findByIdVendedor(idVendedor, page, limit){
-        return await this.productoRepository.findByIdVendedor(idVendedor, page, limit);
+     async findByIdVendedor(idVendedor, page, limit,filtros){
+        console.log("idVendedor service",idVendedor)
+        return await this.productoRepository.findByIdVendedor(idVendedor, page, limit,filtros);
     }
-
-
-    /* async buscarPorVendedor(idVendedor, page, limit,filtros){
-        return await this.productoRepository.buscarPorVendedor(idVendedor, page, limit,filtros);
-    }
- */
+ 
     
 }

@@ -24,24 +24,13 @@ export class ProductoController{
     res.json(productoActualizado);
   }
 
-  async findByIdVendedor(req, res, next) {
+  async findByIdVendedor(req, res) {
     const idVendedor = req.params.idVendedor;
     const { page = 1, limit = 10 } = req.query;
-
-    const productos = await this.productoService.findByIdVendedor(idVendedor, page, limit);
-    if (!productos || productos.data.length === 0) 
-      return res.status(204).send();
-    res.json(productos);
-  }
-
-
-
-    /* async buscarPorVendedor(req, res) {
-    const idVendedor = Number(req.params.idVendedor);
-    const { page = 1, limit = 10 } = req.query;
     const filtros = req.query;
+    console.log(":idVendedor controller", idVendedor)
 
-    const productosPaginados = await this.productoService.buscarPorVendedor(
+    const productosPaginados = await this.productoService.findByIdVendedor(
       idVendedor,
       page,
       limit,
@@ -51,5 +40,5 @@ export class ProductoController{
       return res.status(204).send();
     }
     res.status(200).json(productosPaginados);
-  } */
+  } 
 }
