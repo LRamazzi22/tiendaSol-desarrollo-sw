@@ -4,8 +4,7 @@ import { jest } from "@jest/globals";
 
 describe("NotificacionService", () => {
     const mockRepository = {
-        findUnreadByUser: jest.fn(),
-        findReadByUser: jest.fn(),
+        find: jest.fn(),
         markAsRead: jest.fn()
     };
 
@@ -15,33 +14,36 @@ describe("NotificacionService", () => {
         jest.clearAllMocks();
     });
 
-    test("noLeidas llama al repo y retorna las notificaciones no leidas", async () => {
-        mockRepository.findUnreadByUser.mockResolvedValue([{ mensaje: "No leida" }]);
-        const result = await service.noLeidas(1);
-        expect(mockRepository.findUnreadByUser).toHaveBeenCalledWith(1);
-        expect(result).toEqual([{ mensaje: "No leida" }]);
+    test("listar lanza ValidationError si falta usuario", async () => {
+        await expect(service.listar()).rejects.toThrow(ValidationError);
     });
 
-    test("leidas llama al repo y retorna las notificaciones leidas", async () => {
-        mockRepository.findReadByUser.mockResolvedValue([{ mensaje: "Leida" }]);
-        const result = await service.leidas(2);
-        expect(mockRepository.findReadByUser).toHaveBeenCalledWith(2);
-        expect(result).toEqual([{ mensaje: "Leida" }]);
+    test("listar llama al repo con filtro solo usuario", async () => {
+        mockRepository.find.mockResolvedValue([{ _id: 1, usuarioDestino: "user1", mensaje: "msg", leida: false }]);
+        const result = await service.listar("user1");
+        expect(mockRepository.find).toHaveBeenCalledWith({ usuarioDestino: "user1" });
+        expect(result[0].usuarioDestino).toBe("user1");
     });
 
-    test("leida llama al repo y retorna la notificacion actualizada", async () => {
-        mockRepository.markAsRead.mockResolvedValue({ leida: true });
-        const result = await service.esLeida(3);
-        expect(mockRepository.markAsRead).toHaveBeenCalledWith(3);
-        expect(result).toEqual({ leida: true });
+    test("listar llama al repo con filtro usuario y leidas=true", async () => {
+        mockRepository.find.mockResolvedValue([{ _id: 2, usuarioDestino: "user2", mensaje: "msg", leida: true }]);
+        const result = await service.listar("user2", "true");
+        expect(mockRepository.find).toHaveBeenCalledWith({ usuarioDestino: "user2", leida: true });
+        expect(result[0].leida).toBe(true);
     });
 
-    test("noLeidas lanza ValidationError si falta idUsuario", async () => {
-        await expect(service.noLeidas()).rejects.toThrow(ValidationError);
+    test("listar llama al repo con filtro usuario y leidas=false", async () => {
+        mockRepository.find.mockResolvedValue([{ _id: 3, usuarioDestino: "user3", mensaje: "msg", leida: false }]);
+        const result = await service.listar("user3", "false");
+        expect(mockRepository.find).toHaveBeenCalledWith({ usuarioDestino: "user3", leida: false });
+        expect(result[0].leida).toBe(false);
     });
 
-    test("leidas lanza ValidationError si falta idUsuario", async () => {
-        await expect(service.leidas()).rejects.toThrow(ValidationError);
+    test("esLeida llama al repo y retorna la notificacion actualizada", async () => {
+        mockRepository.markAsRead.mockResolvedValue({ _id: 4, leida: true });
+        const result = await service.esLeida(4);
+        expect(mockRepository.markAsRead).toHaveBeenCalledWith(4);
+        expect(result.leida).toBe(true);
     });
 
     test("esLeida lanza ValidationError si falta idNotificacion", async () => {

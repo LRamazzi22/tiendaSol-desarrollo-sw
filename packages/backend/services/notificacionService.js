@@ -18,15 +18,13 @@ export class NotificacionService {
         };
     }
 
-    async noLeidas(idUsuario) {
-        if (!idUsuario) throw new ValidationError("idUsuario es requerido");
-        const notificaciones = await this.repository.findUnreadByUser(idUsuario);
-        return notificaciones.map(n => this.toDTO(n));
-    }
-
-    async leidas(idUsuario) {
-        if (!idUsuario) throw new ValidationError("idUsuario es requerido");
-        const notificaciones = await this.repository.findReadByUser(idUsuario);
+    async listar(user, leidas) {
+        if (!user) throw new ValidationError("user es requerido");
+        let filtro = { usuarioDestino: user };
+        if (leidas !== undefined) {
+            filtro.leida = leidas === "true";
+        }
+        const notificaciones = await this.repository.find(filtro);
         return notificaciones.map(n => this.toDTO(n));
     }
 

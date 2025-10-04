@@ -4,18 +4,10 @@ export class NotificacionController {
         this.notificacionService = notificacionService;
     }
 
-    async noLeidas(req, res, next) {
+    async listar(req, res, next) {
         try {
-            const notificaciones = await this.notificacionService.noLeidas(req.params.idUsuario);
-            res.json(notificaciones);
-        } catch (error) {
-            next(error);
-        }
-    }
-
-    async leidas(req, res, next) {
-        try {
-            const notificaciones = await this.notificacionService.leidas(req.params.idUsuario);
+            const { user, leidas } = req.query;
+            const notificaciones = await this.notificacionService.listar(user, leidas);
             res.json(notificaciones);
         } catch (error) {
             next(error);

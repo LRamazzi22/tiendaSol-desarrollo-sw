@@ -4,10 +4,9 @@ import { NotificacionService } from "../../services/notificacionService.js";
 import { NotificacionController } from "../../controllers/notificacionController.js";
 import { jest } from "@jest/globals";
 
-// Mock del repositorio
+//Mockeo el repo
 const mockRepo = {
-    findUnreadByUser: jest.fn(),
-    findReadByUser: jest.fn(),
+    find: jest.fn(),
     markAsRead: jest.fn(),
 };
 
@@ -16,25 +15,24 @@ const controller = new NotificacionController(service);
 
 const app = express();
 app.use(express.json());
-app.get("/notificaciones/no-leidas/:idUsuario", (req, res, next) => controller.noLeidas(req, res, next));
-app.get("/notificaciones/leidas/:idUsuario", (req, res, next) => controller.leidas(req, res, next));
+app.get("/notificaciones", (req, res, next) => controller.listar(req, res, next));
 app.post("/notificaciones/leida/:idNotificacion", (req, res, next) => controller.leida(req, res, next));
 
 describe("Endpoints de notificaciones", () => {
-    test("GET /notificaciones/no-leidas/:idUsuario devuelve no leidas", async () => {
-        mockRepo.findUnreadByUser.mockResolvedValue([
+    test("GET /notificaciones?user=user1&leidas=false devuelve no leidas", async () => {
+        mockRepo.find.mockResolvedValue([
             { _id: 1, usuarioDestino: "user1", mensaje: "msg", leida: false, fechaAlta: new Date() }
         ]);
-        const res = await request(app).get("/notificaciones/no-leidas/user1");
+        const res = request(app).get("/notificaciones?user=user1&leidas=false");
         expect(res.status).toBe(200);
-        expect(res.body[0].mensaje).toBe("msg");
+        expect(res.body[0].leida).toBe(false);
     });
 
-    test("GET /notificaciones/leidas/:idUsuario devuelve leidas", async () => {
-        mockRepo.findReadByUser.mockResolvedValue([
+    test("GET /notificaciones?user=user1&leidas=true devuelve leidas", async () => {
+        mockRepo.find.mockResolvedValue([
             { _id: 2, usuarioDestino: "user1", mensaje: "leida", leida: true, fechaAlta: new Date() }
         ]);
-        const res = await request(app).get("/notificaciones/leidas/user1");
+        const res = request(app).get("/notificaciones?user=user1&leidas=true");
         expect(res.status).toBe(200);
         expect(res.body[0].leida).toBe(true);
     });

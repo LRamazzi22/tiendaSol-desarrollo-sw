@@ -6,14 +6,9 @@ const pathNotificaciones = "/notificaciones";
 export default function notificacionRoutes(getController) {
     const router = express.Router();
 
-    // Obtener notificaciones no leidas de un usuario
-    router.get(pathNotificaciones + "/no-leidas/:idUsuario", (req, res, next) => {
-        getController(NotificacionController).noLeidas(req, res, next);
-    });
-
-    // Obtener notificaciones leidas de un usuario
-    router.get(pathNotificaciones + "/leidas/:idUsuario", (req, res, next) => {
-        getController(NotificacionController).leidas(req, res, next);
+    // Obtener notificaciones
+    router.get("/notificaciones", (req, res, next) => {
+        getController(NotificacionController).listar(req, res, next);
     });
 
     // Marcar una notificacion como leida

@@ -5,12 +5,8 @@ export class NotificacionRepository {
         this.model = NotificacionModel;
     }
 
-    async findUnreadByUser(idUsuario) {
-        return await this.model.find({ usuarioDestino: idUsuario, leida: false });
-    }
-
-    async findReadByUser(idUsuario) {
-        return await this.model.find({ usuarioDestino: idUsuario, leida: true });
+    async find(filtro) {
+        return await this.model.find(filtro);
     }
 
     async markAsRead(idNotificacion) {
