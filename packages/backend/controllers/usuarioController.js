@@ -8,6 +8,10 @@ export class UsuarioController {
       const nuevo = await this.usuarioService.save(req.body);
       res.status(201).json(nuevo);
     } catch (err) {
+      if (err.code === 11000) {
+        // clave duplicada (por unique)
+        return res.status(400).json({ err: "El email ya está registrado" });
+      }
       next(err);
     }
   }
