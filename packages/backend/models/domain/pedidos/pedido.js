@@ -1,5 +1,6 @@
 import { EstadoPedido } from "./estadoPedido.js";
 import { CambioEstadoPedido } from "./cambioEstadoPedido.js";
+import { DomainValidationException } from "../../../errors/DomainValidationException.js";
 
 export class Pedido {
 
@@ -8,7 +9,7 @@ export class Pedido {
     constructor(comprador, moneda, direccionEntrega, items) { // actualizamos constructor
 
         if (comprador.tipo !== "COMPRADOR") { //Validar que el usuario sea comprador
-            throw new Error("El usuario debe ser de tipo COMPRADOR para crear un pedido");
+            throw new DomainValidationException("El usuario debe ser de tipo 'COMPRADOR' para crear un pedido.");
         }
         this.comprador = comprador;
         this.items = items; // lista de ItemPedido

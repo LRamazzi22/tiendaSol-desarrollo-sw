@@ -134,7 +134,7 @@ describe("PedidoService.crearPedido", () => {
         await expect(pedidoService.crearPedido({
             ...sampleData,
             compradorId: "U002"
-        })).rejects.toThrow("El usuario debe ser de tipo COMPRADOR para crear un pedido");
+        })).rejects.toThrow("El usuario debe ser de tipo 'COMPRADOR' para crear un pedido.");
 
     });
 
@@ -142,7 +142,7 @@ describe("PedidoService.crearPedido", () => {
         await expect(pedidoService.crearPedido({
             ...sampleData,
             items: []
-        })).rejects.toThrow("El pedido debe contener al menos un item");        
+        })).rejects.toThrow("El pedido debe contener al menos un item.");        
     });
 
    
@@ -150,7 +150,7 @@ describe("PedidoService.crearPedido", () => {
         await expect(pedidoService.crearPedido({
             ...sampleData,
             compradorId: "U002"
-        })).rejects.toThrow("El usuario debe ser de tipo COMPRADOR para crear un pedido");});
+        })).rejects.toThrow("El usuario debe ser de tipo 'COMPRADOR' para crear un pedido.");});
     });
 
 
@@ -379,7 +379,7 @@ describe("PedidoService.obtenerHistorialPedidos", () => {
         test("Obtiene un historial vacío si el usuario no tiene pedidos", async() => {  
 
         mockPedidoRepository.obtenerHistorialPedidos.mockResolvedValue([]);
-        await expect(pedidoService.obtenerHistorialPedidos("U002")).rejects.toThrow("El usuario con id: U002 no tiene pedidos en su historial");
+        await expect(pedidoService.obtenerHistorialPedidos("U002")).rejects.toThrow("El usuario con id: U002 no tiene pedidos en su historial.");
         expect(mockPedidoRepository.obtenerHistorialPedidos).toHaveBeenCalledWith("U002");
 
 

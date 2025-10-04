@@ -1,8 +1,10 @@
+import { DomainValidationException } from "../../../errors/DomainValidationException.js";
+
 export class Producto {
     id;
     constructor(vendedor, titulo, descripcion, precio, moneda) {
         if (vendedor.tipo !== "VENDEDOR") { // Validar que el usuario sea vendedor
-            throw new Error("El usuario debe ser de tipo VENDEDOR para crear un producto");
+            throw new DomainValidationException("El usuario debe ser de tipo 'VENDEDOR' para crear un producto.");
         }
         this.vendedor = vendedor;
         this.titulo = titulo;
@@ -37,10 +39,10 @@ export class Producto {
         //Nunca valido, reduzco directamente
     reducirStock(cantidad) {
         if (cantidad < 0) {
-            throw new Error("La cantidad a reducir no puede ser negativa");
+            throw new DomainValidationException("La cantidad a reducir no puede ser negativa.");
         }
         if (cantidad > this.stock) {
-            throw new Error("La cantidad solicitada excede el stock disponible");
+            throw new DomainValidationException("La cantidad solicitada excede el stock disponible.");
         }
         this.setStock(Math.max(this.stock - cantidad, 0));
     }

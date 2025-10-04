@@ -64,7 +64,7 @@ describe("ProductoService.crearProducto", () => {
             if (id === "U001") return usuarioNoVendedorMock;
             return null;
         });
-        await expect(productoService.crearProducto(sampleData)).rejects.toThrow("El usuario debe ser de tipo VENDEDOR para crear un producto");
+        await expect(productoService.crearProducto(sampleData)).rejects.toThrow("El usuario debe ser de tipo 'VENDEDOR' para crear un producto.");
     });
 
 
