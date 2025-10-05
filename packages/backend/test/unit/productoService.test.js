@@ -118,4 +118,29 @@ describe("ProductoService.agregarStock", () => {
 
 
 
-});
+})
+
+test("findByIdVendedor lanza error si id invalido", async () => {
+    await expect(productoService.findByIdVendedor("abc")).rejects.toThrow("El id es invalido");
+  });
+
+  test("findByIdVendedor lanza error si usuario no existe", async () => {
+    jest.spyOn(mongoose.Types.ObjectId, "isValid").mockReturnValue(true);
+    jest.spyOn(UsuarioModel, "findById").mockResolvedValue(null);
+
+    await expect(productoService.findByIdVendedor("64a0f3f6a0b5d")).rejects.toThrow("No existe el usuario con ese id");
+
+    UsuarioModel.findById.mockRestore();
+  });
+
+  test("findByIdVendedor lanza error si usuario no es vendedor", async () => {
+    jest.spyOn(mongoose.Types.ObjectId, "isValid").mockReturnValue(true);
+    jest.spyOn(UsuarioModel, "findById").mockResolvedValue({ tipo: "COMPRADOR" });
+
+    await expect(productoService.findByIdVendedor("64a0f3f6a0b5d")).rejects.toThrow("El usuario seleccionado no es un vendedor");
+
+    UsuarioModel.findById.mockRestore();
+  });
+
+
+}
