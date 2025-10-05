@@ -23,7 +23,7 @@ describe("Endpoints de notificaciones", () => {
         mockRepo.find.mockResolvedValue([
             { _id: 1, usuarioDestino: "user1", mensaje: "msg", leida: false, fechaAlta: new Date() }
         ]);
-        const res = request(app).get("/notificaciones?user=user1&leidas=false");
+        const res = await request(app).get("/notificaciones?user=user1&leidas=false");
         expect(res.status).toBe(200);
         expect(res.body[0].leida).toBe(false);
     });
@@ -32,17 +32,17 @@ describe("Endpoints de notificaciones", () => {
         mockRepo.find.mockResolvedValue([
             { _id: 2, usuarioDestino: "user1", mensaje: "leida", leida: true, fechaAlta: new Date() }
         ]);
-        const res = request(app).get("/notificaciones?user=user1&leidas=true");
+        const res = await request(app).get("/notificaciones?user=user1&leidas=true");
         expect(res.status).toBe(200);
         expect(res.body[0].leida).toBe(true);
     });
 
-    test("POST /notificaciones/leida/:idNotificacion marca como leida", async () => {
+    test("PATCH /notificaciones/leida/:idNotificacion marca como leida", async () => {
         mockRepo.markAsRead.mockResolvedValue({
             _id: 3, usuarioDestino: "user1", mensaje: "msg", leida: true, fechaAlta: new Date(), fechaLeida: new Date()
         });
         const res = await request(app).post("/notificaciones/leida/3");
         expect(res.status).toBe(200);
-        expect(res.body.leida).toBe(true);
+        expect(res.body.mensaje).toBe("Notificacion con id :3 fue marcada como leida");
     });
 });
