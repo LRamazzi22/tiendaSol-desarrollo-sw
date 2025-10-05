@@ -2,6 +2,8 @@
 import { Usuario } from "../domain/usuarios/usuario.js";
 import { TipoUsuario } from "../domain/usuarios/tipoUsuario.js";
 import { UsuarioModel } from "../schemas/usuarioSchema.js";
+import mongoose from "mongoose";
+import { DomainValidationException } from "../../errors/DomainValidationException.js";
 
 export class UsuarioRepository {
 
@@ -13,33 +15,40 @@ export class UsuarioRepository {
     }
 
     async initializeData() {
-        await this.save(new Usuario(
-            "Juan Pérez",
-            "juan.perez@mail.com",
-            "1123456789",
-            TipoUsuario.VENDEDOR
-        ));
 
-        await this.save(new Usuario(
-            "María Gómez",
-            "maria.gomez@mail.com",
-            "1134567890",
-            TipoUsuario.COMPRADOR
-        ));
+        const cantUsuarios = await this.model.countDocuments();
 
-        await this.save(new Usuario(
-            "Carlos Díaz",
-            "carlos.diaz@mail.com",
-            "1145678901",
-            TipoUsuario.VENDEDOR
-        ));
+        if( cantUsuarios === 0 )
+        {
 
-        await this.save(new Usuario(
-            "Dua Lipa",
-            "dualipa@gmail.com",
-            "1143218901",
-            TipoUsuario.COMPRADOR
-        ));
+            await this.save(new Usuario(
+                "Juan Pérez",
+                "juan.perez@mail.com",
+                "1123456789",
+                TipoUsuario.VENDEDOR
+            ));
+
+            await this.save(new Usuario(
+                "María Gómez",
+                "maria.gomez@mail.com",
+                "1134567890",
+                TipoUsuario.COMPRADOR
+            ));
+
+            await this.save(new Usuario(
+                "Carlos Díaz",
+                "carlos.diaz@mail.com",
+                "1145678901",
+                TipoUsuario.VENDEDOR
+            ));
+
+            await this.save(new Usuario(
+                "Dua Lipa",
+                "dualipa@gmail.com",
+                "1143218901",
+                TipoUsuario.COMPRADOR
+            ));
+        }
     }
 
     // Nuevos métodos usando MongoDB
@@ -52,6 +61,7 @@ export class UsuarioRepository {
 
     async findById(id)
     {
+        this.validarIdIngresado(id)
         const usuario = await this.model.findById(id)
         return usuario;
     }
@@ -64,13 +74,22 @@ export class UsuarioRepository {
 
     async update(id, usuarioModificado)
     {
+        this.validarIdIngresado(id)
         return await this.model.findByIdAndUpdate(id, usuarioModificado, { new: true});
     }
 
     // Quizá lo ideal sea implementar a futuro eliminación lógica.
     async delete(id)
     {
+        this.validarIdIngresado(id)
         return await this.model.findByIdAndDelete(id);
     }
 
+    validarIdIngresado(id)
+    {
+        if( !(mongoose.Types.ObjectId.isValid(id)) )
+        {
+            throw new DomainValidationException("Se ha ingresado un id con formato inválido.");
+        }
+    }
 }

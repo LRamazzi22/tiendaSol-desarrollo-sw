@@ -1,45 +1,110 @@
-// A modificar a futuro, de momento implementado con lista en memoria
+import { PedidoModel } from "../schemas/pedidoSchema.js";
+import { DireccionEntrega } from "../domain/pedidos/direccionEntrega.js";
+import { ItemPedido } from "../domain/pedidos/itemPedido.js";
+import { Pedido } from "../domain/pedidos/pedido.js";
+import { CambioEstadoPedido } from "../domain/pedidos/cambioEstadoPedido.js";
+import mongoose from "mongoose";
 export class PedidoRepository {
 
     constructor() {
-        this.pedidos = new Map();
-        this.nextId = 1;
-        this.initializeData();
+        this.model = PedidoModel
     }
 
-    async initializeData() {
-        // Por ahora sin pedidos iniciales
-        // Podrías cargar algunos de prueba con this.save(...)
+    async findAll()
+    {
+        const pedidos = await this.model.find().populate("comprador").populate("items.producto").populate("historialEstados.usuario");
+        return pedidos.map(p => this.reconstruirPedido(p));
     }
 
-    async findAll() {
-        return Promise.resolve(Array.from(this.pedidos.values()));
+    async findById(id)
+    {
+        this.validarIdIngresado(id);
+        const pedidoRet = await this.model.findById(id).populate("comprador").populate("items.producto") .populate("direccionEntrega");
+        return this.reconstruirPedido(pedidoRet);
     }
 
-    async findById(id) {
-        return Promise.resolve(this.pedidos.get(id));
+    async save(pedido)
+    {
+        const pedidoNuevo = new this.model(pedido);
+        return await pedidoNuevo.save();
     }
 
-    async save(pedido) {
-        if (!pedido.getId()) {
-            const nuevoId = `PED${String(this.nextId++).padStart(3, "0")}`;
-            pedido.setId(nuevoId);
+    async update(id, pedidoActualizado)
+    {
+        this.validarIdIngresado(id);
+        return await this.model.findByIdAndUpdate(id, pedidoActualizado, { new: true});
+    }
+
+    async delete(id)
+    {
+        this.validarIdIngresado(id);
+        return await this.model.findByIdAndDelete(id);
+    }
+
+    async obtenerHistorialPedidos(id)
+    {
+        this.validarIdIngresado(id)
+        const pedidos = this.findAll();
+        return (await pedidos).filter(p => p.comprador.equals(id));
+    }
+
+    validarIdIngresado(id)
+    {
+        if( !(mongoose.Types.ObjectId.isValid(id)) )
+        {
+            throw new DomainValidationException("Se ha ingresado un id con formato inválido.");
         }
-        this.pedidos.set(pedido.getId(), pedido);
-        return Promise.resolve(pedido);
     }
 
-    // A definir
-    async update(pedido) {}
+    // Al tener al pedido con atributos embebidos, debemos reconstruirlo correctamente, instanciando cada
+    // una de los objetos que tiene dentro de sí
 
-    async delete(id) {
-        return Promise.resolve(this.pedidos.delete(id));
-    }
-
-    async obtenerHistorialPedidos(usuarioId) {
-        const historialPedidos = Array.from(this.pedidos.values()).filter(pedido =>
-            pedido.comprador._id === usuarioId || pedido.vendedor._id === usuarioId
+    reconstruirPedido(pedidoData) {
+        // Construimos la dirección.
+        const direccionEntrega = new DireccionEntrega(
+            pedidoData.direccionEntrega.calle,
+            pedidoData.direccionEntrega.altura,
+            pedidoData.direccionEntrega.departamento,
+            pedidoData.direccionEntrega.codigoPostal,
+            pedidoData.direccionEntrega.ciudad,
+            pedidoData.direccionEntrega.provincia,
+            pedidoData.direccionEntrega.pais
         );
-        return Promise.resolve(historialPedidos);
+
+        // Construimos cada item de pedido.
+        const itemsPedidos = pedidoData.items.map(itemData => 
+            new ItemPedido(
+                itemData.producto,
+                itemData.cantidad,
+                itemData.precioUnitario
+            )
+        );
+
+        // Construimos pedido
+        const pedido = new Pedido(
+            pedidoData.comprador,
+            pedidoData.moneda,
+            direccionEntrega,
+            itemsPedidos
+        );
+
+        // Insertamos resto de datos
+        pedido.id = pedidoData._id.toString();
+        pedido.estado = pedidoData.estado;
+        pedido.fechaCreacion = pedidoData.fechaCreacion;
+        pedido.total = pedidoData.total;
+
+        if (pedidoData.historialEstados && pedidoData.historialEstados.length > 0) {
+            pedido.historialEstados = pedidoData.historialEstados.map(historialData => 
+                new CambioEstadoPedido(
+                    historialData.estadoPedido,
+                    pedido,
+                    historialData.usuario,
+                    historialData.motivo,
+                    historialData.fecha
+                )
+            );
+        }
+        return pedido;
     }
 }

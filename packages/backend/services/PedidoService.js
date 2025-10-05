@@ -9,7 +9,7 @@ import { validarProductoEncontrado } from "./funciones.js";
 import { TipoUsuario } from "../models/domain/usuarios/tipoUsuario.js";
 import { EstadoPedido } from "../models/domain/pedidos/estadoPedido.js";
 import { ServicesValidationException } from "../errors/ServicesValidationException.js";
-
+import { PedidoMapper } from "../models/domain/pedidos/pedidoMapper.js";
 
 export class PedidoService {
 
@@ -58,28 +58,28 @@ export class PedidoService {
             data.provincia,
             data.pais
         );
-
         
         const itemsPedidos = await Promise.all(
-
-            data.items.map(async({ idProducto, cantidad }) => {
-
-                const producto = await validarProductoEncontrado(idProducto, this.productoRepository);
-
-                if (!producto.estaDisponible(cantidad)) {
-                    throw new ServicesValidationException(`El producto ${producto.titulo} no tiene stock suficiente.`);
-                }
-                //producto.reducirStock(cantidad);
-                return new ItemPedido(producto, cantidad);
-
-            }));
+        data.items.map(async({ idProducto, cantidad }) => {
+            const producto = await validarProductoEncontrado(idProducto, this.productoRepository);
+            if (!producto.estaDisponible(cantidad)) {
+                throw new ServicesValidationException(`El producto ${producto.titulo} no tiene stock suficiente.`);
+            }
+            return new ItemPedido(producto, cantidad);
+        }));
 
         const pedidoNuevo = new Pedido(comprador, Moneda[data.monedaCodigo], direccionEntrega, itemsPedidos);
+        pedidoNuevo.nuevoPedido() // se completan atributos para la creación de un nuevo pedido.
+        pedidoNuevo.calcularTotal(); // calculamos el pedido antes de guardarlo
 
-        await this.pedidoRepository.save(pedidoNuevo);
+        const pedidoMapeado = PedidoMapper.toPersitance(pedidoNuevo);
+
+        await this.pedidoRepository.save(pedidoMapeado);
 
         const notificacion = this.factoryNotificacion.crearSegunPedido(pedidoNuevo);
+        
         //Guardar la notifiacacion en el repositorio correspondiente
+
         return this.pedidoToDTO(pedidoNuevo);
     }
 
@@ -88,6 +88,12 @@ export class PedidoService {
     async modificarEstadoPedido(pedidoId, motivo, nuevoEstado, usuarioId) {
         const usuario = await validarUsuarioEncontrado(usuarioId, this.usuarioRepository);
         const pedido  = await this.validarPedidoEncontrado(pedidoId);
+        console.log("El pedido se ve tal que así: ")
+        console.log(pedido);
+
+        console.log("Validaciones adicionales");
+        console.log(pedido.total);
+        console.log(pedido.items[0].subTotal);
 
         if (pedido.estado === nuevoEstado) {
             throw new ServicesValidationException(`El pedido ya está en estado ${nuevoEstado}.`);
@@ -97,6 +103,7 @@ export class PedidoService {
 
         const aplicar = async () => {
             pedido.actualizarEstado(nuevoEstado, usuario, motivo);
+            const pedidoMapeado = PedidoMapper.toPersitance(pedido);
             await this.pedidoRepository.save(pedido);
             this.factoryNotificacion.crearSegunPedido(pedido);
             return this.pedidoToDTO(pedido);
@@ -118,9 +125,7 @@ export class PedidoService {
                             return new ItemPedido(producto, i.cantidad);
 
                         }));
-
                         return await aplicar();
-
                 }
             break;
 
@@ -129,18 +134,16 @@ export class PedidoService {
                     pedido.restituirStock();
                     return await aplicar();
                 }
-
                 else if (nuevoEstado === EstadoPedido.CANCELADO && esCancelable(pedido)) {
                     return await aplicar();
                 }
-
             break;
             }
 
             throw new ServicesValidationException(
                 `Acción no permitida para el usuario ${usuarioId} con rol ${usuario.tipo} hacia ${nuevoEstado}.`
             );
-        }
+    }
 
 
     async obtenerHistorialPedidos(usuarioId) {
@@ -156,6 +159,8 @@ export class PedidoService {
     }
 
 
+    // MÉTODOS AUXILIARES
+
     async validarPedidoEncontrado(pedidoId) {
         const pedido = await this.pedidoRepository.findById(pedidoId);
         if (!pedido) {
@@ -163,4 +168,5 @@ export class PedidoService {
         }
         return pedido;
     }
+
 }

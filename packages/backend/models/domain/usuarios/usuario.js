@@ -9,5 +9,4 @@ export class Usuario {
         this.tipo = TipoUsuario[tipo];
         this.fechaAlta = new Date();
     }
-
 }

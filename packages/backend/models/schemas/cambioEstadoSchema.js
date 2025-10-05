@@ -1,15 +1,10 @@
 import mongoose from "mongoose";
-import { EstadoPedido } from "../domain/pedidos/estadoPedido";
+import { EstadoPedido } from "../domain/pedidos/estadoPedido.js";
 
 export const cambioEstadoSchema = new mongoose.Schema({
-    estado:{
+    estadoPedido:{
         type: String,
         enum: Object.values(EstadoPedido),
-        required: true
-    },
-    pedido:{
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Pedido",
         required: true
     },
     usuario:{

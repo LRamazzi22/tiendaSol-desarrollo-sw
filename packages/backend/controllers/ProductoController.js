@@ -22,7 +22,7 @@ export class ProductoController {
 
     async agregarStock(req, res, next) {
         try {
-            const productoModificado = await this.productoService.agregarStock(req.params.id, req.body);
+            const productoModificado = await this.productoService.agregarStock(req.params.id, req.body.cantidad);
 
             if (productoModificado === null) {
                 return res.status(400).json({ error: "No se pudo agregar stock" });

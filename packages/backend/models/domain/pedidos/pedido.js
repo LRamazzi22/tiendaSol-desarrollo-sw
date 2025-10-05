@@ -4,10 +4,12 @@ import { DomainValidationException } from "../../../errors/DomainValidationExcep
 import { TipoUsuario } from "../usuarios/tipoUsuario.js";
 
 export class Pedido {
-
     id;
-    total; // calculado
-    constructor(comprador, moneda, direccionEntrega, items) { // actualizamos constructor
+    total; // Campo calculado.
+    estado;
+    fechaCreacion;
+    historialEstados;
+    constructor(comprador, moneda, direccionEntrega, items) {
 
         if (comprador.tipo !== TipoUsuario.COMPRADOR) { //Validar que el usuario sea comprador
             throw new DomainValidationException("El usuario debe ser de tipo 'COMPRADOR' para crear un pedido.");
@@ -15,11 +17,17 @@ export class Pedido {
         this.comprador = comprador;
         this.moneda = moneda;
         this.direccionEntrega = direccionEntrega;
-        this.items = items; // lista de ItemPedido    
+        this.items = items; // lista de ItemPedido
+    }
+
+    // Tomé la decisión que estos campos se instancien después -> Así puedo usar el constructor para reconstruir desde el repo.
+    nuevoPedido()
+    {
         this.estado = EstadoPedido.PENDIENTE;
         this.fechaCreacion = new Date();
         this.historialEstados = [new CambioEstadoPedido(this.estado, this, this.comprador, "Pedido creado")]; 
     }
+
 
     agregarItem(item) {
         this.items.push(item);

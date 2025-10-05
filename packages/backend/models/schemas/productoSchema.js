@@ -32,15 +32,12 @@ const productoSchema = new mongoose.Schema({
         required: true,
         min:0
     },
-    categorias:[{
-        type: mongoose.Schema.Types.ObjectId,
+    categorias:{
+        type: [mongoose.Schema.Types.ObjectId],
         ref: "Categoria",
         required: true
-    }],
-    fotos:[{ // Es una lista de paths a las fotos, considerar bien a futuro
-        type: String,
-        required: false
-    }],
+    },
+    fotos:[String], // Es una lista de paths a las fotos, considerar bien a futuro,
     activo:{
         type: Boolean,
         required: true

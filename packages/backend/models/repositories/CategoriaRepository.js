@@ -1,5 +1,6 @@
 import { Categoria } from "../domain/productos/categoria.js";
 import { CategoriaModel } from "../schemas/categoriaSchema.js";
+import mongoose from "mongoose";
 
 export class CategoriaRepository
 {
@@ -10,18 +11,22 @@ export class CategoriaRepository
     }
 
     async initializeData() {
+        const cantCategorias = await this.model.countDocuments();
+        if( cantCategorias === 0 )
+        {
             await this.save(new Categoria(
                 "Tecnología"
             ));
-    
+
             await this.save(new Categoria(
                 "Hogar"
             ));
-    
+
             await this.save(new Categoria(
-                "Refrigeradores"
+                "Alimentos"
             ));
         }
+    }
 
     async findAll()
     {
@@ -31,8 +36,9 @@ export class CategoriaRepository
 
     async findById(id)
     {
+        this.validarIdIngresado(id);
         const categoria = await this.model.findById(id);
-        return categoria
+        return categoria;
     }
 
     async save(categoria)
@@ -43,12 +49,22 @@ export class CategoriaRepository
 
     async update(id, categoriaModificada)
     {
+        this.validarIdIngresado(id);
         return await this.model.findByIdAndUpdate(id, categoriaModificada, { new: true});
     }
 
     // Quizá lo ideal sea implementar a futuro eliminación lógica.
     async delete(id)
     {
+        this.validarIdIngresado(id);
         return await this.model.findByIdAndDelete(id);
+    }
+
+    validarIdIngresado(id)
+    {
+        if( !(mongoose.Types.ObjectId.isValid(id)) )
+        {
+            throw new DomainValidationException("Se ha ingresado un id con formato inválido.");
+        }
     }
 }

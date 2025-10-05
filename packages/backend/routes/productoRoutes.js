@@ -15,7 +15,7 @@ export default function productoRoutes(getController) {
         getController(ProductoController).eliminarProducto(req, res, next)
     });
 
-    router.patch(path + "/stock", (req, res, next) => {
+    router.patch(path + "/:id/stock", (req, res, next) => {
         getController(ProductoController).agregarStock(req, res, next)
     });
 

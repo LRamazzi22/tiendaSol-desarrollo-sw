@@ -22,8 +22,8 @@ const pedidoSchema = new mongoose.Schema({
         type: DireccionEntregaSchema ,
         required: true
     },
-    item:{
-        type: ItemSchema,
+    items:{
+        type: [ItemSchema],
         required: true,
     },
     estado:{
@@ -35,9 +35,9 @@ const pedidoSchema = new mongoose.Schema({
         type: Date,
         required: true
     },
-    historialEstados:[{
-        type: cambioEstadoSchema,
-    }],
+    historialEstados:{
+        type: [cambioEstadoSchema],
+    },
     total: {
         type: Number,
         required: true
@@ -46,4 +46,4 @@ const pedidoSchema = new mongoose.Schema({
 
 pedidoSchema.loadClass(Pedido);
 
-export const PedidoModel = mongoose.model("Producto", pedidoSchema);
+export const PedidoModel = mongoose.model("Pedido", pedidoSchema);

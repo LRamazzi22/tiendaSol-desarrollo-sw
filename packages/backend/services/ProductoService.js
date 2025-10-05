@@ -1,6 +1,7 @@
 import { Producto } from "../models/domain/productos/producto.js";
 import { validarUsuarioEncontrado } from "./funciones.js";
 import { validarProductoEncontrado } from "./funciones.js";
+import { NotFoundError } from "../errors/NotFoundError.js";
 export class ProductoService {
 
     constructor(productoRepository, usuarioRepository, categoriaRepository) {
@@ -21,8 +22,7 @@ export class ProductoService {
     async agregarStock(idProducto, cantidad) {
         const producto = await validarProductoEncontrado(idProducto, this.productoRepository);
         producto.sumarStock(cantidad);
-        //Método update a implementar --> Ver como integrar con mongo
-        await this.productoRepository.update(producto);
+        await this.productoRepository.update(producto._id, producto);
         return producto;
     }
 
@@ -40,7 +40,6 @@ export class ProductoService {
     }
 
     async eliminarProducto(idProducto) {
-
         const producto = await validarProductoEncontrado(idProducto, this.productoRepository);
 
         producto.eliminarProducto();
@@ -52,7 +51,6 @@ export class ProductoService {
     {
         try{
             const categoria = await this.categoriaRepository.findById(idCategoria);
-            console.log(categoria);
             if( !categoria )
             {
                 throw new NotFoundError(`Categoria de id: ${idCategoria} no se ha encontrado`);
