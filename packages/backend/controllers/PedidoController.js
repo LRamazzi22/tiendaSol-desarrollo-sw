@@ -22,7 +22,6 @@ export class PedidoController {
 
 
     async modificarEstadoPedido(req, res, next) {
-
         try {
             const pedidoModificado = await this.pedidoService.modificarEstadoPedido(req.params.id, req.body.motivo, req.body.estadoNuevo, req.body.usuarioId);
 
@@ -39,7 +38,6 @@ export class PedidoController {
 
 
     async obtenerHistorialPedidos(req, res, next) {
-
         try {
 
             const idUsuario = req.params.id;

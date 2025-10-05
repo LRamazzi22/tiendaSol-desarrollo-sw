@@ -38,7 +38,7 @@ export class PedidoRepository {
 
     async obtenerHistorialPedidos(usuarioId) {
         const historialPedidos = Array.from(this.pedidos.values()).filter(pedido =>
-            pedido.comprador.id === usuarioId || pedido.vendedor.id === usuarioId
+            pedido.comprador._id === usuarioId || pedido.vendedor._id === usuarioId
         );
         return Promise.resolve(historialPedidos);
     }

@@ -19,6 +19,9 @@ export default function productoRoutes(getController) {
         getController(ProductoController).agregarStock(req, res, next)
     });
 
+    router.patch(path + "/categoria", (req, res, next) => {
+        getController(ProductoController).agregarCategoria(req, res, next)
+    });
 
     return router;
 }

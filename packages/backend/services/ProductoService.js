@@ -3,11 +3,11 @@ import { validarUsuarioEncontrado } from "./funciones.js";
 import { validarProductoEncontrado } from "./funciones.js";
 export class ProductoService {
 
-    constructor(productoRepository, usuarioRepository) {
+    constructor(productoRepository, usuarioRepository, categoriaRepository) {
         this.productoRepository = productoRepository;
         this.usuarioRepository = usuarioRepository;
+        this.categoriaRepository = categoriaRepository;
     }
-
 
     async crearProducto(data) {
         const vendedor = await validarUsuarioEncontrado(data.idUsuario, this.usuarioRepository);
@@ -22,16 +22,45 @@ export class ProductoService {
         const producto = await validarProductoEncontrado(idProducto, this.productoRepository);
         producto.sumarStock(cantidad);
         //Método update a implementar --> Ver como integrar con mongo
-        //this.productoRepository.update(producto);
+        await this.productoRepository.update(producto);
+        return producto;
+    }
+
+    async agregarCategoria(idProducto, idCategoria)
+    {
+        const producto = await validarProductoEncontrado(idProducto, this.productoRepository);
+
+        const categoria = await this.validarCategoriaEncontrada(idCategoria);
+
+        producto.agregarCategoria(categoria);
+
+        this.productoRepository.update(producto._id, producto);
+
         return producto;
     }
 
     async eliminarProducto(idProducto) {
+
         const producto = await validarProductoEncontrado(idProducto, this.productoRepository);
+
         producto.eliminarProducto();
+
         return producto;
     }
 
-
-
+    async validarCategoriaEncontrada(idCategoria)
+    {
+        try{
+            const categoria = await this.categoriaRepository.findById(idCategoria);
+            console.log(categoria);
+            if( !categoria )
+            {
+                throw new NotFoundError(`Categoria de id: ${idCategoria} no se ha encontrado`);
+            }
+            return categoria;
+        } catch(error)
+        {
+            throw new NotFoundError(`Categoria de id: ${idCategoria} no se ha encontrado`);
+        }
+    }
 }

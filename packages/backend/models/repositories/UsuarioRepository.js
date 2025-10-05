@@ -1,12 +1,15 @@
 // A modificar a futuro, de momento implementado con lista en memoria
 import { Usuario } from "../domain/usuarios/usuario.js";
+import { TipoUsuario } from "../domain/usuarios/tipoUsuario.js";
+import { UsuarioModel } from "../schemas/usuarioSchema.js";
 
 export class UsuarioRepository {
 
     constructor() {
-        this.usuarios = new Map();
-        this.nextId = 1;
+        this.model = UsuarioModel;
         this.initializeData();
+        //this.usuarios = new Map();
+        //this.nextId = 1;
     }
 
     async initializeData() {
@@ -14,49 +17,60 @@ export class UsuarioRepository {
             "Juan Pérez",
             "juan.perez@mail.com",
             "1123456789",
-            "VENDEDOR"
+            TipoUsuario.VENDEDOR
         ));
 
         await this.save(new Usuario(
             "María Gómez",
             "maria.gomez@mail.com",
             "1134567890",
-            "COMPRADOR"
+            TipoUsuario.COMPRADOR
         ));
 
         await this.save(new Usuario(
             "Carlos Díaz",
             "carlos.diaz@mail.com",
             "1145678901",
-            "VENDEDOR"
+            TipoUsuario.VENDEDOR
+        ));
+
+        await this.save(new Usuario(
+            "Dua Lipa",
+            "dualipa@gmail.com",
+            "1143218901",
+            TipoUsuario.COMPRADOR
         ));
     }
 
-    async findAll() {
-        return Promise.resolve(Array.from(this.usuarios.values()));
+    // Nuevos métodos usando MongoDB
+
+    async findAll()
+    {
+        const usuarios = await this.model.find();
+        return usuarios;
     }
 
-    async findById(id) {
-        return Promise.resolve(this.usuarios.get(id));
+    async findById(id)
+    {
+        const usuario = await this.model.findById(id)
+        return usuario;
     }
 
-    async save(usuario) {
-        if (!usuario.id) {
-            usuario.id = `U${String(this.nextId++).padStart(3, "0")}`;
-        }
-        this.usuarios.set(usuario.id, usuario);
-        return Promise.resolve(usuario);
+    async save(usuario)
+    {
+        const nuevoUsuario = new this.model(usuario);
+        return await nuevoUsuario.save()
     }
 
-    async update(usuario) {
-        if (!usuario.id || !this.usuarios.has(usuario.id)) {
-            return Promise.reject(new Error("Usuario no encontrado"));
-        }
-        this.usuarios.set(usuario.id, usuario);
-        return Promise.resolve(usuario);
+    async update(id, usuarioModificado)
+    {
+        return await this.model.findByIdAndUpdate(id, usuarioModificado, { new: true});
     }
 
-    async delete(id) {
-        return Promise.resolve(this.usuarios.delete(id));
+    // Quizá lo ideal sea implementar a futuro eliminación lógica.
+    async delete(id)
+    {
+        return await this.model.findByIdAndDelete(id);
     }
+
 }

@@ -1,41 +1,37 @@
-// A modificar a futuro, de momento implementado con lista en memoria
-import { Producto } from "../domain/productos/producto.js"
-import { Usuario } from "../domain/usuarios/usuario.js";
-import { Moneda } from "../domain/productos/moneda.js";
+import { ProductoModel } from "../schemas/productoSchema.js";
 
 export class ProductoRepository {
 
     constructor() {
-        this.productos = new Map();
-        this.nextId = 1;
+        this.model = ProductoModel;
     }
 
-    async findAll() {
-        const activos = Array.from(this.productos.values()).filter(p => p.activo);
-        return Promise.resolve(activos);
+    async findAll()
+    {
+        const productos = await this.model.find();
+        return productos;
     }
 
-    async findById(id) {
-        return Promise.resolve(this.productos.get(id));
+    async findById(id)
+    {
+        const producto = await this.model.findById(id);
+        return producto;
     }
 
-    async save(producto) {
-        if (!producto.id) {
-            producto.id = `P${String(this.nextId++).padStart(3, "0")}`;
-        }
-        this.productos.set(producto.id, producto);
-        return Promise.resolve(producto);
+    async save(producto)
+    {
+        const nuevoProducto = new this.model(producto);
+        return await nuevoProducto.save();
     }
 
-    async update(producto) {
-        if (!producto.id || !this.productos.has(producto.id)) {
-            return Promise.reject(new Error("Producto no encontrado"));
-        }
-        this.productos.set(producto.id, producto);
-        return Promise.resolve(producto);
+    async update(id, productoModificado)
+    {
+        return await this.model.findByIdAndUpdate(id, productoModificado, { new: true });
     }
 
-    async delete(id) {
-        return Promise.resolve(this.productos.delete(id));
+    async delete(id)
+    {
+        return await this.model.findByIdAndDelete(id);
     }
+
 }

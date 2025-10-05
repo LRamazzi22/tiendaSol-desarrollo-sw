@@ -8,10 +8,12 @@ import { Server } from "./server.js"
 import { UsuarioRepository } from "./models/repositories/UsuarioRepository.js";
 import { PedidoRepository } from "./models/repositories/PedidoRepository.js";
 import { ProductoRepository } from "./models/repositories/ProductoRepository.js";
+import { CategoriaRepository } from "./models/repositories/CategoriaRepository.js";
 import { PedidoService } from "./services/PedidoService.js";
 import { PedidoController } from "./controllers/PedidoController.js";
 import { ProductoController } from "./controllers/ProductoController.js";
 import { ProductoService } from "./services/ProductoService.js";
+import { MongoDBCliente } from "./config/database.js";
 
 const app = express();
 app.use(express.json());
@@ -36,10 +38,11 @@ const server = new Server(app, port)
 const usuarioRepository = new UsuarioRepository()
 const pedidoRepository = new PedidoRepository()
 const productoRepository = new ProductoRepository();
+const categoriaRepository = new CategoriaRepository();
 
 //Instancias de Services
 const pedidoService = new PedidoService(pedidoRepository, usuarioRepository, productoRepository)
-const productoService = new ProductoService(productoRepository, usuarioRepository)
+const productoService = new ProductoService(productoRepository, usuarioRepository, categoriaRepository);
 
 //Instancias de Controladores
 const pedidoController = new PedidoController(pedidoService)
@@ -56,6 +59,8 @@ routes.forEach(route => server.addRoute(route));
 server.configureRoutes();
 server.launch();
 
+// Conexión a la base de datos MongoDB
+MongoDBCliente.connect()
 
 // ✅ Orden correcto
 app.get("/health", (req, res) => {

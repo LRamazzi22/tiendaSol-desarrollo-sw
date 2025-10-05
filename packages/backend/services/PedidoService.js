@@ -20,6 +20,25 @@ export class PedidoService {
         this.factoryNotificacion = new FactoryNotificacion("es");
     }
 
+    pedidoToDTO(pedido)
+    {
+        return{
+            id: pedido.id,
+            comprador: pedido.comprador,
+            moneda: pedido.moneda,
+            direccionEntrega: pedido.direccionEntrega,
+            items: pedido.items,
+            estado: pedido.estado,
+            fechaCreacion: pedido.fechaCreacion,
+            historialEstados: pedido.historialEstados.map( h => ({
+                estadoPedido: h.estadoPedido,
+                usuario: h.usuario,
+                motivo: h.motivo,
+                fecha: h.fecha
+            }))
+        }
+    }
+
     async crearPedido(data) {
         const comprador = await validarUsuarioEncontrado(data.compradorId, this.usuarioRepository);
 
@@ -61,7 +80,7 @@ export class PedidoService {
 
         const notificacion = this.factoryNotificacion.crearSegunPedido(pedidoNuevo);
         //Guardar la notifiacacion en el repositorio correspondiente
-        return pedidoNuevo;
+        return this.pedidoToDTO(pedidoNuevo);
     }
 
 
@@ -80,7 +99,7 @@ export class PedidoService {
             pedido.actualizarEstado(nuevoEstado, usuario, motivo);
             await this.pedidoRepository.save(pedido);
             this.factoryNotificacion.crearSegunPedido(pedido);
-            return pedido;
+            return this.pedidoToDTO(pedido);
         };
 
         switch (usuario.tipo) {
@@ -124,27 +143,24 @@ export class PedidoService {
         }
 
 
+    async obtenerHistorialPedidos(usuarioId) {
+        const user = await validarUsuarioEncontrado(usuarioId, this.usuarioRepository); // validamos usuario antes de siquiera buscarlo
 
-        async obtenerHistorialPedidos(usuarioId) {
-            const historialPedidos = await this.pedidoRepository.obtenerHistorialPedidos(usuarioId);
+        const historialPedidos = await this.pedidoRepository.obtenerHistorialPedidos(usuarioId);
 
-            if (historialPedidos === null) {
-                throw new NotFoundError(`El usuario con id: ${usuarioId} no se ha encontrado.`);
-            }
-
-            if (historialPedidos.length === 0) {
-                throw new NotFoundError(`El usuario con id: ${usuarioId} no tiene pedidos en su historial.`);
-            }
-        
-            return historialPedidos;
+        if (historialPedidos.length === 0) {
+            throw new NotFoundError(`El usuario con id: ${usuarioId} no tiene pedidos en su historial.`);
         }
+    
+        return historialPedidos.map( p => this.pedidoToDTO(p));
+    }
 
 
-        async validarPedidoEncontrado(pedidoId) {
-            const pedido = await this.pedidoRepository.findById(pedidoId);
-            if (!pedido) {
-                throw new NotFoundError(`El pedido de id: ${pedidoId} no se ha encontrado`);
-            }
-            return pedido;
+    async validarPedidoEncontrado(pedidoId) {
+        const pedido = await this.pedidoRepository.findById(pedidoId);
+        if (!pedido) {
+            throw new NotFoundError(`El pedido de id: ${pedidoId} no se ha encontrado`);
         }
+        return pedido;
+    }
 }

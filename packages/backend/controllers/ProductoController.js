@@ -45,4 +45,17 @@ export class ProductoController {
         }
     }
 
+    async agregarCategoria(req, res, next)
+    {
+        try {
+            const producto = await this.productoService.agregarCategoria(req.body.idProducto, req.body.idCategoria);
+            if (producto === null) {
+                return res.status(404).json({ error: "Producto no encontrado" });
+            }
+            return res.status(200).json(producto);
+        } catch(err) {
+            next(err);
+        }
+    }
+
 }
