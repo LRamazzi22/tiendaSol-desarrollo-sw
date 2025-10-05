@@ -34,4 +34,10 @@ export class NotificacionService {
         if (!notificacion) throw new NotFoundError("Notificación no encontrada");
         return this.toDTO(notificacion);
     }
+
+    async crear({ usuarioDestino, mensaje }) {
+        if (!usuarioDestino || !mensaje) throw new ValidationError("usuarioDestino y mensaje son requeridos");
+        const noti = await this.repository.create({ usuarioDestino, mensaje });
+        return this.toDTO(noti);
+    }
 }

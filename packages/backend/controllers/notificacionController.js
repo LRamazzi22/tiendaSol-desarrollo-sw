@@ -16,8 +16,19 @@ export class NotificacionController {
 
     async leida(req, res, next) {
         try {
-            const notificacion = await this.notificacionService.esLeida(req.params.idNotificacion);
-            res.json(notificacion);
+            await this.notificacionService.esLeida(req.params.idNotificacion);
+            res.json({
+                mensaje: `Notificacion con id :${req.params.idNotificacion} fue marcada como leida`
+            });
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async crear(req, res, next) {
+        try {
+            const notificacion = await this.notificacionService.crear(req.body);
+            res.status(201).json(notificacion);
         } catch (error) {
             next(error);
         }
