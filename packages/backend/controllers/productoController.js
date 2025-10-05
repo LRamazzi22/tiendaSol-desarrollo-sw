@@ -1,44 +1,61 @@
-//import
+import { ProductoService } from "../services/ProductoService.js";
+import { NotFoundError } from "../errors/NotFoundError.js";
+import { Producto } from "../models/domain/productos/producto.js";
 
-export class ProductoController{
-    constructor(productoService){
-        this.productoService = productoService
+export class ProductoController {
+    constructor(productoService) {
+        this.productoService = productoService;
     }
 
-    async save(req, res, next) {
-    const nuevoProducto = await this.productoService.save(req.body);
-    res.status(201).json(nuevoProducto);
-  }
+    async crearProducto(req, res, next) {
+        try {
+            const productoCreado = await this.productoService.crearProducto(req.body);
 
-  async deleteById(req, res, next) {
-    const productoEliminado = await this.productoService.deleteById(req.params.id);
-    if (!productoEliminado) {
-      return res.status(404).json({ error: "Producto no encontrado" });}
-    res.json(productoEliminado);
-  }
-
-  async updateStock(req, res, next) {
-    const productoActualizado = await this.productoService.updateStock(req.params.id, req.body.stock);
-    if (!productoActualizado) 
-      {return res.status(404).json({ error: "Producto no encontrado" });}
-    res.json(productoActualizado);
-  }
-
-  async findByIdVendedor(req, res) {
-    const idVendedor = req.params.idVendedor;
-    const { page = 1, limit = 10 } = req.query;
-    const filtros = req.query;
-    console.log(":idVendedor controller", idVendedor)
-
-    const productosPaginados = await this.productoService.findByIdVendedor(
-      idVendedor,
-      page,
-      limit,
-      filtros
-    );
-    if (productosPaginados === null) {
-      return res.status(204).send();
+            if (productoCreado === null) {
+                return res.status(400).json({ error: "No se pudo crear el pedido" });
+            }
+            return res.status(201).json(productoCreado);
+        } catch (err) {
+            next(err); // propaga el error al middleware
+        }
     }
-    res.status(200).json(productosPaginados);
-  } 
+
+    async agregarStock(req, res, next) {
+        try {
+            const productoModificado = await this.productoService.agregarStock(req.params.id, req.body.cantidad);
+
+            if (productoModificado === null) {
+                return res.status(400).json({ error: "No se pudo agregar stock" });
+            }
+            return res.status(201).json(productoModificado);
+        } catch (err) {
+            next(err); // propaga el error al middleware
+        }
+    }
+
+    async eliminarProducto(req, res, next) {
+        try {
+            const productoEliminado = await this.productoService.eliminarProducto(req.params.id);
+            if (productoEliminado === null) {
+                return res.status(404).json({ error: "Producto no encontrado" });
+            }
+            return res.status(200).json(productoEliminado);
+        } catch (err) {
+            next(err); // propaga el error al middleware
+        }
+    }
+
+    async agregarCategoria(req, res, next)
+    {
+        try {
+            const producto = await this.productoService.agregarCategoria(req.body.idProducto, req.body.idCategoria);
+            if (producto === null) {
+                return res.status(404).json({ error: "Producto no encontrado" });
+            }
+            return res.status(200).json(producto);
+        } catch(err) {
+            next(err);
+        }
+    }
+
 }

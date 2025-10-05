@@ -1,76 +1,50 @@
-import { ProductoModel } from "../../schemas/productoSchema.js";
-import { Producto } from "../domain/productos/producto.js";
-import mongoose from 'mongoose';
+import mongoose, { mongo } from "mongoose";
+import { ProductoModel } from "../schemas/productoSchema.js";
+import { DomainValidationException } from "../../errors/DomainValidationException.js";
 
-export class ProductoRepository{
-  constructor(){
-    this.model = ProductoModel
-  }
+export class ProductoRepository {
 
-  async save(producto){
-    const nuevoProducto = new this.model(producto)
-    return await nuevoProducto.save()
-  }
-
-  async deleteById(id){
-    return await this.model.findByIdAndDelete(id)
-  }
-
-  async updateStock(id, nuevoStock){
-    return await this.model.findByIdAndUpdate(id, { stock: nuevoStock }, { new: true });
-  }
-
- async findByIdVendedor(idVendedor, page = 1, limit = 10, filtros) {
-    console.log("IdVendedor repo", idVendedor , typeof(idVendedor))
-    const vendedorID = new mongoose.Types.ObjectId(idVendedor);
-    const query = { vendedor: vendedorID };
-    filtros = filtros || {};
-
-    // Filtros dinámicos
-    if (filtros.nombre) {
-      query.titulo = { $regex: filtros.nombre, $options: 'i' };
-    }
-    if (filtros.descripcion) {
-      query.descripcion = { $regex: filtros.descripcion, $options: 'i' };
-    }
-    if (filtros.minPrice || filtros.maxPrice) {
-      query.precio = {};
-      if (filtros.minPrice) query.precio.$gte = filtros.minPrice;
-      if (filtros.maxPrice) query.precio.$lte = filtros.maxPrice;
-    }
-    if (filtros.categoria) {
-      query.categoria = { $in: [filtros.categoria] }; // o ajustá si es array
-    }
-    if (filtros.activo !== undefined) {
-      query.activo = filtros.activo;
+    constructor() {
+        this.model = ProductoModel;
     }
 
-    // Ordenamiento
-    const sort = {};
-    switch (filtros.orden) {
-      case 'asc':
-        sort.precio = 1;
-        break;
-      case 'desc':
-        sort.precio = -1;
-        break;
-      case 'ventas':
-        sort.cantidadVentas = -1;
-        break;
+    async findAll()
+    {
+        const productos = await this.model.find();
+        return productos;
     }
 
-    // Paginación
-    const offset = (page - 1) * limit;
-    console.log("La query", query);
-    console.log("Los filtros", filtros);
-    const total = await this.model.countDocuments(query);
-    const data = await this.model.find(query).sort(sort).skip(offset).limit(limit);
+    async findById(id)
+    {
+        this.validarIdIngresado(id)
+        const producto = await this.model.findById(id);
+        return producto;        
+    }
 
-    return {
-      total,
-      page: Number(page),
-      limit: Number(limit),
-      data
-    };
- }
+    async save(producto)
+    {
+        const nuevoProducto = new this.model(producto);
+        return await nuevoProducto.save();
+    }
+
+    async update(id, productoModificado)
+    {
+        this.validarIdIngresado(id)
+        return await this.model.findByIdAndUpdate(id, productoModificado, { new: true });
+    }
+
+    async delete(id)
+    {
+        this.validarIdIngresado(id)
+        return await this.model.findByIdAndDelete(id);
+    }
+
+    validarIdIngresado(id)
+    {
+        if( !(mongoose.Types.ObjectId.isValid(id)) )
+        {
+            throw new DomainValidationException("Se ha ingresado un id con formato inválido.");
+        }
+    }
+
 }

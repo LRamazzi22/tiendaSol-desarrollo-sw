@@ -1,26 +1,19 @@
-import {Producto} from "../productos/producto"
-
 export class ItemPedido {
 
-constructor (producto, cantidad, precioUnitario){
+    constructor(producto, cantidad) {
 
-    this.producto=producto;
-    this.cantidad=cantidad;
-    this.precioUnitario=precioUnitario;
+        this.producto = producto;
+        this.cantidad = cantidad;
+        this.precioUnitario = producto.precio; //precio al momento del pedido
+    }
 
-}
-
-
-subTotal(){
-    return this.precioUnitario * this.cantidad
-}
-//estamos seteando dentro del atributo.
-//hay que disminuir el stock cuando el estado es confimado
-consultarStock(){
-    if(producto.reducirStock(this.cantidad) < 0)
-        return false;
-    else 
-        return true;
-}
-
+    subTotal() {
+        return this.precioUnitario * this.cantidad
+    }
+        
+    // estamos seteando dentro del atributo.
+    // hay que disminuir el stock cuando el estado es confimado
+    restituirStock() {
+        this.producto.aumentarStock(this.cantidad);
+    }
 }

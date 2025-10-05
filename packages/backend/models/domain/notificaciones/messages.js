@@ -7,6 +7,7 @@ export const messages = {
       enviado: (pedido) => `El pedido ${pedido.id} fue enviado`,
       cancelado: (pedido) => `El pedido ${pedido.id} fue cancelado`,
       desconocido: (pedido) => `Estado desconocido para el pedido ${pedido.id}`,
+      confirmado: (pedido) => `El pedido ${pedido.id} fue confirmado`,
     },
   },
   en: {
@@ -16,6 +17,7 @@ export const messages = {
       enviado: (pedido) => `Order ${pedido.id} has been shipped`,
       cancelado: (pedido) => `Order ${pedido.id} was cancelled`,
       desconocido: (pedido) => `Unknown status for order ${pedido.id}`,
+      confirmado: (pedido) => `Order ${pedido.id} has been confirmed`,
     },
   },
 };

@@ -1,47 +1,67 @@
-import { Usuario } from "../usuarios/usuario.js";
-import { Categoria } from "./categoria.js";
-import {Moneda} from "./moneda.js"
+import { DomainValidationException } from "../../../errors/DomainValidationException.js";
+import { TipoUsuario } from "../usuarios/tipoUsuario.js";
 
-export class Producto{
-constructor( vendedor, titulo, descripcion){
-    this.vendedor=vendedor;
-    this.titulo=titulo;
-    this.descripcion=descripcion;
-
-    this.categoria = [];
-    this.moneda = Moneda.DOLAR_USA;
-    //precio y stock se deberian pasar por constructor o se settean luego?
-    this.precio = 0
-    this.stock = 0
-    this.fotos = []
-    this.activo = true
-}
-getVendedor(){
-return this.vendedor
-}
-estaDisponible(cantidad) {
-    return cantidad <= this.stock
-}
-
-reducirStock(cantidad){
-    if(cantidad < 0){
-        throw new Error ("No se puede reducir stock negativo")
+export class Producto {
+    id;
+    constructor(vendedor, titulo, descripcion, precio, moneda) {
+        if (vendedor.tipo !== TipoUsuario.VENDEDOR) { // Validar que el usuario sea vendedor
+            throw new DomainValidationException("El usuario debe ser de tipo 'VENDEDOR' para crear un producto.");
+        }
+        this.vendedor = vendedor;
+        this.titulo = titulo;
+        this.descripcion = descripcion;
+        this.precio = precio;
+        this.moneda = moneda;
+        this.stock = 0; // Tomé la decisión de setearlo dsp att: Lucas A.
+        this.categorias = [];
+        this.fotos = [];
+        this.activo = true; // por default empieza activo
     }
-    if(cantidad > this.stock){
-        throw new Error("No hay suficiente stock")
+
+    agregarCategoria(categoriaNueva)
+    {
+        return this.categorias.push(categoriaNueva)
     }
-    this.setStock(Math.max(this.stock - cantidad, 0));
-}
 
-aumentarCantidad(cantidad){
-    this.setStock(this.stock + cantidad)
-}
-
-setStock(cantidad){
-    if(cantidad < 0){
-        throw new Error("El stock no puede ser negativo")
+    setStock(stockNuevo) {
+        this.stock = stockNuevo; // A validar
     }
-    this.stock = cantidad
-}
 
+    sumarStock(stockAdicional) {
+        this.stock += stockAdicional;
+    }
+
+    eliminarProducto() {
+        this.activo = false;
+    }
+
+    getVendedor() {
+        return this.vendedor
+    }
+
+    estaDisponible(cantidad) {
+            return cantidad <= this.stock
+    }
+
+    //agregarValidaciones, error si es menor a 0
+    //Nunca valido, reduzco directamente
+    reducirStock(cantidad) {
+        if (cantidad < 0) {
+            throw new DomainValidationException("La cantidad a reducir no puede ser negativa.");
+        }
+        if (cantidad > this.stock) {
+            throw new DomainValidationException("La cantidad solicitada excede el stock disponible.");
+        }
+        this.setStock(Math.max(this.stock - cantidad, 0));
+    }
+
+    setStock(cantidad) {
+        this.stock = cantidad
+    }
+
+    // EXCLUSIVAMENTE PARA SETEAR ID EN LOS TESTS.
+    setId(id)
+    {
+        this.id = id;
+    }
 }

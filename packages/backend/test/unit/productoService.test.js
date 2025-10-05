@@ -1,49 +1,126 @@
-import { ProductoService } from "../../services/productoService.js";
-import { UsuarioModel } from "../../schemas/usuarioSchema.js";
-import mongoose from "mongoose";
+import { ProductoService } from "../../services/ProductoService.js";
+import { Usuario } from "../../models/domain/usuarios/usuario.js";
+import { Producto } from "../../models/domain/productos/producto.js";
 import { jest } from "@jest/globals";
+import { TipoUsuario } from "../../models/domain/usuarios/tipoUsuario.js";
 
-describe("ProductoService", () => {
-  const mockRepo = {
-    save: jest.fn(),
-    deleteById: jest.fn(),
-    updateStock: jest.fn(),
-    findByIdVendedor: jest.fn()
-  };
 
-  const productoService = new ProductoService(mockRepo);
 
-  test("save guarda producto correctamente", async () => {
-    const producto = { titulo: "Producto1" };
-    mockRepo.save.mockResolvedValue(producto);
 
-    const resultado = await productoService.save(producto);
+describe("ProductoService.crearProducto", () => {
 
-    expect(mockRepo.save).toHaveBeenCalledWith(producto);
-    expect(resultado).toEqual(producto);
-  });
 
-  test("deleteById elimina producto correctamente", async () => {
-    const producto = { _id: "123" };
-    mockRepo.deleteById.mockResolvedValue(producto);
 
-    const resultado = await productoService.deleteById("123");
+    const mockUsuarioRepository = {
+        findById: jest.fn(),
+        save: jest.fn()
+    }
 
-    expect(mockRepo.deleteById).toHaveBeenCalledWith("123");
-    expect(resultado).toEqual(producto);
-  });
+    const mockProductoRepository = {
+        findById: jest.fn(),
+        save: jest.fn()
+    }
 
-  test("updateStock actualiza stock correctamente", async () => {
-    const producto = { _id: "123", stock: 10 };
-    mockRepo.updateStock.mockResolvedValue(producto);
+    const productoService = new ProductoService(mockProductoRepository, mockUsuarioRepository);
 
-    const resultado = await productoService.updateStock("123", 15);
+    const usuarioVendedorMock = new Usuario("Ana Gómez", "ana@example.com", "password123", TipoUsuario.VENDEDOR);
 
-    expect(mockRepo.updateStock).toHaveBeenCalledWith("123", 15);
-    expect(resultado).toEqual(producto);
-  });
+    const sampleData = {
+        idUsuario: "U001",
+        titulo: "Smartphone XYZ",
+        descripcion: "Un smartphone de última generación",
+        precio: 699.99,
+        monedaCodigo: "PESO_ARG",
+        stock: 50
+    };
 
-  test("findByIdVendedor lanza error si id invalido", async () => {
+    // Hay que mockear la devolución
+    mockProductoRepository.save.mockImplementation(async (producto) => {
+    const nuevoProducto = new Producto(usuarioVendedorMock, sampleData.titulo, sampleData.descripcion, sampleData.precio, sampleData.monedaCodigo);
+    nuevoProducto.setStock(sampleData.stock);
+    return nuevoProducto;
+    });
+    
+
+    test("Crea un producto exitosamente", async() => {
+        mockUsuarioRepository.findById.mockImplementation(async(id) => {
+            if (id === "U001") return usuarioVendedorMock;
+            return null;
+        });
+        const productoCreado = await productoService.crearProducto(sampleData);
+        
+        expect(productoCreado).toBeInstanceOf(Producto);
+        expect(productoCreado.titulo).toBe(sampleData.titulo);
+        expect(productoCreado.descripcion).toBe(sampleData.descripcion);
+        expect(productoCreado.precio).toBe(sampleData.precio);
+        expect(productoCreado.moneda).toBe(sampleData.monedaCodigo);
+        expect(productoCreado.stock).toBe(sampleData.stock);
+        expect(productoCreado.vendedor).toBe(usuarioVendedorMock);
+        expect(mockProductoRepository.save).toHaveBeenCalledWith(productoCreado);
+    });
+
+    test("Falla al crear un producto si el usuario no existe", async() => {
+        mockUsuarioRepository.findById.mockImplementation(async(id) => {
+            return null;
+        });
+        await expect(productoService.crearProducto(sampleData)).rejects.toThrow(`Usuario de id: U001 no se ha encontrado`);
+    });
+
+    test("Falla al crear un producto si el usuario no es vendedor", async() => {
+        const usuarioNoVendedorMock = new Usuario("Juan Pérez", "juan@example.com", "password123", TipoUsuario.COMPRADOR);
+        mockUsuarioRepository.findById.mockImplementation(async(id) => {
+            if (id === "U001") return usuarioNoVendedorMock;
+            return null;
+        });
+        await expect(productoService.crearProducto(sampleData)).rejects.toThrow("El usuario debe ser de tipo 'VENDEDOR' para crear un producto.");
+    });
+
+
+
+});
+
+
+describe("ProductoService.agregarStock", () => {    
+
+
+    const mockUsuarioRepository = {
+        findById: jest.fn(),
+        save: jest.fn()
+    }
+
+    const mockProductoRepository = {
+        findById: jest.fn(),
+        save: jest.fn(),
+        update: jest.fn()
+    }
+
+    const productoService = new ProductoService(mockProductoRepository, mockUsuarioRepository);
+    const usuarioVendedorMock = new Usuario("Ana Gómez", "ana@example.com", "password123", TipoUsuario.VENDEDOR);
+
+   const sampleData = {
+       idUsuario: "U001",
+       titulo: "Smartphone XYZ",
+       descripcion: "Un smartphone de última generación",
+       precio: 699.99,
+       monedaCodigo: "PESO_ARG",
+   };
+    const productoMock = new Producto(usuarioVendedorMock, sampleData.titulo, sampleData.descripcion, sampleData.precio, sampleData.monedaCodigo);  
+
+    test("Agrega stock exitosamente", async() => {
+        mockProductoRepository.findById.mockImplementation(async(id) => {
+            if (id === "P001") return productoMock;
+            return null;
+        });
+        productoMock.setStock(50); 
+        await productoService.agregarStock("P001", 20);
+        expect(productoMock.stock).toBe(70);
+    });
+
+
+
+})
+
+test("findByIdVendedor lanza error si id invalido", async () => {
     await expect(productoService.findByIdVendedor("abc")).rejects.toThrow("El id es invalido");
   });
 
@@ -65,4 +142,5 @@ describe("ProductoService", () => {
     UsuarioModel.findById.mockRestore();
   });
 
-});
+
+}

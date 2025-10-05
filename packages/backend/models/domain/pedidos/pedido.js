@@ -1,106 +1,72 @@
-import { EstadoPedido } from "./estadoPedido"
-import { CambioEStadoPedido } from "./cambioEstadoPedido"
-import { Moneda} from "../productos/moneda";
-import { Usuario } from "../usuarios/usuario";
-import { ItemPedido } from "./itemPedido";
-import { direccionEntrega } from "./direccionEntrega";
+import { EstadoPedido } from "./estadoPedido.js";
+import { CambioEstadoPedido } from "./cambioEstadoPedido.js";
+import { DomainValidationException } from "../../../errors/DomainValidationException.js";
+import { TipoUsuario } from "../usuarios/tipoUsuario.js";
 
+export class Pedido {
+    id;
+    total; // Campo calculado.
+    estado;
+    fechaCreacion;
+    historialEstados;
+    constructor(comprador, moneda, direccionEntrega, items) {
 
-export class Pedido{
-    constructor(comprador,moneda,direccionEntrega,estado,fechaCreacion){
-        this.comprador= comprador;
+        if (comprador.tipo !== TipoUsuario.COMPRADOR) { //Validar que el usuario sea comprador
+            throw new DomainValidationException("El usuario debe ser de tipo 'COMPRADOR' para crear un pedido.");
+        }
+        this.comprador = comprador;
         this.moneda = moneda;
-        this.direccionEntrega= direccionEntrega;
-        this.estado = estado
-        this.fechaCreacion = fechaCreacion;
-        
+        this.direccionEntrega = direccionEntrega;
+        this.items = items; // lista de ItemPedido
     }
 
-    getId(){
+    // Tomé la decisión que estos campos se instancien después -> Así puedo usar el constructor para reconstruir desde el repo.
+    nuevoPedido()
+    {
+        this.estado = EstadoPedido.PENDIENTE;
+        this.fechaCreacion = new Date();
+        this.historialEstados = [new CambioEstadoPedido(this.estado, this, this.comprador, "Pedido creado")]; 
+    }
+
+
+    agregarItem(item) {
+        this.items.push(item);
+    }
+
+    getId() {
         return this.id;
     }
 
-    getComprador(){
+    getComprador() {
         return this.comprador;
     }
 
-    getItems(){
+    getItems() {
         return this.items;
     }
 
-    getTotal(){
-        return this.total;
-    }
-
-    getMoneda(){
-        return this.moneda;
-    }
-
-    getDireccionEntrega(){
-        return this.direccionEntrega;
-    }
-
-    getEstado(){
-        return this.estado;
-    }
-
-    getFechaCreacion(){
-        return this.fechaCreacion;
-    }
-
-    getHistorialEstados(){
-        return this.historialEstados;
-    }
-
-    getVendedor()
-    {
+    getVendedor() {
         return this.items[0].producto.getVendedor()
     }
+
+    calcularTotal() {
+        this.total = this.items.reduce((acumulador, item) => acumulador + item.subTotal(), 0);
+    }
+
+    //agregar validaciones de estado, el estado no tiene que ser una lista. 
+    actualizarEstado(nuevoEstado, usuario, motivo) {
+            this.estado = nuevoEstado;
+            const estadoGenerado = new CambioEstadoPedido(nuevoEstado, this, usuario, motivo);
+            this.historialEstados.push(estadoGenerado);
+    }
     
-    setId(nuevoId){
-        this.id = nuevoId
-        return
+    //cambiar el nombre de consultar stock
+    consultarStock() {
+        return this.items.every(item => item.consultarStock())
     }
 
-    setComprador(nuevoComprador){
-        this.comprador = nuevoComprador;
-    }
-
-    setItems(nuevosItems){
-        this.items = nuevosItems;
-    }
-
-    setTotal(nuevoTotal){
-        this.total= nuevoTotal;
-    }
-
-    setMoneda(nuevaMoneda){
-        this.moneda= nuevaMoneda;
-    }
-
-    setDireccionEntrega(nuevaDireccion){
-        this.direccionEntrega= nuevaDireccion;
-    }
-
-    setEstado(nuevoEstado){
-        this.estado = nuevoEstado;
-    }
-
-    setFechaCreacion(nuevaFecha){
-        this.fechaCreacion = nuevaFecha;
-    }
-
-    calcularTotal(){
-        total = this.items.reduce((acumulador, item) => acumulador + item.subtotal(), 0);
-    }
-//agregar validaciones de estado, el estado no tiene que ser una lista. 
-    actualizarEstado(nuevoEstado, usuario, motivo){
-        const estadoGenerado = new CambioEstadoPedido(Date.now(),nuevoEstado,usuario, motivo);
-        this.historialEstados.push(estadoGenerado);
-    }
-//cambiar el nombre de consultar stock
-    validarStock(){
-        return all.items.every(item => item.consultarStock())
+    restituirStock() {
+        this.items.forEach(item => item.restituirStock());
     }
 
 }

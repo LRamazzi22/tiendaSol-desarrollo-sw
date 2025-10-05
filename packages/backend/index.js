@@ -1,6 +1,19 @@
 import dotenv from "dotenv";
 import express from "express";
 import cors from "cors";
+import routes from "./routes/routes.js"
+import { errorHandler } from "./middleware/errorHandler.js";
+import dotenv from "dotenv"
+import { Server } from "./server.js"
+import { UsuarioRepository } from "./models/repositories/UsuarioRepository.js";
+import { PedidoRepository } from "./models/repositories/PedidoRepository.js";
+import { ProductoRepository } from "./models/repositories/ProductoRepository.js";
+import { CategoriaRepository } from "./models/repositories/CategoriaRepository.js";
+import { PedidoService } from "./services/PedidoService.js";
+import { PedidoController } from "./controllers/PedidoController.js";
+import { ProductoController } from "./controllers/ProductoController.js";
+import { ProductoService } from "./services/ProductoService.js";
+import { MongoDBCliente } from "./config/database.js";
 import { Server } from "../../server.js";
 import routes from "./routes/routes.js";
 import { NotificacionController } from "./controllers/notificacionController.js";
@@ -18,11 +31,11 @@ dotenv.config();
 
 const app = express();
 app.use(express.json());
+
 app.use(
     cors({
-        origin: process.env.ALLOWED_ORIGINS
-            ? process.env.ALLOWED_ORIGINS.split(",").map((o) => o.trim())
-            : true,
+        origin: process.env.ALLOWED_ORIGINS ?
+            process.env.ALLOWED_ORIGINS.split(",").map((o) => o.trim()) : true,
     }),
 );
 
@@ -31,6 +44,52 @@ app.get("/health", (req, res) => {
     res.json({ message: "OK" });
 });
 
+const port = process.env.SERVER_PORT || 3000
+dotenv.config();
+
+const server = new Server(app, port)
+
+//Instancias de Repositorios
+const usuarioRepository = new UsuarioRepository()
+const pedidoRepository = new PedidoRepository()
+const productoRepository = new ProductoRepository();
+const categoriaRepository = new CategoriaRepository();
+
+//Instancias de Services
+const pedidoService = new PedidoService(pedidoRepository, usuarioRepository, productoRepository)
+const productoService = new ProductoService(productoRepository, usuarioRepository, categoriaRepository);
+
+//Instancias de Controladores
+const pedidoController = new PedidoController(pedidoService)
+const productoController = new ProductoController(productoService)
+
+// Registrar el controlador correctamente (instancia, no clase)
+server.setController(PedidoController, pedidoController);
+server.setController(ProductoController, productoController);
+
+// Agregar rutas del array routes
+routes.forEach(route => server.addRoute(route));
+
+// Lanzar el servidor usando la clase Server
+server.configureRoutes();
+server.launch();
+
+// Conexión a la base de datos MongoDB
+MongoDBCliente.connect()
+
+// ✅ Orden correcto
+app.get("/health", (req, res) => {
+    res.json({ message: "OK" });
+});
+
+// Configurar rutas
+routes.forEach(route => server.addRoute(route));
+server.configureRoutes();
+
+// ✅ Error handler AL FINAL
+app.use(errorHandler);
+console.log(`API de Tienda Sol - ☀️`);
+console.log(`⏰ ${new Date().toLocaleString()}`);
 
 const port = process.env.SERVER_PORT || 3001;
 const server = new Server(app, port);
