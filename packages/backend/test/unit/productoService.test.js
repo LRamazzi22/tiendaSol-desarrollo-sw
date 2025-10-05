@@ -34,6 +34,13 @@ describe("ProductoService.crearProducto", () => {
         stock: 50
     };
 
+    // Hay que mockear la devolución
+    mockProductoRepository.save.mockImplementation(async (producto) => {
+    const nuevoProducto = new Producto(usuarioVendedorMock, sampleData.titulo, sampleData.descripcion, sampleData.precio, sampleData.monedaCodigo);
+    nuevoProducto.setStock(sampleData.stock);
+    return nuevoProducto;
+    });
+    
 
     test("Crea un producto exitosamente", async() => {
         mockUsuarioRepository.findById.mockImplementation(async(id) => {
@@ -41,6 +48,7 @@ describe("ProductoService.crearProducto", () => {
             return null;
         });
         const productoCreado = await productoService.crearProducto(sampleData);
+        
         expect(productoCreado).toBeInstanceOf(Producto);
         expect(productoCreado.titulo).toBe(sampleData.titulo);
         expect(productoCreado.descripcion).toBe(sampleData.descripcion);
@@ -82,7 +90,8 @@ describe("ProductoService.agregarStock", () => {
 
     const mockProductoRepository = {
         findById: jest.fn(),
-        save: jest.fn()
+        save: jest.fn(),
+        update: jest.fn()
     }
 
     const productoService = new ProductoService(mockProductoRepository, mockUsuarioRepository);

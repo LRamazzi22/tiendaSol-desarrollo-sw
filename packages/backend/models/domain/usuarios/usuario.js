@@ -9,4 +9,9 @@ export class Usuario {
         this.tipo = TipoUsuario[tipo];
         this.fechaAlta = new Date();
     }
+
+    setId(id)
+    {
+        this.id = id; // EXCLUSIVAMENTE PARA TESTING
+    }
 }

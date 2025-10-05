@@ -19,5 +19,7 @@ export const cambioEstadoSchema = new mongoose.Schema({
     fecha:{
         type: Date,
         required: true
-    }
+    }},
+    {
+        _id: false
 })

@@ -21,7 +21,7 @@ export class PedidoMapper{
             fechaCreacion: pedidoDomain.fechaCreacion,
             historialEstados: pedidoDomain.historialEstados.map(cambio => ({
                 estadoPedido: cambio.estadoPedido,
-                usuario: cambio.usuario.id, // Solo referencia, no objeto completo
+                usuario: cambio.usuario._id, // Solo referencia, no objeto completo
                 motivo: cambio.motivo,
                 fecha: cambio.fecha
             })),

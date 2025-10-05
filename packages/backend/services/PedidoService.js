@@ -39,6 +39,7 @@ export class PedidoService {
         }
     }
 
+    // Creación de pedido -> Completado -> falta persisitir notificacion
     async crearPedido(data) {
         const comprador = await validarUsuarioEncontrado(data.compradorId, this.usuarioRepository);
 
@@ -72,15 +73,14 @@ export class PedidoService {
         pedidoNuevo.nuevoPedido() // se completan atributos para la creación de un nuevo pedido.
         pedidoNuevo.calcularTotal(); // calculamos el pedido antes de guardarlo
 
-        const pedidoMapeado = PedidoMapper.toPersitance(pedidoNuevo);
+        const pedidoMapeado = PedidoMapper.toPersitance(pedidoNuevo); // antes de persistirlo, lo mapeamos a un formato persistente
 
-        await this.pedidoRepository.save(pedidoMapeado);
+        const ret = await this.pedidoRepository.save(pedidoMapeado);
 
         const notificacion = this.factoryNotificacion.crearSegunPedido(pedidoNuevo);
         
         //Guardar la notifiacacion en el repositorio correspondiente
-
-        return this.pedidoToDTO(pedidoNuevo);
+        return this.pedidoToDTO(ret);
     }
 
 
@@ -88,12 +88,6 @@ export class PedidoService {
     async modificarEstadoPedido(pedidoId, motivo, nuevoEstado, usuarioId) {
         const usuario = await validarUsuarioEncontrado(usuarioId, this.usuarioRepository);
         const pedido  = await this.validarPedidoEncontrado(pedidoId);
-        console.log("El pedido se ve tal que así: ")
-        console.log(pedido);
-
-        console.log("Validaciones adicionales");
-        console.log(pedido.total);
-        console.log(pedido.items[0].subTotal);
 
         if (pedido.estado === nuevoEstado) {
             throw new ServicesValidationException(`El pedido ya está en estado ${nuevoEstado}.`);
@@ -104,7 +98,7 @@ export class PedidoService {
         const aplicar = async () => {
             pedido.actualizarEstado(nuevoEstado, usuario, motivo);
             const pedidoMapeado = PedidoMapper.toPersitance(pedido);
-            await this.pedidoRepository.save(pedido);
+            await this.pedidoRepository.save(pedidoMapeado);
             this.factoryNotificacion.crearSegunPedido(pedido);
             return this.pedidoToDTO(pedido);
         };
@@ -146,6 +140,7 @@ export class PedidoService {
     }
 
 
+    // Obtener historial -> Completado
     async obtenerHistorialPedidos(usuarioId) {
         const user = await validarUsuarioEncontrado(usuarioId, this.usuarioRepository); // validamos usuario antes de siquiera buscarlo
 

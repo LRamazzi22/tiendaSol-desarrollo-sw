@@ -14,9 +14,8 @@ export class ProductoService {
         const vendedor = await validarUsuarioEncontrado(data.idUsuario, this.usuarioRepository);
         const producto = new Producto(vendedor, data.titulo, data.descripcion, data.precio, data.monedaCodigo);
         producto.setStock(data.stock);
-        this.productoRepository.save(producto);
-        return producto;
-        //No es necesario tener un stock inicial
+        const ret = await this.productoRepository.save(producto);
+        return ret;
     }
 
     async agregarStock(idProducto, cantidad) {
@@ -34,7 +33,7 @@ export class ProductoService {
 
         producto.agregarCategoria(categoria);
 
-        this.productoRepository.update(producto._id, producto);
+        await this.productoRepository.update(producto._id, producto);
 
         return producto;
     }
@@ -42,7 +41,7 @@ export class ProductoService {
     async eliminarProducto(idProducto) {
         const producto = await validarProductoEncontrado(idProducto, this.productoRepository);
 
-        producto.eliminarProducto();
+        await producto.eliminarProducto();
 
         return producto;
     }

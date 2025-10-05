@@ -59,4 +59,9 @@ export class Producto {
         this.stock = cantidad
     }
 
+    // EXCLUSIVAMENTE PARA SETEAR ID EN LOS TESTS.
+    setId(id)
+    {
+        this.id = id;
+    }
 }

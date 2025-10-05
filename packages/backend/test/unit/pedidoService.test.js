@@ -7,6 +7,7 @@ import { EstadoPedido } from "../../models/domain/pedidos/estadoPedido.js";
 import { DireccionEntrega } from "../../models/domain/pedidos/direccionEntrega.js";
 import { jest } from "@jest/globals";
 import { ItemPedido } from "../../models/domain/pedidos/itemPedido.js";
+import { PedidoMapper } from "../../models/domain/pedidos/pedidoMapper.js";
 
 
 describe("PedidoService.crearPedido", () => {
@@ -15,6 +16,13 @@ describe("PedidoService.crearPedido", () => {
         findById: jest.fn(),
         save: jest.fn()
     }
+
+    // simulamos que el repositorio asigna un id al guardar
+    mockPedidoRepository.save.mockImplementation(async (pedido) => {
+    pedido.id = pedido.id || "ID_MOCK";
+    return pedido;
+    });
+
 
     const mockUsuarioRepository = {
         findById: jest.fn(),
@@ -61,6 +69,7 @@ describe("PedidoService.crearPedido", () => {
 
     const productoMock = new Producto(usuarioVendedorMock,"IPhone 17", "abcd", 999, "PESO_ARG");
     productoMock.setStock(2);
+    productoMock.setId("P001");
     mockProductoRepository.findById.mockImplementation(async(id) => {
         if (id === "P001") return productoMock;
         return null;
@@ -75,9 +84,9 @@ describe("PedidoService.crearPedido", () => {
         expect(mockPedidoRepository.save).toHaveBeenCalled();
 
         
-        expect(resultado).toBeInstanceOf(Pedido);
+        expect(resultado).toBeInstanceOf(Object); // instancia de object, dado que estamos devolviendo un dto
         expect(resultado.items).toHaveLength(1);
-        expect(resultado.items[0].producto.titulo).toBe("IPhone 17");
+        expect(resultado.items[0].producto).toBe("P001");
         expect(resultado.items[0].cantidad).toBe(2);
 
         
@@ -86,7 +95,7 @@ describe("PedidoService.crearPedido", () => {
         
         expect(resultado.moneda).toBe(Moneda.DOLAR_USA);
         expect(resultado.estado).toBe(EstadoPedido.PENDIENTE);
-        expect(resultado.direccionEntrega).toBeInstanceOf(DireccionEntrega);
+        expect(resultado.direccionEntrega).toBeInstanceOf(Object); // estamos devolviendo un dto
     });
 
 
@@ -182,7 +191,7 @@ describe("PedidoService.crearPedido", () => {
     const usuarioCompradorMock =  new Usuario("Ana Gómez", "ana.gomez@example.com", "987654321", "COMPRADOR")
     const productoMock = new Producto(usuarioVendedorMock,"IPhone 17", "abcd", 999, "PESO_ARG");
     productoMock.setStock(4);
-        const pedidoMock = new Pedido(
+    const pedidoMock = new Pedido(
             usuarioCompradorMock,
             Moneda.DOLAR_USA,
             new DireccionEntrega(
@@ -201,9 +210,11 @@ describe("PedidoService.crearPedido", () => {
                 )
             ]
     ); 
+    pedidoMock.nuevoPedido();
 
-        mockPedidoRepository.findById.mockResolvedValue(pedidoMock)
-        mockUsuarioRepository.findById.mockImplementation(async(id) => {
+    mockPedidoRepository.findById.mockResolvedValue(pedidoMock);
+
+    mockUsuarioRepository.findById.mockImplementation(async(id) => {
         if (id === "U001") {
             return usuarioCompradorMock;
         } 
@@ -219,19 +230,19 @@ describe("PedidoService.crearPedido", () => {
     test("Un vendedor puede marcar un producto como enviado", async() => {
 
         const resultado = await pedidoService.modificarEstadoPedido("PED001", "Listo para enviar", EstadoPedido.ENVIADO, "U002");
-        expect(resultado).toBeInstanceOf(Pedido);
+        expect(resultado).toBeInstanceOf(Object);
         expect(resultado.estado).toBe(EstadoPedido.ENVIADO);
         expect(mockPedidoRepository.findById).toHaveBeenCalledWith("PED001");
-        expect(mockPedidoRepository.save).toHaveBeenCalledWith(pedidoMock);
+        expect(mockPedidoRepository.save).toHaveBeenCalledWith(PedidoMapper.toPersitance(pedidoMock));
         });
 
     test("Un vendedor marca un pedido como confirmado y el stock se reduce", async() => {
          pedidoMock.estado = EstadoPedido.PENDIENTE;
          const resultado = await pedidoService.modificarEstadoPedido("PED001", "Confirmado", EstadoPedido.CONFIRMADO, "U002");
-         expect(resultado).toBeInstanceOf(Pedido);
+         expect(resultado).toBeInstanceOf(Object);
          expect(resultado.estado).toBe(EstadoPedido.CONFIRMADO);
          expect(mockPedidoRepository.findById).toHaveBeenCalledWith("PED001");
-         expect(mockPedidoRepository.save).toHaveBeenCalledWith(pedidoMock);
+         expect(mockPedidoRepository.save).toHaveBeenCalledWith(PedidoMapper.toPersitance(pedidoMock));
          expect(pedidoMock.items[0].producto.stock).toBe(2); // El stock se redujo
      });
 
@@ -239,10 +250,10 @@ describe("PedidoService.crearPedido", () => {
         pedidoMock.items[0].producto.setStock(4);
         pedidoMock.estado = EstadoPedido.PENDIENTE;
         const resultado = await pedidoService.modificarEstadoPedido("PED001", "Cambio de planes", EstadoPedido.CANCELADO, "U001");
-        expect(resultado).toBeInstanceOf(Pedido);
+        expect(resultado).toBeInstanceOf(Object);
         expect(resultado.estado).toBe(EstadoPedido.CANCELADO);
         expect(mockPedidoRepository.findById).toHaveBeenCalledWith("PED001");
-        expect(mockPedidoRepository.save).toHaveBeenCalledWith(pedidoMock);
+        expect(mockPedidoRepository.save).toHaveBeenCalledWith(PedidoMapper.toPersitance(pedidoMock));
         expect(pedidoMock.items[0].producto.stock).toBe(4); 
     });  
         
@@ -311,7 +322,7 @@ describe("PedidoService.obtenerHistorialPedidos", () => {
     const mockProductoRepository = {
         findById: jest.fn(),
         save: jest.fn()
-    }    
+    } 
 
         const pedidoService = new PedidoService(
         mockPedidoRepository,
@@ -319,8 +330,15 @@ describe("PedidoService.obtenerHistorialPedidos", () => {
         mockProductoRepository
     );
 
-    const usuarioCompradorMock =  new Usuario("Ana Gómez", "ana.gomez@example.com", "987654321", "COMPRADOR")
+    const usuarioCompradorMock =  new Usuario("Ana Gómez", "ana.gomez@example.com", "987654321", "COMPRADOR");
+    usuarioCompradorMock.setId("U001");
     const usuarioVendedorMock =  new Usuario("Juan Pérez", "juan.perez@example.com", "123456789", "VENDEDOR");
+    usuarioCompradorMock.setId("U002");
+
+    mockUsuarioRepository.findById.mockImplementation(async (id) => {
+    if( id === "U001") return usuarioCompradorMock;
+    if( id === "U002") return usuarioCompradorMock;
+    });
 
 
         const pedidoMock1 = new Pedido(
@@ -341,7 +359,8 @@ describe("PedidoService.obtenerHistorialPedidos", () => {
                     2
                 )
             ]
-    );
+        );
+        pedidoMock1.nuevoPedido();
 
         const pedidoMock2 = new Pedido(
             usuarioCompradorMock,
@@ -361,27 +380,22 @@ describe("PedidoService.obtenerHistorialPedidos", () => {
                     2
                 )
             ]
-    );
+        );
+        pedidoMock2.nuevoPedido();
    
     
 
         test("Obtiene el historial de pedidos de un usuario", async() => {
-
-        mockPedidoRepository.obtenerHistorialPedidos.mockResolvedValue([pedidoMock1, pedidoMock2]);
-  
-
-        const historial = await pedidoService.obtenerHistorialPedidos("U001");
-        expect(historial).toEqual([pedidoMock1, pedidoMock2]);
-        expect(mockPedidoRepository.obtenerHistorialPedidos).toHaveBeenCalledWith("U001");
-
+            mockPedidoRepository.obtenerHistorialPedidos.mockResolvedValue([pedidoMock1, pedidoMock2]);
+            const historial = await pedidoService.obtenerHistorialPedidos("U001");
+            expect(historial).toEqual([pedidoService.pedidoToDTO(pedidoMock1), pedidoService.pedidoToDTO(pedidoMock2)]);
+            expect(mockPedidoRepository.obtenerHistorialPedidos).toHaveBeenCalledWith("U001");
         });
 
         test("Obtiene un historial vacío si el usuario no tiene pedidos", async() => {  
-
         mockPedidoRepository.obtenerHistorialPedidos.mockResolvedValue([]);
         await expect(pedidoService.obtenerHistorialPedidos("U002")).rejects.toThrow("El usuario con id: U002 no tiene pedidos en su historial.");
         expect(mockPedidoRepository.obtenerHistorialPedidos).toHaveBeenCalledWith("U002");
-
 
         });
 

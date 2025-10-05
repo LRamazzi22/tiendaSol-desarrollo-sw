@@ -60,6 +60,12 @@ export class PedidoRepository {
     // una de los objetos que tiene dentro de sí
 
     reconstruirPedido(pedidoData) {
+
+        if( !pedidoData )
+        {
+            return null;
+        }
+
         // Construimos la dirección.
         const direccionEntrega = new DireccionEntrega(
             pedidoData.direccionEntrega.calle,

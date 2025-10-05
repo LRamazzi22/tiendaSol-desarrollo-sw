@@ -20,7 +20,7 @@ describe("Pedido", () => {
     const item2 = new ItemPedido(producto2, 1); // subtotal 30
 
     const pedido = new Pedido(comprador, "PESO_ARG", new DireccionEntrega("Calle Falsa", 123, "1A", "1000", "Ciudad", "Provincia", "País"), [item1, item2]);
-  
+    pedido.nuevoPedido();
 
   describe("calcularTotal", () => {
     test("debería calcular la suma de los subtotales de los items", () => {
