@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "usuarioDestino": {
+      "id": 123,
+      "nombre": "Lucas",
+      "email": "lucas@gmail.com",
+      "telefono": "123456789",
+      "tipo": "COMPRADOR"
+    },
+    "mensaje": "Tienes un nuevo pedido pendiente",
+    "fechaAlta": "2024-06-10T10:00:00.000Z",
+    "leida": false
+  },
+  {
+    "id": 2,
+    "usuarioDestino": {
+      "id": 123,
+      "nombre": "Lucas",
+      "email": "lucas@gmail.com",
+      "telefono": "123456789",
+      "tipo": "COMPRADOR"
+    },
+    "mensaje": "El pedido 5 fue enviado",
+    "fechaAlta": "2024-06-09T15:30:00.000Z",
+    "leida": true,
+    "fechaLeida": "2025-09-23T19:03:33.131Z"
+  },
+  {
+    "id": 3,
+    "usuarioDestino": {
+      "id": 123,
+      "nombre": "Lucas",
+      "email": "lucas@gmail.com",
+      "telefono": "123456789",
+      "tipo": "COMPRADOR"
+    },
+    "mensaje": "El pedido 6 fue cancelado",
+    "fechaAlta": "2024-06-08T12:00:00.000Z",
+    "leida": false
+  }
+]
