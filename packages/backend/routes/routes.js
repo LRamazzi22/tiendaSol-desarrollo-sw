@@ -1,4 +1,5 @@
-import notificacionRoutes from './notificacionRoutes.js';
+import productoRoutes from "./productoRoutes.js";
+import usuarioRoutes from "./usuarioRoutes.js";
 
-const routes = [notificacionRoutes];
+const routes = [productoRoutes, usuarioRoutes, notificacionRoutes];
 export default routes;
