@@ -1,5 +1,6 @@
 import express from "express";
-import { ProductoController } from "../controllers/productoController.js";
+import { ProductoController } from "../controllers/ProductoController.js";
+
 
 const path = "/productos";
 

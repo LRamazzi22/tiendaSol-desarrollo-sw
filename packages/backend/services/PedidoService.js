@@ -144,6 +144,7 @@ export class PedidoService {
                             throw new ServicesValidationException(`El producto ${producto.titulo} no tiene stock suficiente.`);
                         }
                         producto.reducirStock(i.cantidad);
+                        await this.productoRepository.update(producto._id, producto);
                         return new ItemPedido(producto, i.cantidad);
 
                     }));
@@ -152,7 +153,6 @@ export class PedidoService {
                 break;
 
             case TipoUsuario.COMPRADOR:
-                //this.comprobarUsuario(usuarioId, pedido.comprador._id); // los usuarios deben ser los mismos
                 if (nuevoEstado === EstadoPedido.CANCELADO && pedido.estado === EstadoPedido.CONFIRMADO) {
                     pedido.restituirStock();
                     return await aplicar();

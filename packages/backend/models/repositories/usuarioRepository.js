@@ -73,7 +73,8 @@ export class UsuarioRepository {
     async update(id, usuarioModificado)
     {
         this.validarIdIngresado(id)
-        return await this.model.findByIdAndUpdate(id, usuarioModificado, { new: true});
+        const usuarioAGuardar = new this.model(usuarioModificado);
+        return await this.model.findByIdAndUpdate(id, usuarioAGuardar, { new: true});
     }
 
     // Quizá lo ideal sea implementar a futuro eliminación lógica.

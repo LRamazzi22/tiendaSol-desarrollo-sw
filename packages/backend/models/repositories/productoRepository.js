@@ -26,8 +26,9 @@ export class ProductoRepository {
     }
 
     async update(id, productoModificado) {
-        this.validarIdIngresado(id)
-        return await this.model.findByIdAndUpdate(id, productoModificado, { new: true });
+        this.validarIdIngresado(id);
+        const productoModified = new this.model(productoModificado);
+        return await this.model.findByIdAndUpdate(id, productoModified, { new: true });
     }
 
     async delete(id) {

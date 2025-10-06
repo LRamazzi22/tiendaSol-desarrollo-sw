@@ -49,8 +49,9 @@ export class CategoriaRepository
 
     async update(id, categoriaModificada)
     {
+        const categoriaAGuardar = new this.model(categoriaModificada);
         this.validarIdIngresado(id);
-        return await this.model.findByIdAndUpdate(id, categoriaModificada, { new: true});
+        return await this.model.findByIdAndUpdate(id, categoriaAGuardar, { new: true});
     }
 
     // Quizá lo ideal sea implementar a futuro eliminación lógica.
