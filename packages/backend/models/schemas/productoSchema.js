@@ -41,12 +41,24 @@ const productoSchema = new mongoose.Schema({
     activo:{
         type: Boolean,
         required: true
-    }},
+    },
+    cantidadVentas: {
+    type: Number,
+    default: 0
+    }     
+    },
     {
         timestamps: true,
         collection: 'Producto'
     }
 );
+productoSchema.pre(/^find/, function(next) {
+  this.populate({
+    path: 'categorias',
+    select: 'nombre -_id'
+  });
+  next();
+});
 
 productoSchema.loadClass(Producto);
 

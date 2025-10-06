@@ -10,8 +10,4 @@ export class Usuario {
         this.fechaAlta = new Date();
     }
 
-    setId(id)
-    {
-        this.id = id; // EXCLUSIVAMENTE PARA TESTING
-    }
 }

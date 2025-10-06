@@ -14,16 +14,14 @@ export class Producto {
         this.moneda = moneda;
         this.stock = 0; // Tomé la decisión de setearlo dsp att: Lucas A.
         this.categorias = [];
-        this.fotos = [];
+        this.cantidadVentas =
+            this.fotos = [];
         this.activo = true; // por default empieza activo
+        this.cantidadVentas = 0
     }
 
     agregarCategoria(categoriaNueva) {
         return this.categorias.push(categoriaNueva)
-    }
-
-    setStock(stockNuevo) {
-        this.stock = stockNuevo; // A validar
     }
 
     sumarStock(stockAdicional) {
@@ -34,8 +32,9 @@ export class Producto {
         this.activo = false;
     }
 
-    getVendedor() {
-        return this.vendedor
+    confirmarVenta() {
+        this.stock -= 1
+        this.ventas += 1
     }
 
     estaDisponible(cantidad) {
@@ -51,15 +50,9 @@ export class Producto {
         if (cantidad > this.stock) {
             throw new DomainValidationException("La cantidad solicitada excede el stock disponible.");
         }
-        this.setStock(Math.max(this.stock - cantidad, 0));
-    }
-
-    setStock(cantidad) {
-        this.stock = cantidad
+        this.stock = (Math.max(this.stock - cantidad, 0));
     }
 
     // EXCLUSIVAMENTE PARA SETEAR ID EN LOS TESTS.
-    setId(id) {
-        this.id = id;
-    }
+
 }

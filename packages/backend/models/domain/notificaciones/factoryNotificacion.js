@@ -38,15 +38,15 @@ export class FactoryNotificacion {
         switch (pedido.estado) {
             case EstadoPedido.ENVIADO:
                 {
-                    return pedido.getComprador()
+                    return pedido.comprador
                 }
             case EstadoPedido.CANCELADO:
                 {
-                    return pedido.getVendedor()
+                    return pedido.vendedor
                 }
             case EstadoPedido.PENDIENTE:
                 {
-                    return pedido.getVendedor()
+                    return pedido.vendedor
                 }
         }
     }

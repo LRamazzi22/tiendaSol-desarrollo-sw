@@ -68,8 +68,8 @@ describe("PedidoService.crearPedido", () => {
     const usuarioVendedorMock =  new Usuario("Ana Gómez", "ana.gomez@example.com", "0987654321", "VENDEDOR");
 
     const productoMock = new Producto(usuarioVendedorMock,"IPhone 17", "abcd", 999, "PESO_ARG");
-    productoMock.setStock(2);
-    productoMock.setId("P001");
+    productoMock.stock =2;
+    productoMock.id = "P001" ;
     mockProductoRepository.findById.mockImplementation(async(id) => {
         if (id === "P001") return productoMock;
         return null;
@@ -191,7 +191,7 @@ describe("PedidoService.crearPedido", () => {
     const usuarioVendedorMock =  new Usuario("Juan Pérez", "juan.perez@example.com", "123456789", "VENDEDOR")
     const usuarioCompradorMock =  new Usuario("Ana Gómez", "ana.gomez@example.com", "987654321", "COMPRADOR")
     const productoMock = new Producto(usuarioVendedorMock,"IPhone 17", "abcd", 999, "PESO_ARG");
-    productoMock.setStock(4);
+    productoMock.stock = 4;
     const pedidoMock = new Pedido(
             usuarioCompradorMock,
             Moneda.DOLAR_USA,
@@ -248,7 +248,7 @@ describe("PedidoService.crearPedido", () => {
      });
 
     test("Un comprador puede cancelar un pedido que no ha sido enviado", async() => {
-        pedidoMock.items[0].producto.setStock(4);
+        pedidoMock.items[0].producto.stock = 4;
         pedidoMock.estado = EstadoPedido.PENDIENTE;
         const resultado = await pedidoService.modificarEstadoPedido("PED001", "Cambio de planes", EstadoPedido.CANCELADO, "U001");
         expect(resultado).toBeInstanceOf(Object);
@@ -332,9 +332,9 @@ describe("PedidoService.obtenerHistorialPedidos", () => {
     );
 
     const usuarioCompradorMock =  new Usuario("Ana Gómez", "ana.gomez@example.com", "987654321", "COMPRADOR");
-    usuarioCompradorMock.setId("U001");
+    usuarioCompradorMock.id= "U001";
     const usuarioVendedorMock =  new Usuario("Juan Pérez", "juan.perez@example.com", "123456789", "VENDEDOR");
-    usuarioCompradorMock.setId("U002");
+    usuarioCompradorMock.id = "U002";
 
     mockUsuarioRepository.findById.mockImplementation(async (id) => {
     if( id === "U001") return usuarioCompradorMock;

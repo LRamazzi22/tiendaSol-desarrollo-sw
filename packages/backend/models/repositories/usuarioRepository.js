@@ -10,8 +10,6 @@ export class UsuarioRepository {
     constructor() {
         this.model = UsuarioModel;
         this.initializeData();
-        //this.usuarios = new Map();
-        //this.nextId = 1;
     }
 
     async initializeData() {

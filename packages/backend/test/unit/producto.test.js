@@ -12,7 +12,7 @@ describe("Producto.estarDisponible", () => {
             100,
             "USD"
         );
-        producto.setStock(10);
+        producto.stock = 10;
         expect(producto.estaDisponible(5)).toBe(true);
         expect(producto.estaDisponible(10)).toBe(true);
         expect(producto.estaDisponible(15)).toBe(false);
@@ -39,19 +39,19 @@ describe("Producto.reducirStock", () => {
             100,
             "USD"
         );
-        producto.setStock(10);
+        producto.stock= 10;
         producto.reducirStock(5);
         expect(producto.stock).toBe(5);
 
     });    
 
     test("Debería lanzar un error si la cantidad a reducir es negativa", () => {
-        producto.setStock(10);
+        producto.stock=10;
         expect(() => producto.reducirStock(-5)).toThrow("La cantidad a reducir no puede ser negativa");
     });
 
     test("Debería lanzar un error si la cantidad a reducir excede el stock disponible", () => {
-        producto.setStock(10);
+        producto.stock=10;
         expect(() => producto.reducirStock(15)).toThrow("La cantidad solicitada excede el stock disponible");
     });
 

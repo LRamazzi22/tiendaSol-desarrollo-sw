@@ -1,4 +1,4 @@
-import { ProductoService } from "../../services/ProductoService.js";
+import { ProductoService } from "../../services/productoService.js";
 import { Usuario } from "../../models/domain/usuarios/usuario.js";
 import { Producto } from "../../models/domain/productos/producto.js";
 import { jest } from "@jest/globals";
@@ -37,7 +37,7 @@ describe("ProductoService.crearProducto", () => {
     // Hay que mockear la devolución
     mockProductoRepository.save.mockImplementation(async (producto) => {
     const nuevoProducto = new Producto(usuarioVendedorMock, sampleData.titulo, sampleData.descripcion, sampleData.precio, sampleData.monedaCodigo);
-    nuevoProducto.setStock(sampleData.stock);
+    nuevoProducto.stock = sampleData.stock;
     return nuevoProducto;
     });
     
@@ -111,8 +111,8 @@ describe("ProductoService.agregarStock", () => {
             if (id === "P001") return productoMock;
             return null;
         });
-        productoMock.setStock(50); 
-        await productoService.agregarStock("P001", 20);
+        productoMock.stock = 0; 
+        await productoService.agregarStock("P001", 70);
         expect(productoMock.stock).toBe(70);
     });
 

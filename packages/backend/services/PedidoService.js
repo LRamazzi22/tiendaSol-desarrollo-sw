@@ -42,8 +42,8 @@ export class PedidoService {
 
     generarMensajeNotificacion(producto) {
     producto.calcularTotal();
-    const comprador = producto.getComprador();
-    const vendedor = producto.getVendedor();
+    const comprador = producto.comprador;
+    const vendedor = producto.vendedor;
     const productos = producto.items
         .map(item => `- ${item.producto.nombre} x${item.cantidad} (${item.subTotal()} ${this.moneda})`)
         .join("\n");
