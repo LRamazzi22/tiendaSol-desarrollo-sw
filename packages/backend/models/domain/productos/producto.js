@@ -18,8 +18,7 @@ export class Producto {
         this.activo = true; // por default empieza activo
     }
 
-    agregarCategoria(categoriaNueva)
-    {
+    agregarCategoria(categoriaNueva) {
         return this.categorias.push(categoriaNueva)
     }
 
@@ -40,7 +39,7 @@ export class Producto {
     }
 
     estaDisponible(cantidad) {
-            return cantidad <= this.stock
+        return cantidad <= this.stock
     }
 
     //agregarValidaciones, error si es menor a 0
@@ -60,8 +59,7 @@ export class Producto {
     }
 
     // EXCLUSIVAMENTE PARA SETEAR ID EN LOS TESTS.
-    setId(id)
-    {
+    setId(id) {
         this.id = id;
     }
 }

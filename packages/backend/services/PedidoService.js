@@ -13,16 +13,17 @@ import { PedidoMapper } from "../models/domain/pedidos/pedidoMapper.js";
 
 export class PedidoService {
 
-    constructor(pedidoRepository, usuarioRepository, productoRepository) {
+    constructor(pedidoRepository, usuarioRepository, productoRepository, notificacionService) {
         this.pedidoRepository = pedidoRepository;
         this.usuarioRepository = usuarioRepository;
         this.productoRepository = productoRepository;
         this.factoryNotificacion = new FactoryNotificacion("es");
+        this.notificacionService = notificacionService;
+        
     }
 
-    pedidoToDTO(pedido)
-    {
-        return{
+    pedidoToDTO(pedido) {
+        return {
             id: pedido.id,
             comprador: pedido.comprador,
             moneda: pedido.moneda,
@@ -30,13 +31,38 @@ export class PedidoService {
             items: pedido.items,
             estado: pedido.estado,
             fechaCreacion: pedido.fechaCreacion,
-            historialEstados: pedido.historialEstados.map( h => ({
+            historialEstados: pedido.historialEstados.map(h => ({
                 estadoPedido: h.estadoPedido,
                 usuario: h.usuario,
                 motivo: h.motivo,
                 fecha: h.fecha
             }))
         }
+    }
+
+    generarMensajeNotificacion(producto) {
+    producto.calcularTotal();
+    const comprador = producto.getComprador();
+    const vendedor = producto.getVendedor();
+    const productos = producto.items
+        .map(item => `- ${item.producto.nombre} x${item.cantidad} (${item.subTotal()} ${this.moneda})`)
+        .join("\n");
+
+
+    return `
+    📢 Nuevo pedido para ${vendedor.nombre}
+
+    👤 Comprador: ${comprador.nombre} (${comprador.email})
+    🏠 Dirección de entrega: ${producto.direccionEntrega.toString()}
+    💰 Total: ${producto.total} ${producto.moneda}
+
+    🛒 Productos:
+        ${productos}
+
+        (${producto.subTotal()}
+
+    Por favor, revisa el pedido en el sistema y confirma el estado.
+        `;
     }
 
     // Creación de pedido -> Completado -> falta persisitir notificacion
@@ -59,15 +85,15 @@ export class PedidoService {
             data.provincia,
             data.pais
         );
-        
+
         const itemsPedidos = await Promise.all(
-        data.items.map(async({ idProducto, cantidad }) => {
-            const producto = await validarProductoEncontrado(idProducto, this.productoRepository);
-            if (!producto.estaDisponible(cantidad)) {
-                throw new ServicesValidationException(`El producto ${producto.titulo} no tiene stock suficiente.`);
-            }
-            return new ItemPedido(producto, cantidad);
-        }));
+            data.items.map(async({ idProducto, cantidad }) => {
+                const producto = await validarProductoEncontrado(idProducto, this.productoRepository);
+                if (!producto.estaDisponible(cantidad)) {
+                    throw new ServicesValidationException(`El producto ${producto.titulo} no tiene stock suficiente.`);
+                }
+                return new ItemPedido(producto, cantidad);
+            }));
 
         const pedidoNuevo = new Pedido(comprador, Moneda[data.monedaCodigo], direccionEntrega, itemsPedidos);
         pedidoNuevo.nuevoPedido() // se completan atributos para la creación de un nuevo pedido.
@@ -78,8 +104,10 @@ export class PedidoService {
         const ret = await this.pedidoRepository.save(pedidoMapeado);
 
         const notificacion = this.factoryNotificacion.crearSegunPedido(pedidoNuevo);
-        
-        //Guardar la notifiacacion en el repositorio correspondiente
+
+        //Guardar la notificacion en el repositorio correspondiente
+        //this.notificacionService.crear(pedidoNuevo.getVendedor(), this.generarMensajeNotificacion()); //vericiar
+
         return this.pedidoToDTO(ret);
     }
 
@@ -87,7 +115,7 @@ export class PedidoService {
 
     async modificarEstadoPedido(pedidoId, motivo, nuevoEstado, usuarioId) {
         const usuario = await validarUsuarioEncontrado(usuarioId, this.usuarioRepository);
-        const pedido  = await this.validarPedidoEncontrado(pedidoId);
+        const pedido = await this.validarPedidoEncontrado(pedidoId);
 
         if (pedido.estado === nuevoEstado) {
             throw new ServicesValidationException(`El pedido ya está en estado ${nuevoEstado}.`);
@@ -95,7 +123,7 @@ export class PedidoService {
 
         const esCancelable = (p) => p.estado !== EstadoPedido.ENVIADO && p.estado !== EstadoPedido.ENTREGADO;
 
-        const aplicar = async () => {
+        const aplicar = async() => {
             pedido.actualizarEstado(nuevoEstado, usuario, motivo);
             const pedidoMapeado = PedidoMapper.toPersitance(pedido);
             await this.pedidoRepository.save(pedidoMapeado);
@@ -106,37 +134,37 @@ export class PedidoService {
         switch (usuario.tipo) {
             case TipoUsuario.VENDEDOR:
                 if (nuevoEstado === EstadoPedido.ENVIADO) {
+                    //this.notificacionService.crear(usuario, this.generarMensajeNotificacion());
                     return await aplicar();
                 }
                 if (nuevoEstado === EstadoPedido.CONFIRMADO && pedido.estado === EstadoPedido.PENDIENTE) {
-                        pedido.items = await Promise.all(pedido.items.map(async (i) => {
-                            const producto = i.producto
+                    pedido.items = await Promise.all(pedido.items.map(async(i) => {
+                        const producto = i.producto
 
-                            if (!producto.estaDisponible(i.cantidad)) {
-                                throw new ServicesValidationException(`El producto ${producto.titulo} no tiene stock suficiente.`);
-                            }
-                            producto.reducirStock(i.cantidad);
-                            return new ItemPedido(producto, i.cantidad);
+                        if (!producto.estaDisponible(i.cantidad)) {
+                            throw new ServicesValidationException(`El producto ${producto.titulo} no tiene stock suficiente.`);
+                        }
+                        producto.reducirStock(i.cantidad);
+                        return new ItemPedido(producto, i.cantidad);
 
-                        }));
-                        return await aplicar();
+                    }));
+                    return await aplicar();
                 }
-            break;
+                break;
 
             case TipoUsuario.COMPRADOR:
                 if (nuevoEstado === EstadoPedido.CANCELADO && pedido.estado === EstadoPedido.CONFIRMADO) {
                     pedido.restituirStock();
                     return await aplicar();
-                }
-                else if (nuevoEstado === EstadoPedido.CANCELADO && esCancelable(pedido)) {
+                } else if (nuevoEstado === EstadoPedido.CANCELADO && esCancelable(pedido)) {
                     return await aplicar();
                 }
-            break;
-            }
+                break;
+        }
 
-            throw new ServicesValidationException(
-                `Acción no permitida para el usuario ${usuarioId} con rol ${usuario.tipo} hacia ${nuevoEstado}.`
-            );
+        throw new ServicesValidationException(
+            `Acción no permitida para el usuario ${usuarioId} con rol ${usuario.tipo} hacia ${nuevoEstado}.`
+        );
     }
 
 
@@ -149,8 +177,8 @@ export class PedidoService {
         if (historialPedidos.length === 0) {
             throw new NotFoundError(`El usuario con id: ${usuarioId} no tiene pedidos en su historial.`);
         }
-    
-        return historialPedidos.map( p => this.pedidoToDTO(p));
+
+        return historialPedidos.map(p => this.pedidoToDTO(p));
     }
 
 

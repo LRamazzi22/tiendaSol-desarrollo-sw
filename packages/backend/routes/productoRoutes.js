@@ -23,7 +23,7 @@ export default function productoRoutes(getController) {
         getController(ProductoController).agregarCategoria(req, res, next)
     });
 
-     router.get(pathProducto + "/:idVendedor", (req, res, next) => {
+     router.get(path + "/:idVendedor", (req, res, next) => {
         getController(ProductoController).findByIdVendedor(req, res, next);
     });
     return router;

@@ -1,13 +1,11 @@
-import { ProductoService } from "../services/ProductoService.js";
-import { NotFoundError } from "../errors/NotFoundError.js";
-import { Producto } from "../models/domain/productos/producto.js";
+//import
 
-export class ProductoController {
-    constructor(productoService) {
-        this.productoService = productoService;
+export class ProductoController{
+    constructor(productoService){
+        this.productoService = productoService
     }
 
-    async crearProducto(req, res, next) {
+  async crearProducto(req, res, next) {
         try {
             const productoCreado = await this.productoService.crearProducto(req.body);
 
@@ -58,4 +56,26 @@ export class ProductoController {
         }
     }
 
+  async findByIdVendedor(req, res) {
+    try {
+      const idVendedor = req.params.idVendedor;
+      const { page = 1, limit = 10 } = req.query;
+      const filtros = req.query;
+      console.log(":idVendedor controller", idVendedor)
+
+      const productosPaginados = await this.productoService.findByIdVendedor(
+        idVendedor,
+        page,
+        limit,
+        filtros
+    );
+    if (productosPaginados === null) {
+      return res.status(204).send();
+    }
+    res.status(200).json(productosPaginados);
+    } catch(err)
+    {
+      next(err);
+    }
+  }
 }
