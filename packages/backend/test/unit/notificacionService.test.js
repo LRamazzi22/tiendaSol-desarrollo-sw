@@ -1,5 +1,6 @@
+import { ServicesValidationException } from "../../errors/ServicesValidationException.js";
 import { NotificacionService } from "../../services/notificacionService.js";
-import { ValidationError, NotFoundError } from "../../error/appError.js";
+import { NotFoundError } from "../../errors/NotFoundError.js";
 import { jest } from "@jest/globals";
 
 describe("NotificacionService", () => {
@@ -15,7 +16,7 @@ describe("NotificacionService", () => {
     });
 
     test("listar lanza ValidationError si falta usuario", async () => {
-        await expect(service.listar()).rejects.toThrow(ValidationError);
+        await expect(service.listar()).rejects.toThrow(ServicesValidationException);
     });
 
     test("listar llama al repo con filtro solo usuario", async () => {
@@ -47,7 +48,7 @@ describe("NotificacionService", () => {
     });
 
     test("esLeida lanza ValidationError si falta idNotificacion", async () => {
-        await expect(service.esLeida()).rejects.toThrow(ValidationError);
+        await expect(service.esLeida()).rejects.toThrow(ServicesValidationException);
     });
 
     test("esLeida lanza NotFoundError si no encuentra la notificación", async () => {

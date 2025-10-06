@@ -1,7 +1,7 @@
-import { ValidationError, NotFoundError } from "../error/appError.js";
+import { ServicesValidationException } from "../errors/ServicesValidationException.js";
+import { NotFoundError } from "../errors/NotFoundError.js";
 
 export class NotificacionService {
-
 
     constructor(repository) {
         this.repository = repository;
@@ -19,7 +19,7 @@ export class NotificacionService {
     }
 
     async listar(user, leidas) {
-        if (!user) throw new ValidationError("user es requerido");
+        if (!user) throw new ServicesValidationException("user es requerido");
         let filtro = { usuarioDestino: user };
         if (leidas !== undefined) {
             filtro.leida = leidas === "true";
@@ -29,14 +29,14 @@ export class NotificacionService {
     }
 
     async esLeida(idNotificacion) {
-        if (!idNotificacion) throw new ValidationError("idNotificacion es requerido");
+        if (!idNotificacion) throw new ServicesValidationException("idNotificacion es requerido");
         const notificacion = await this.repository.markAsRead(idNotificacion);
         if (!notificacion) throw new NotFoundError("Notificación no encontrada");
         return this.toDTO(notificacion);
     }
 
     async crear({ usuarioDestino, mensaje }) {
-        if (!usuarioDestino || !mensaje) throw new ValidationError("usuarioDestino y mensaje son requeridos");
+        if (!usuarioDestino || !mensaje) throw new ServicesValidationException("usuarioDestino y mensaje son requeridos");
         const noti = await this.repository.create({ usuarioDestino, mensaje });
         return this.toDTO(noti);
     }

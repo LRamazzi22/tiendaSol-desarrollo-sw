@@ -58,26 +58,4 @@ export class ProductoController {
         }
     }
 
-  async findByIdVendedor(req, res) {
-    try {
-      const idVendedor = req.params.idVendedor;
-      const { page = 1, limit = 10 } = req.query;
-      const filtros = req.query;
-      console.log(":idVendedor controller", idVendedor)
-
-      const productosPaginados = await this.productoService.findByIdVendedor(
-        idVendedor,
-        page,
-        limit,
-        filtros
-    );
-    if (productosPaginados === null) {
-      return res.status(204).send();
-    }
-    res.status(200).json(productosPaginados);
-    } catch(err)
-    {
-      next(err);
-    }
-  }
 }

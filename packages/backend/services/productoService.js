@@ -1,13 +1,11 @@
-import mongoose from "mongoose";
-import { UsuarioModel } from "../models/schemas/usuarioSchema.js";
 import { Producto } from "../models/domain/productos/producto.js";
+import { validarUsuarioEncontrado } from "./funciones.js";
+import { validarProductoEncontrado } from "./funciones.js";
 import { NotFoundError } from "../errors/NotFoundError.js";
-import { validarUsuarioEncontrado, validarProductoEncontrado } from "./funciones.js"
-import { ServicesValidationException } from "../errors/ServicesValidationException.js";
-
 export class ProductoService {
+
     constructor(productoRepository, usuarioRepository, categoriaRepository) {
-        this.productoRepository = productoRepository
+        this.productoRepository = productoRepository;
         this.usuarioRepository = usuarioRepository;
         this.categoriaRepository = categoriaRepository;
     }
@@ -27,7 +25,8 @@ export class ProductoService {
         return producto;
     }
 
-    async agregarCategoria(idProducto, idCategoria) {
+    async agregarCategoria(idProducto, idCategoria)
+    {
         const producto = await validarProductoEncontrado(idProducto, this.productoRepository);
 
         const categoria = await this.validarCategoriaEncontrada(idCategoria);
@@ -47,32 +46,18 @@ export class ProductoService {
         return producto;
     }
 
-    async validarCategoriaEncontrada(idCategoria) {
-        try {
+    async validarCategoriaEncontrada(idCategoria)
+    {
+        try{
             const categoria = await this.categoriaRepository.findById(idCategoria);
-            if (!categoria) {
+            if( !categoria )
+            {
                 throw new NotFoundError(`Categoria de id: ${idCategoria} no se ha encontrado`);
             }
             return categoria;
-        } catch (error) {
+        } catch(error)
+        {
             throw new NotFoundError(`Categoria de id: ${idCategoria} no se ha encontrado`);
         }
     }
-
-    async findByIdVendedor(idVendedor, page, limit, filtros) {
-        console.log("idVendedor service", idVendedor)
-        if (!mongoose.Types.ObjectId.isValid(idVendedor)) {
-            throw new ServicesValidationException("El id es invalido") // cambié de error a ServiceValidationException para que no de 500
-        }
-        const usuario = await UsuarioModel.findById(idVendedor)
-        if (!usuario) {
-            throw new ServicesValidationException("No existe el usuario con ese id")
-        }
-        if (usuario.tipo !== "VENDEDOR") {
-            throw new ServicesValidationException("El usuario seleccionado no es un vendedor")
-        }
-
-        return await this.productoRepository.findByIdVendedor(idVendedor, page, limit, filtros);
-    }
-
 }
