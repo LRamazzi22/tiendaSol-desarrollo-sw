@@ -41,8 +41,12 @@ const productoSchema = new mongoose.Schema({
     activo:{
         type: Boolean,
         required: true
+    }},
+    {
+        timestamps: true,
+        collection: 'Producto'
     }
-});
+);
 
 productoSchema.loadClass(Producto);
 

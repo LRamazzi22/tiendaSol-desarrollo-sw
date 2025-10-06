@@ -18,6 +18,14 @@ export class ProductoRepository{
     return await nuevoProducto.save()
   }
 
+  async findById(id)
+  {
+      this.validarIdIngresado(id)
+      console.log("prueba");
+      const producto = await this.model.findById(id);
+      return producto;        
+  }
+
   async deleteById(id){
     this.validarIdIngresado(id)
     return await this.model.findByIdAndDelete(id)

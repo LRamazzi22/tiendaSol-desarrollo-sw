@@ -20,12 +20,12 @@ const usuarioSchema = new mongoose.Schema({
         type: String,
         enum: Object.values(TipoUsuario),
         required: true
-    },
-    fechaAlta:{
-        type: Date,
-        required: true
+    }},
+    {
+        timestamps: true,
+        collection: 'usuarios'
     }
-})
+)
 
 usuarioSchema.loadClass(Usuario);
 

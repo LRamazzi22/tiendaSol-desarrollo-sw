@@ -103,10 +103,11 @@ export class PedidoService {
 
         const ret = await this.pedidoRepository.save(pedidoMapeado);
 
-        const notificacion = this.factoryNotificacion.crearSegunPedido(pedidoNuevo);
+        console.log(pedidoNuevo);
+        // const notificacion = this.factoryNotificacion.crearSegunPedido(pedidoNuevo);
 
         //Guardar la notificacion en el repositorio correspondiente
-        //this.notificacionService.crear(pedidoNuevo.getVendedor(), this.generarMensajeNotificacion()); //vericiar
+        //this.notificacionService.crear(pedidoNuevo); //vericiar
 
         return this.pedidoToDTO(ret);
     }
