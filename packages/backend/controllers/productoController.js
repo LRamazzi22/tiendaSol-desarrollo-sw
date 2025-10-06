@@ -1,11 +1,13 @@
-//import
+import { ProductoService } from "../services/ProductoService.js";
+import { NotFoundError } from "../errors/NotFoundError.js";
+import { Producto } from "../models/domain/productos/producto.js";
 
-export class ProductoController{
-    constructor(productoService){
-        this.productoService = productoService
+export class ProductoController {
+    constructor(productoService) {
+        this.productoService = productoService;
     }
 
-  async crearProducto(req, res, next) {
+    async crearProducto(req, res, next) {
         try {
             const productoCreado = await this.productoService.crearProducto(req.body);
 

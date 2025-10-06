@@ -11,7 +11,7 @@ export default function productoRoutes(getController) {
         getController(ProductoController).crearProducto(req, res, next)
     });
 
-    router.delete(path, (req, res, next) => {
+    router.delete(path + '/:id', (req, res, next) => {
         getController(ProductoController).eliminarProducto(req, res, next)
     });
 
