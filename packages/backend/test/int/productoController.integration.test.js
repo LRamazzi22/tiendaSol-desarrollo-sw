@@ -1,10 +1,10 @@
 import express from "express";
 import request from "supertest";
 import mongoose from "mongoose";
-import { ProductoService } from "../../services/productoService.js";
+import { ProductoService } from "../../services/ProductoService.js";
 import { ProductoController } from "../../controllers/productoController.js";
 import { jest } from "@jest/globals";
-import { UsuarioModel } from "../../schemas/usuarioSchema.js";
+import { UsuarioModel } from "../../models/schemas/usuarioSchema.js";
 
 //MOCKS
 

@@ -21,7 +21,6 @@ export class ProductoRepository{
   async findById(id)
   {
       this.validarIdIngresado(id)
-      console.log("prueba");
       const producto = await this.model.findById(id);
       return producto;        
   }

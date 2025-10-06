@@ -102,8 +102,6 @@ export class PedidoService {
         const pedidoMapeado = PedidoMapper.toPersitance(pedidoNuevo); // antes de persistirlo, lo mapeamos a un formato persistente
 
         const ret = await this.pedidoRepository.save(pedidoMapeado);
-
-        console.log(pedidoNuevo);
         // const notificacion = this.factoryNotificacion.crearSegunPedido(pedidoNuevo);
 
         //Guardar la notificacion en el repositorio correspondiente
@@ -127,8 +125,8 @@ export class PedidoService {
         const aplicar = async() => {
             pedido.actualizarEstado(nuevoEstado, usuario, motivo);
             const pedidoMapeado = PedidoMapper.toPersitance(pedido);
-            await this.pedidoRepository.save(pedidoMapeado);
-            this.factoryNotificacion.crearSegunPedido(pedido);
+            await this.pedidoRepository.update(pedido.id, pedidoMapeado);
+            //this.factoryNotificacion.crearSegunPedido(pedido);
             return this.pedidoToDTO(pedido);
         };
 
@@ -154,6 +152,7 @@ export class PedidoService {
                 break;
 
             case TipoUsuario.COMPRADOR:
+                //this.comprobarUsuario(usuarioId, pedido.comprador._id); // los usuarios deben ser los mismos
                 if (nuevoEstado === EstadoPedido.CANCELADO && pedido.estado === EstadoPedido.CONFIRMADO) {
                     pedido.restituirStock();
                     return await aplicar();
@@ -191,6 +190,14 @@ export class PedidoService {
             throw new NotFoundError(`El pedido de id: ${pedidoId} no se ha encontrado`);
         }
         return pedido;
+    }
+
+    comprobarUsuario(idUsuario1, idUsuario2)
+    {
+        if( idUsuario1 != idUsuario2 )
+        {
+            throw new ServicesValidationException("Este pedido no es suyo.");
+        }
     }
 
 }

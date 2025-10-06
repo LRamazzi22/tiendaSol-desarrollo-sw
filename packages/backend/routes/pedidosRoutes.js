@@ -13,7 +13,7 @@ export default function pedidosRoutes(getController) {
     });
 
     // cancelar pedido
-    router.patch(path + "/cancelacion/:id", (req, res, next) => {
+    router.patch(path + "/estado/:id", (req, res, next) => {
         getController(PedidoController).modificarEstadoPedido(req, res, next)
     });
 

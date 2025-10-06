@@ -167,7 +167,8 @@ describe("PedidoService.crearPedido", () => {
 
     const mockPedidoRepository = {
         findById: jest.fn(),
-        save: jest.fn()
+        save: jest.fn(),
+        update: jest.fn()
      }
 
     const mockUsuarioRepository = {
@@ -233,7 +234,7 @@ describe("PedidoService.crearPedido", () => {
         expect(resultado).toBeInstanceOf(Object);
         expect(resultado.estado).toBe(EstadoPedido.ENVIADO);
         expect(mockPedidoRepository.findById).toHaveBeenCalledWith("PED001");
-        expect(mockPedidoRepository.save).toHaveBeenCalledWith(PedidoMapper.toPersitance(pedidoMock));
+        expect(mockPedidoRepository.update).toHaveBeenCalledWith("PED001", PedidoMapper.toPersitance(pedidoMock));
         });
 
     test("Un vendedor marca un pedido como confirmado y el stock se reduce", async() => {
@@ -242,7 +243,7 @@ describe("PedidoService.crearPedido", () => {
          expect(resultado).toBeInstanceOf(Object);
          expect(resultado.estado).toBe(EstadoPedido.CONFIRMADO);
          expect(mockPedidoRepository.findById).toHaveBeenCalledWith("PED001");
-         expect(mockPedidoRepository.save).toHaveBeenCalledWith(PedidoMapper.toPersitance(pedidoMock));
+         expect(mockPedidoRepository.update).toHaveBeenCalledWith("PED001", PedidoMapper.toPersitance(pedidoMock));
          expect(pedidoMock.items[0].producto.stock).toBe(2); // El stock se redujo
      });
 
@@ -253,7 +254,7 @@ describe("PedidoService.crearPedido", () => {
         expect(resultado).toBeInstanceOf(Object);
         expect(resultado.estado).toBe(EstadoPedido.CANCELADO);
         expect(mockPedidoRepository.findById).toHaveBeenCalledWith("PED001");
-        expect(mockPedidoRepository.save).toHaveBeenCalledWith(PedidoMapper.toPersitance(pedidoMock));
+        expect(mockPedidoRepository.update).toHaveBeenCalledWith("PED001", PedidoMapper.toPersitance(pedidoMock));
         expect(pedidoMock.items[0].producto.stock).toBe(4); 
     });  
         
