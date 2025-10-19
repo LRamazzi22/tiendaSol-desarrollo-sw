@@ -7,7 +7,7 @@ export class UsuarioService{
     }
 
     async deleteById(id){
-        return await this.usuarioRepository.deleteById(id)
+        return await this.usuarioRepository.delete(id)
     }
 
     async findAll() {
