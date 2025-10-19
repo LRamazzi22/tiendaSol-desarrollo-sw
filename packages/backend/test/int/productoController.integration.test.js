@@ -1,7 +1,7 @@
 import express from "express";
 import request from "supertest";
 import mongoose from "mongoose";
-import { ProductoService } from "../../services/ProductoService.js";
+import { ProductoService } from "../../services/productoService.js";
 import { ProductoController } from "../../controllers/ProductoController.js";
 import { jest } from "@jest/globals";
 import { UsuarioModel } from "../../models/schemas/usuarioSchema.js";
@@ -48,7 +48,7 @@ app.get("/productos/:idVendedor", (req, res, next) => productoController.findByI
 describe("POST /productos", () => {
     test("caso exitoso", async() => {
         const producto = {
-            idUsuario: "64a0f3f6a0b5d",
+            idUsuario: "68e301075983b3a30ffba33a",
             titulo: "Producto1",
             descripcion: "desc",
             precio: 100,
