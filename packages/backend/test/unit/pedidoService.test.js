@@ -17,12 +17,15 @@ describe("PedidoService.crearPedido", () => {
         save: jest.fn()
     }
 
-    // simulamos que el repositorio asigna un id al guardar
+    // simulamos que el repositorio asigna un id al guardar -> // Lucas: lo cambié un poco para ajustarse a algunos cambios
     mockPedidoRepository.save.mockImplementation(async (pedido) => {
     pedido.id = pedido.id || "ID_MOCK";
+    if (!pedido.comprador) {
+        pedido.comprador = {};
+    }
+    pedido.comprador._id = "ID_COMPRADOR_MOCK"; 
     return pedido;
-    });
-
+});
 
     const mockUsuarioRepository = {
         findById: jest.fn(),
@@ -207,7 +210,8 @@ describe("PedidoService.crearPedido", () => {
             [
                 new ItemPedido(
                     productoMock,
-                    2
+                    2,
+                    productoMock.precio
                 )
             ]
     ); 
@@ -332,6 +336,7 @@ describe("PedidoService.obtenerHistorialPedidos", () => {
     if( id === "U002") return usuarioCompradorMock;
     });
 
+        const productoMock1 = new Producto(usuarioVendedorMock,"IPhone 17", "abcd", 999, "PESO_ARG");
 
         const pedidoMock1 = new Pedido(
             usuarioCompradorMock,
@@ -347,12 +352,15 @@ describe("PedidoService.obtenerHistorialPedidos", () => {
             ),
             [
                 new ItemPedido(
-                    new Producto(usuarioVendedorMock,"IPhone 17", "abcd", 999, "PESO_ARG"),
-                    2
+                    productoMock1,
+                    2,
+                    productoMock1.precio
                 )
             ]
         );
         pedidoMock1.nuevoPedido();
+
+        const productoMock2 = new Producto(usuarioVendedorMock,"IPhone 17", "abcd", 999, "PESO_ARG")
 
         const pedidoMock2 = new Pedido(
             usuarioCompradorMock,
@@ -368,8 +376,9 @@ describe("PedidoService.obtenerHistorialPedidos", () => {
             ),
             [
                 new ItemPedido(
-                    new Producto(usuarioVendedorMock,"IPhone 17", "abcd", 999, "PESO_ARG"),
-                    2
+                    productoMock2,
+                    2,
+                    productoMock2.precio
                 )
             ]
         );

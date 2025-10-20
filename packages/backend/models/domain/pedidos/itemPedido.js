@@ -1,10 +1,10 @@
 export class ItemPedido {
 
-    constructor(producto, cantidad) {
+    constructor(producto, cantidad, precioUnitario) {
 
         this.producto = producto;
         this.cantidad = cantidad;
-        this.precioUnitario = producto.precio; //precio al momento del pedido
+        this.precioUnitario = precioUnitario; //precio al momento del pedido
     }
 
     subTotal() {

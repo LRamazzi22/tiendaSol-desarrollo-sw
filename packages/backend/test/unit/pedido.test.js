@@ -16,8 +16,8 @@ describe("Pedido", () => {
     const producto1 = new Producto(vendedor, "Producto 1", "Descripción 1", 50, "PESO_ARG");
     const producto2 = new Producto(vendedor, "Producto 2", "Descripción 2", 30, "PESO_ARG");
     
-    const item1 = new ItemPedido(producto1, 2); // subtotal 100
-    const item2 = new ItemPedido(producto2, 1); // subtotal 30
+    const item1 = new ItemPedido(producto1, 2, producto1.precio); // subtotal 100
+    const item2 = new ItemPedido(producto2, 1, producto2.precio); // subtotal 30
 
     const pedido = new Pedido(comprador, "PESO_ARG", new DireccionEntrega("Calle Falsa", 123, "1A", "1000", "Ciudad", "Provincia", "País"), [item1, item2]);
     pedido.nuevoPedido();

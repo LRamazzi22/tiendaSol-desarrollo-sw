@@ -17,7 +17,7 @@ export class ProductoService {
         const producto = new Producto(vendedor, data.titulo, data.descripcion, data.precio, data.monedaCodigo);
         producto.stock = data.stock;
         const ret = await this.productoRepository.save(producto);
-        ret.depopulate("vendedor");
+        // await ret.depopulate("vendedor");
         return ret;
     }
 

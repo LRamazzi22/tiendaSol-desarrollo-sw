@@ -42,27 +42,27 @@ export class PedidoService {
 
     generarMensajeNotificacion(producto) {
     producto.calcularTotal();
-    const comprador = producto.comprador;
-    const vendedor = producto.vendedor;
-    const productos = producto.items
-        .map(item => `- ${item.producto.nombre} x${item.cantidad} (${item.subTotal()} ${this.moneda})`)
-        .join("\n");
+        const comprador = producto.comprador;
+        const vendedor = producto.vendedor;
+        const productos = producto.items
+            .map(item => `- ${item.producto.nombre} x${item.cantidad} (${item.subTotal()} ${this.moneda})`)
+            .join("\n");
 
 
-    return `
-    📢 Nuevo pedido para ${vendedor.nombre}
+        return `
+        📢 Nuevo pedido para ${vendedor.nombre}
 
-    👤 Comprador: ${comprador.nombre} (${comprador.email})
-    🏠 Dirección de entrega: ${producto.direccionEntrega.toString()}
-    💰 Total: ${producto.total} ${producto.moneda}
+        👤 Comprador: ${comprador.nombre} (${comprador.email})
+        🏠 Dirección de entrega: ${producto.direccionEntrega.toString()}
+        💰 Total: ${producto.total} ${producto.moneda}
 
-    🛒 Productos:
-        ${productos}
+        🛒 Productos:
+            ${productos}
 
-        (${producto.subTotal()}
+            (${producto.subTotal()}
 
-    Por favor, revisa el pedido en el sistema y confirma el estado.
-        `;
+        Por favor, revisa el pedido en el sistema y confirma el estado.
+            `;
     }
 
     // Creación de pedido -> Completado -> falta persisitir notificacion
@@ -92,7 +92,7 @@ export class PedidoService {
                 if (!producto.estaDisponible(cantidad)) {
                     throw new ServicesValidationException(`El producto ${producto.titulo} no tiene stock suficiente.`);
                 }
-                return new ItemPedido(producto, cantidad);
+                return new ItemPedido(producto, cantidad, producto.precio);
             }));
 
         const pedidoNuevo = new Pedido(comprador, Moneda[data.monedaCodigo], direccionEntrega, itemsPedidos);
@@ -145,7 +145,7 @@ export class PedidoService {
                         }
                         producto.reducirStock(i.cantidad);
                         await this.productoRepository.update(producto._id, producto);
-                        return new ItemPedido(producto, i.cantidad);
+                        return new ItemPedido(producto, i.cantidad, producto.precio);
 
                     }));
                     return await aplicar();

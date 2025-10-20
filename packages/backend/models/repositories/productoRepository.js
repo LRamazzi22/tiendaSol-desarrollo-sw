@@ -22,7 +22,8 @@ export class ProductoRepository {
 
     async save(producto) {
         const nuevoProducto = new this.model(producto);
-        return await nuevoProducto.save();
+        const toRet = await nuevoProducto.save();
+        return toRet.depopulate("vendedor");
     }
 
     async update(id, productoModificado) {
