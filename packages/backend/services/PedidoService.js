@@ -4,8 +4,8 @@ import { NotFoundError } from "../errors/NotFoundError.js";
 import { FactoryNotificacion } from "../models/domain/notificaciones/factoryNotificacion.js";
 import { Moneda } from "../models/domain/productos/moneda.js";
 import { ItemPedido } from "../models/domain/pedidos/itemPedido.js";
-import { validarUsuarioEncontrado } from "./funciones.js"
-import { validarProductoEncontrado } from "./funciones.js";
+import { validarUsuarioEncontrado } from "./Funciones.js"
+import { validarProductoEncontrado } from "./Funciones.js";
 import { TipoUsuario } from "../models/domain/usuarios/tipoUsuario.js";
 import { EstadoPedido } from "../models/domain/pedidos/estadoPedido.js";
 import { ServicesValidationException } from "../errors/ServicesValidationException.js";
@@ -25,7 +25,7 @@ export class PedidoService {
     pedidoToDTO(pedido) {
         return {
             id: pedido.id,
-            comprador: pedido.comprador,
+            comprador: pedido.comprador._id,
             moneda: pedido.moneda,
             direccionEntrega: pedido.direccionEntrega,
             items: pedido.items,

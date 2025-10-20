@@ -32,8 +32,8 @@ export class PedidoRepository {
     async update(id, pedidoActualizado)
     {
         this.validarIdIngresado(id);
-        const pedidoAGuardar = new this.model(pedidoActualizado);
-        return await this.model.findByIdAndUpdate(id, pedidoAGuardar, { new: true});
+        //const pedidoAGuardar = new this.model(pedidoActualizado);
+        return await this.model.findByIdAndUpdate(id, pedidoActualizado, { new: true});
     }
 
     async delete(id)

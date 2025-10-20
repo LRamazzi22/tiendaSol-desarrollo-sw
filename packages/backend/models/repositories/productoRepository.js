@@ -11,7 +11,7 @@ export class ProductoRepository {
 
     async findAll() {
         const productos = await this.model.find();
-        return productos;
+        return productos.filter( p => p.activo);
     }
 
     async findById(id) {

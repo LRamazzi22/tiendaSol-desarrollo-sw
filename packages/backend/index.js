@@ -2,7 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import routes from "./routes/routes.js"
-import { errorHandler } from "./middleware/errorHandler.js";
+import { ErrorHandler } from "./middleware/ErrorHandler.js";
 import dotenv from "dotenv"
 import { Server } from "./server.js"
 import { UsuarioRepository } from "./models/repositories/UsuarioRepository.js";
@@ -84,6 +84,6 @@ routes.forEach(route => server.addRoute(route));
 server.configureRoutes();
 
 // ✅ Error handler AL FINAL
-app.use(errorHandler);
+app.use(ErrorHandler);
 console.log(`API de Tienda Sol - ☀️`);
 console.log(`⏰ ${new Date().toLocaleString()}`);
