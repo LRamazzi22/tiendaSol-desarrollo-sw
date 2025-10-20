@@ -1,7 +1,7 @@
 import { Producto } from "../models/domain/productos/producto.js";
 import mongoose from "mongoose"
-import { validarUsuarioEncontrado } from "./funciones.js";
-import { validarProductoEncontrado } from "./funciones.js";
+import { validarUsuarioEncontrado } from "./Funciones.js";
+import { validarProductoEncontrado } from "./Funciones.js";
 import { NotFoundError } from "../errors/NotFoundError.js";
 import { UsuarioModel } from "../models/schemas/usuarioSchema.js";
 export class ProductoService {

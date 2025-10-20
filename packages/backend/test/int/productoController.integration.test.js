@@ -2,7 +2,7 @@ import express from "express";
 import request from "supertest";
 import mongoose from "mongoose";
 import { ProductoService } from "../../services/ProductoService.js"
-import { ProductoController } from "../../controllers/productoController.js";
+import { ProductoController } from "../../controllers/ProductoController.js"
 import { jest } from "@jest/globals";
 import { UsuarioModel } from "../../models/schemas/usuarioSchema.js";
 

@@ -2,7 +2,7 @@ import { DomainValidationException } from "../errors/DomainValidationException.j
 import { NotFoundError } from "../errors/NotFoundError.js";
 import { ServicesValidationException } from "../errors/ServicesValidationException.js";
 
-export function errorHandler(err, req, res, next) {
+export function ErrorHandler(err, req, res, next) {
      //console.error(`[${err.name}] ${err.message}`);
     console.error(err);
     if (err instanceof NotFoundError) {
