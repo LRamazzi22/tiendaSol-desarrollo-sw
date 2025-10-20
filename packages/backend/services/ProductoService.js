@@ -4,6 +4,7 @@ import { validarUsuarioEncontrado } from "./Funciones.js";
 import { validarProductoEncontrado } from "./Funciones.js";
 import { NotFoundError } from "../errors/NotFoundError.js";
 import { UsuarioModel } from "../models/schemas/usuarioSchema.js";
+import { ServicesValidationException } from "../errors/ServicesValidationException.js"
 export class ProductoService {
 
     constructor(productoRepository, usuarioRepository, categoriaRepository) {
@@ -17,7 +18,6 @@ export class ProductoService {
         const producto = new Producto(vendedor, data.titulo, data.descripcion, data.precio, data.monedaCodigo);
         producto.stock = data.stock;
         const ret = await this.productoRepository.save(producto);
-        // await ret.depopulate("vendedor");
         return ret;
     }
 
@@ -66,16 +66,22 @@ export class ProductoService {
         }
     }
 
+    // Lucas: Hice modificaciones en el findByIdVendeor acá y en el repository para que, en caso de no mandar id, se mande todo
+    // DISCUTIR POR LAS DUDAS CON EL TEAM
     async findByIdVendedor(idVendedor, page, limit, filtros) {
-        if (!mongoose.Types.ObjectId.isValid(idVendedor)) {
-            throw new ServicesValidationException("El id es invalido") // cambié de error a ServiceValidationException para que no de 500
-        }
-        const usuario = await UsuarioModel.findById(idVendedor)
-        if (!usuario) {
-            throw new ServicesValidationException("No existe el usuario con ese id")
-        }
-        if (usuario.tipo !== "VENDEDOR") {
-            throw new ServicesValidationException("El usuario seleccionado no es un vendedor")
+
+        if( idVendedor )
+        {
+            if (!mongoose.Types.ObjectId.isValid(idVendedor)) {
+                throw new ServicesValidationException("El id es invalido") // cambié de error a ServiceValidationException para que no de 500
+            }
+            const usuario = await UsuarioModel.findById(idVendedor)
+            if (!usuario) {
+                throw new ServicesValidationException("No existe el usuario con ese id")
+            }
+            if (usuario.tipo !== "VENDEDOR") {
+                throw new ServicesValidationException("El usuario seleccionado no es un vendedor")
+            }
         }
         return await this.productoRepository.findByIdVendedor(idVendedor, page, limit, filtros);
     }

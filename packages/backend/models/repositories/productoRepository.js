@@ -44,9 +44,22 @@ export class ProductoRepository {
     }
 
     async findByIdVendedor(idVendedor, page = 1, limit = 10, filtros) {
+        /*
         const vendedorID = new mongoose.Types.ObjectId(idVendedor);
         const query = { vendedor: vendedorID };
+        */
+        const query = {}; 
+        
+        // 2. Solo si idVendedor existe, lo convierte y lo agrega al query
+        if (idVendedor) {
+            const vendedorID = new mongoose.Types.ObjectId(idVendedor);
+            query.vendedor = vendedorID;
+        }
+
+
         filtros = filtros || {};
+
+
 
         // Filtros dinámicos
         if (filtros.nombre) {

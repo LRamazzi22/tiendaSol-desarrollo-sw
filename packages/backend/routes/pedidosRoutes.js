@@ -18,7 +18,7 @@ export default function pedidosRoutes(getController) {
     });
 
     // consultar historial
-    router.get("/usuario/:id" + path, (req, res, next) => {
+    router.get("/usuario" + path, (req, res, next) => {
         getController(PedidoController).obtenerHistorialPedidos(req, res, next)
     });
 

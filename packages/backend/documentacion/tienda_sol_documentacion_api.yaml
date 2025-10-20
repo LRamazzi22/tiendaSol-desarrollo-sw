@@ -1,826 +1,837 @@
 openapi: 3.0.2
 info:
-  title: TiendaSol API
-  version: 1.0.0
-  description: API completa para la gestión de usuarios, productos, pedidos y notificaciones de TiendaSol
-
+    title: TiendaSol API
+    version: 1.0.0
+    description: 'API completa para la gestión de usuarios, productos, pedidos y notificaciones de TiendaSol'
 paths:
-  # ==================== USUARIOS ====================
-  /usuario:
-    summary: Endpoints para la creación de usuarios y su obtención
-    get:
-      summary: Retorna todos los usuarios del sistema
-      description: Se hace un get y se retornan todos los usuarios dados de alta en el sistema
-      responses:
-        '200':
-          $ref: '#/components/responses/UsuariosOutputSample'
-          description: Usuarios obtenidos correctamente
-    post:
-      summary: Se da de alta un usuario en el sistema
-      requestBody:
-        description: Datos necesarios para la dada de alta de un usuario en el sistema
-        required: true
-        content:
-          application/json:
-            examples:
-              InputUsuarioSample:
-                value:
-                  nombre: Juan Pérez
-                  email: juan.perez@example.com
-                  telefono: "1138997776"
-                  tipo: COMPRADOR
-      responses:
-        '201':
-          $ref: '#/components/responses/UsuarioCreadoOutput'
-          description: Se crea el usuario exitosamente
-        '400':
-          description: El usuario ya tiene un email creado
-
-  /usuario/{id}:
-    delete:
-      summary: Eliminación de un usuario
-      description: Dado un identificador de un usuario este se elimina del sistema
-      parameters:
-        - name: id
-          in: path
-          required: true
-          description: ObjectId del usuario a eliminar
-          schema:
-            type: string
-          examples:
-            ObjectId Sample:
-              value: "64f0c8a1234abcd567890001"
-      responses:
-        '200':
-          description: El usuario se elimina correctamente
-          content:
-            application/json:
-              examples:
-                usuario eliminado:
-                  value:
-                    id: "64f0c8a1234abcd567890001"
-                    nombre: Juan Pérez
-                    email: juan.perez@example.com
-                    telefono: "1138997776"
-                    tipo: COMPRADOR
-                    fechaAlta: "2025-10-06T12:00:00.000Z"
-        '404':
-          description: El usuario no se encontró
-          content:
-            application/json:
-              examples:
+    /usuario:
+        summary: Endpoints para la creación de usuarios y su obtención
+        get:
+            responses:
+                '200':
+                    $ref: '#/components/responses/UsuariosOutputSample'
+                    description: Usuarios obtenidos correctamente
+            summary: Retorna todos los usuarios del sistema
+            description: Se hace un get y se retornan todos los usuarios dados de alta en el sistema
+        post:
+            requestBody:
+                description: Datos necesarios para la dada de alta de un usuario en el sistema
+                content:
+                    application/json:
+                        examples:
+                            InputUsuarioSample:
+                                value:
+                                    nombre: Juan Pérez
+                                    email: juan.perez@example.com
+                                    telefono: '1138997776'
+                                    tipo: COMPRADOR
+                required: true
+            responses:
+                '201':
+                    $ref: '#/components/responses/UsuarioCreadoOutput'
+                    description: Se crea el usuario exitosamente
+                '400':
+                    description: El usuario ya tiene un email creado
+            summary: Se da de alta un usuario en el sistema
+    '/usuario/{id}':
+        delete:
+            parameters:
+                -
+                    examples:
+                        ObjectId Sample:
+                            value: 64f0c8a1234abcd567890001
+                    name: id
+                    description: ObjectId del usuario a eliminar
+                    schema:
+                        type: string
+                    in: path
+                    required: true
+            responses:
+                '200':
+                    content:
+                        application/json:
+                            examples:
+                                usuario eliminado:
+                                    value:
+                                        id: 64f0c8a1234abcd567890001
+                                        nombre: Juan Pérez
+                                        email: juan.perez@example.com
+                                        telefono: '1138997776'
+                                        tipo: COMPRADOR
+                                        fechaAlta: '2025-10-06T12:00:00.000Z'
+                    description: El usuario se elimina correctamente
                 '404':
-                  value:
-                    error: "Usuario no encontrado"
-
-  /usuario/{id}/pedidos:
-    summary: Se solicita el historial de pedidos de un usuario
-    description: Dado un id de un usuario, se obtienen los todos los pedidos realizados
-    parameters:
-      - name: id
-        in: path
-        required: true
-        description: ObjectId para identificar al usuario que realizó la request
-        schema:
-          type: string
-    get:
-      summary: Obtenemos el historial de pedidos de un usuario dado
-      description: Dado un usuario COMPRADOR obtenemos todos los pedidos que realizó
-      parameters:
-        - name: id
-          in: path
-          required: true
-          description: ObjectId para identificar al usuario que realizó la request
-          schema:
-            type: string
-          examples:
-            ObjectId Sample:
-              value: "66fdca1e23e812e98b9a1c2d"
-      responses:
-        '200':
-          $ref: '#/components/responses/HistorialDePedidosDTO'
-        '400':
-          description: Error de validación a nivel service/dominio
-        '404':
-          description: No se encontró el usuario o no cuenta con pedidos en su historial
-        '500':
-          description: Error interno en el servidor no handeleado
-
-  # ==================== PEDIDOS ====================
-  /pedidos:
-    post:
-      summary: Se crea un pedido
-      description: Creamos un pedido a partir de productos y de una cantiad por cada uno
-      requestBody:
-        description: Se crea un pedido ingresando los datos mínimos e indispensables para su creación
-        required: true
-        content:
-          application/json:
-            examples:
-              PedidoInputSample:
-                value:
-                  compradorId: 66fdca1e23e812e98b9a1c2d
-                  monedaCodigo: ARS
-                  calle: Av. Siempre Viva
-                  altura: 742
-                  departamento: 2B
-                  codigoPostal: "1416"
-                  ciudad: Buenos Aires
-                  provincia: Buenos Aires
-                  pais: Argentina
-                  items:
-                    - idProducto: 6701adbc22f55e1a8c0bfa45
-                      cantidad: 2
-                    - idProducto: 6701ae0022f55e1a8c0bfa48
-                      cantidad: 1
-      responses:
-        '201':
-          $ref: '#/components/responses/DTOPedido'
-        '400':
-          description: Error de validación a nivel service o dominio
-        '404':
-          description: No se encontró el usuario o el producto en el repositorio
-        '500':
-          description: Tipo de error por default
-
-  /pedidos/estado/{id}:
-    patch:
-      summary: Se modifica el estado de un pedido
-      description: Se modifica el estado de un pedido haciendo las verificaciones pertinentes de roles y estados de pedido
-      parameters:
-        - name: id
-          in: path
-          required: true
-          description: ObjectId del pedido a modificar
-          schema:
-            type: string
-      requestBody:
-        description: Se especifica el usuario, el motivo del cambio de estado y el estado nuevo al que se quiere transicionar
-        required: true
-        content:
-          application/json:
-            examples:
-              CambioDeEstadoInputSample:
-                value:
-                  motivo: Confirmación del pedido por el vendedor
-                  estadoNuevo: CONFIRMADO
-                  usuarioId: 66fdca1e23e812e98b9a1c2d
-      responses:
-        '200':
-          $ref: '#/components/responses/DTOPedidoModificado'
-        '400':
-          description: Error en validación a nivel service/dominio
-        '404':
-          description: No se encontró el usuario o pedido en el repositorio
-        '500':
-          description: Error interno del servidor no handeleado
-
-  # ==================== PRODUCTOS ====================
-  /productos:
-    post:
-      operationId: agregarProducto
-      summary: Añadir un producto al sistema
-      description: Se crea un nuevo producto en el sistema
-      requestBody:
-        description: |
-          Se deben enviar los siguientes datos en formato JSON:
-          - idUsuario: String -> ObjectId
-          - titulo: String
-          - descripcion: String
-          - precio: Number
-          - monedaCodigo: String -> PESO_ARG || REAL || DOLAR_USA
-          - stock: Number
-        required: true
-        content:
-          application/json:
-            examples:
-              Teclado HyperX:
-                value:
-                  idUsuario: 68e301075983b3a30ffba33a
-                  titulo: teclado hyperx
-                  descripcion: teclado hyperx gamer 60%
-                  precio: 500
-                  monedaCodigo: PESO_ARG
-                  stock: 50
-      responses:
-        '200':
-          description: Se devuelve el producto creado correctamente con todos los datos asociados al mismo
-          content:
-            application/json:
-              examples:
-                Teclado HyperX response:
-                  value:
-                    vendedor:
-                      _id: 68e301075983b3a30ffba33a
-                      nombre: Carlos Díaz
-                      email: carlos.diaz@mail.com
-                      telefono: "1145678901"
-                      tipo: VENDEDOR
-                      fechaAlta: "2025-10-05T23:36:39.233Z"
-                      __v: 0
-                    titulo: teclado hyperx
-                    descripcion: teclado hyperx gamer 60%
-                    precio: 500
-                    moneda: PESO_ARG
-                    stock: 50
-                    categorias: []
-                    fotos: []
-                    activo: true
-                    _id: 68e40804761914203ea63925
-                    createdAt: "2025-10-06T18:18:44.590Z"
-                    updatedAt: "2025-10-06T18:18:44.590Z"
-                    __v: 0
-        '400':
-          description: Si se envía un id en formato inválido, no se realiza la solicitud
-          content:
-            application/json:
-              examples:
-                ejemplo error en el id:
-                  value:
-                    error: "Se ha ingresado un id con formato inválido."
-        '404':
-          description: No se ha encontrado la id del usuario
-          content:
-            application/json:
-              examples:
-                Ejemplo de id no encontrado:
-                  value:
-                    error: "Usuario de id: 68e301075983b3a30ffba333 no se ha encontrado"
-        '500':
-          $ref: '#/components/responses/500'
-
-  /productos/{idVendedor}:
-    parameters:
-      - name: idVendedor
-        in: path
-        required: true
-        schema:
-          type: string
-    get:
-      operationId: obtenerProductos
-      summary: Obtener productos
-      description: Se obtienen los productos existentes según un vendedor en particular junto a filtros
-      parameters:
-        - name: Nombre
-          description: filtrar por nombre
-          schema:
-            type: string
-          in: query
-          required: false
-        - name: Descripcion
-          description: filtrar por descripcion del producto
-          schema:
-            type: string
-          in: query
-        - name: minPrice
-          description: filtrar por precio mínimo
-          schema:
-            type: integer
-          in: query
-        - name: maxPrice
-          description: filtrar por precio máximo
-          schema:
-            type: integer
-          in: query
-        - name: Categoria
-          description: se filtra por nombre de categoría
-          schema:
-            type: string
-          in: query
-        - name: orden
-          description: 'definir tipo de orden: asc, desc y ventas'
-          schema:
-            type: string
-          in: query
-          required: false
-        - name: page
-          description: |
-            define el número de página a devolver
-            valor default: 1
-          schema:
-            type: string
-          in: query
-          required: false
-        - name: limit
-          description: |
-            define cuántos documentos se muestran por página.
-            valor default: 10
-          schema:
-            type: integer
-          in: query
-      responses:
-        '200':
-          description: Devuelve los productos que cumplen los filtros, más cantidad total, número de páginas y cantidad por página
-          content:
-            application/json:
-              examples:
-                Ejemplo de respuesta:
-                  value:
-                    total: 2
-                    page: 1
-                    limit: 10
-                    data:
-                      - _id: 68e4252b136b31910f22c2bc
-                        vendedor: 68e40df263128fd0dea6637f
-                        titulo: Termo
-                        descripcion: Termo 2
-                        precio: 5
-                        moneda: PESO_ARG
-                        stock: 10
-                        categorias:
-                          - nombre: Alimentos
-                          - nombre: Tecnología
-                        fotos: []
-                        activo: true
-                        cantidadVentas: 0
-                        createdAt: "2025-10-06T20:23:07.098Z"
-                        updatedAt: "2025-10-06T20:25:53.813Z"
-                        v: 0
-                      - _id: 68e42608136b31910f22c2df
-                        vendedor: 68e40df263128fd0dea6637f
-                        titulo: Termo
-                        descripcion: computadora
-                        precio: 5
-                        moneda: PESO_ARG
-                        stock: 10
-                        categorias:
-                          - nombre: Tecnología
-                        fotos: []
-                        activo: true
-                        cantidadVentas: 0
-                        createdAt: "2025-10-06T20:26:48.261Z"
-                        updatedAt: "2025-10-06T20:26:59.421Z"
-                        v: 0
-        '400':
-          description: Bad request
-        '500':
-          $ref: '#/components/responses/500'
-
-  /productos/{idVendedor}/{productoId}:
-    summary: Path usado para manejar un solo producto
-    description: Endpoint REST usado para obtener, actualizar y eliminar instancias individuales de un producto
-    parameters:
-      - name: idVendedor
-        in: path
-        required: true
-        description: Identificador único del vendedor
-        schema:
-          type: string
-        examples:
-          Ejemplo de ID:
-            value: 68e301075983b3a30ffba33a
-      - name: productoId
-        in: path
-        required: true
-        schema:
-          type: string
-    delete:
-      operationId: eliminarProducto
-      summary: Eliminar un producto
-      description: Se elimina un producto existente del sistema
-      responses:
-        '204':
-          description: Successful response
-        '400':
-          description: Si se envía un id con formato inválido o se envía un id inexistente, la solicitud no se realiza
-          content:
-            application/json:
-              examples:
-                Ejemplo id incorrecto:
-                  value:
-                    error: Se ha ingresado un id con formato inválido.
-                Ejemplo id inexistente:
-                  value:
-                    error: "Producto de id: 68e301075983b3a30ffba333 no se ha encontrado"
-        '500':
-          $ref: '#/components/responses/500'
-
-  /productos/{idVendedor}/{productoId}/stock:
-    parameters:
-      - name: idVendedor
-        in: path
-        required: true
-        schema:
-          type: string
-      - name: productoId
-        in: path
-        required: true
-        schema:
-          type: string
-    patch:
-      operationId: agregarStock
-      summary: Agregar stock
-      description: Agregar stock a un producto existente
-      parameters:
-        - name: productoId
-          in: path
-          required: true
-          description: Id del producto
-          schema:
-            type: string
-          examples:
-            Ejemplo de id:
-              value: 68e301075983b3a30ffba33a
-      requestBody:
-        description: |
-          Se debe mandar la cantidad de stock que se quiere sumar.
-          - stock: Number
-        required: true
-        content:
-          application/json:
-            examples:
-              Ejemplo de cantidad de stock a sumar:
-                value:
-                  stock: 50
-      responses:
-        '201':
-          description: Se responde con la entidad producto y su stock actualizado
-          content:
-            application/json:
-              examples:
-                Teclado HyperX con stock actualizado:
-                  value:
-                    cantidad: 50
-        '400':
-          description: Si se envía un id con formato inválido o se envía un id inexistente, la solicitud no se realiza
-          content:
-            application/json:
-              examples:
-                Ejemplo de id inválido:
-                  value:
-                    error: "Se ha ingresado un id con formato inválido."
-                Ejemplo id inexistente:
-                  value:
-                    error: "Producto de id: 68e301075983b3a30ffba333 no se ha encontrado"
-        '500':
-          $ref: '#/components/responses/500'
-
-  /productos/{idVendedor}/categoria:
-    parameters:
-      - name: idVendedor
-        in: path
-        required: true
-        schema:
-          type: string
-    patch:
-      operationId: AgregarCategoria
-      summary: Agregar categoría
-      description: Agregar una categoría a un producto ya existente
-      requestBody:
-        description: |
-          Se manda por body el id del producto y el id de la categoría.
-          - idProducto: String -> ObjectID
-          - idCategoria: String -> ObjectID
-        required: true
-        content:
-          application/json:
-            examples:
-              Ejemplo de body:
-                value:
-                  idProducto: 68e41119f633517ac6b48d02
-                  idCategoria: 68e301075983b3a30ffba333
-      responses:
-        '200':
-          description: Se devuelve el producto mostrando la categoría que posee
-          content:
-            application/json:
-              examples:
-                Ejemplo de categoría añadida:
-                  value:
-                    _id: 68e41119f633517ac6b48d02
-                    vendedor: 68e301075983b3a30ffba33a
-                    titulo: teclado hyperx
-                    descripcion: teclado hyperx gamer 60%
-                    precio: 500
-                    moneda: PESO_ARG
-                    stock: 60
-                    categorias:
-                      - nombre: Tecnología
-                        _id: 68e301075983b3a30ffba333
-                        __v: 0
-                    fotos: []
-                    activo: true
-                    createdAt: "2025-10-06T18:57:29.936Z"
-                    updatedAt: "2025-10-06T19:23:08.573Z"
-                    __v: 0
-        '400':
-          description: Si alguno de los id es inválida o inexiste, la solicitud no se realiza
-          content:
-            application/json:
-              examples:
-                Ejemplo id inválido:
-                  value:
-                    error: "Se ha ingresado un id con formato inválido."
-                Ejemplo id inexistente:
-                  value:
-                    error: "Producto de id: 68e301075983b3a30ffba333 no se ha encontrado"
-        '500':
-          $ref: '#/components/responses/500'
-
-  # ==================== NOTIFICACIONES ====================
-  /notificaciones:
-    post:
-      operationId: darAltaNotificacion
-      summary: Dar de alta notificación
-      description: Se da de alta una notificación
-      requestBody:
-        description: |
-          El body debe incluir:
-          - usuarioDestino: String -> ObjectID
-          - mensaje: String
-        required: true
-        content:
-          application/json:
-            examples:
-              Ejemplo:
-                value:
-                  usuarioDestino: 68e3ccb883bd856fbce7e51c
-                  mensaje: El pedido 1 fue creado
-      responses:
-        '200':
-          description: Devuelve el mensaje junto a si fue leída y la fecha de alta
-          content:
-            application/json:
-              examples:
-                Ejemplo de respuesta:
-                  value:
-                    id: 68e40dca00584405072caf77
-                    usuarioDestino: 68e3ccb883bd856fbce7e51c
-                    mensaje: El pedido 1 fue creado
-                    leida: false
-                    fechaAlta: "2025-10-06T18:43:22.773Z"
-        '400':
-          description: Bad request si el usuario no es enviado
-          content:
-            application/json:
-              examples:
-                Ejemplo de error:
-                  value:
-                    error: user es requerido
-        '500':
-          $ref: '#/components/responses/500'
-
-  /notificaciones/{idNotificacion}:
-    patch:
-      operationId: marcarNotificacionLeida
-      summary: Marcar notificación leída
-      description: Marca una notificación existente como leída
-      parameters:
-        - name: idNotificacion
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Notificación marcada como leída correctamente
-          content:
-            application/json:
-              examples:
-                Ejemplo de respuesta correcta:
-                  value:
-                    mensaje: "Notificacion con id :68e40d7800584405072caf6b fue marcada como leida"
-        '400':
-          description: Si la id de notificación no existe, no se realiza la solicitud
-          content:
-            application/json:
-              examples:
-                Ejemplo de error:
-                  value:
-                    error: Notificación no encontrada
-        '500':
-          $ref: '#/components/responses/500'
-
-  /notificaciones/{idUsuario}:
-    get:
-      operationId: obtenerLeidas
-      summary: Obtener notificaciones leídas
-      description: Se obtienen las notificaciones leídas de un usuario
-      parameters:
-        - name: idUsuario
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: leidas
-          description: Filtro para notificaciones leidas -> true y false
-          schema:
-            type: boolean
-          in: query
-          required: true
-      responses:
-        '200':
-          description: Se devuelve la lista de notificaciones leidas por el usuario indicado por query param
-          content:
-            application/json:
-              examples:
-                Ejemplo de respuesta:
-                  value:
-                    - id: 68e40dc500584405072caf73
-                      usuarioDestino: 68e3ccb883bd856fbce7e51c
-                      mensaje: El pedido 1 fue creado
-                      leida: true
-                      fechaAlta: "2025-10-06T18:43:17.795Z"
-                      fechaLeida: "2025-10-06T21:03:47.575Z"
-        '404':
-          description: Si el usuario no es encontrado, la solicitud no se realiza
-          content:
-            application/json:
-              examples:
-                Ejemplo de error:
-                  value:
-                    error: user es requerido
-        '500':
-          $ref: '#/components/responses/500'
-
+                    content:
+                        application/json:
+                            examples:
+                                '404':
+                                    value:
+                                        error: Usuario no encontrado
+                    description: El usuario no se encontró
+            summary: Eliminación de un usuario
+            description: Dado un identificador de un usuario este se elimina del sistema
+    '/usuario/{id}/pedidos':
+        summary: Se solicita el historial de pedidos de un usuario
+        description: 'Dado un id de un usuario, se obtienen los todos los pedidos realizados'
+        get:
+            parameters:
+                -
+                    examples:
+                        ObjectId Sample:
+                            value: 66fdca1e23e812e98b9a1c2d
+                    name: id
+                    description: ObjectId para identificar al usuario que realizó la request
+                    schema:
+                        type: string
+                    in: path
+                    required: true
+            responses:
+                '200':
+                    $ref: '#/components/responses/HistorialDePedidosDTO'
+                '400':
+                    description: Error de validación a nivel service/dominio
+                '404':
+                    description: No se encontró el usuario o no cuenta con pedidos en su historial
+                '500':
+                    description: Error interno en el servidor no handeleado
+            summary: Obtenemos el historial de pedidos de un usuario dado
+            description: Dado un usuario COMPRADOR obtenemos todos los pedidos que realizó
+        parameters:
+            -
+                name: id
+                description: ObjectId para identificar al usuario que realizó la request
+                schema:
+                    type: string
+                in: path
+                required: true
+    /pedidos:
+        post:
+            requestBody:
+                description: Se crea un pedido ingresando los datos mínimos e indispensables para su creación
+                content:
+                    application/json:
+                        examples:
+                            PedidoInputSample:
+                                value:
+                                    compradorId: 66fdca1e23e812e98b9a1c2d
+                                    monedaCodigo: ARS
+                                    calle: Av. Siempre Viva
+                                    altura: 742
+                                    departamento: 2B
+                                    codigoPostal: '1416'
+                                    ciudad: Buenos Aires
+                                    provincia: Buenos Aires
+                                    pais: Argentina
+                                    items:
+                                        -
+                                            idProducto: 6701adbc22f55e1a8c0bfa45
+                                            cantidad: 2
+                                        -
+                                            idProducto: 6701ae0022f55e1a8c0bfa48
+                                            cantidad: 1
+                required: true
+            responses:
+                '201':
+                    $ref: '#/components/responses/DTOPedido'
+                '400':
+                    description: Error de validación a nivel service o dominio
+                '404':
+                    description: No se encontró el usuario o el producto en el repositorio
+                '500':
+                    description: Tipo de error por default
+            summary: Se crea un pedido
+            description: Creamos un pedido a partir de productos y de una cantiad por cada uno
+    '/pedidos/estado/{id}':
+        patch:
+            requestBody:
+                description: >-
+                    Se especifica el usuario, el motivo del cambio de estado y el estado nuevo al que se
+                    quiere transicionar
+                content:
+                    application/json:
+                        examples:
+                            CambioDeEstadoInputSample:
+                                value:
+                                    motivo: Confirmación del pedido por el vendedor
+                                    estadoNuevo: CONFIRMADO
+                                    usuarioId: 66fdca1e23e812e98b9a1c2d
+                required: true
+            parameters:
+                -
+                    name: id
+                    description: ObjectId del pedido a modificar
+                    schema:
+                        type: string
+                    in: path
+                    required: true
+            responses:
+                '200':
+                    $ref: '#/components/responses/DTOPedidoModificado'
+                '400':
+                    description: Error en validación a nivel service/dominio
+                '404':
+                    description: No se encontró el usuario o pedido en el repositorio
+                '500':
+                    description: Error interno del servidor no handeleado
+            summary: Se modifica el estado de un pedido
+            description: >-
+                Se modifica el estado de un pedido haciendo las verificaciones pertinentes de roles y estados
+                de pedido
+    /notificaciones:
+        post:
+            requestBody:
+                description: |
+                    El body debe incluir:
+                    - usuarioDestino: String -> ObjectID
+                    - mensaje: String
+                content:
+                    application/json:
+                        examples:
+                            Ejemplo:
+                                value:
+                                    usuarioDestino: 68e3ccb883bd856fbce7e51c
+                                    mensaje: El pedido 1 fue creado
+                required: true
+            responses:
+                '200':
+                    content:
+                        application/json:
+                            examples:
+                                Ejemplo de respuesta:
+                                    value:
+                                        id: 68e40dca00584405072caf77
+                                        usuarioDestino: 68e3ccb883bd856fbce7e51c
+                                        mensaje: El pedido 1 fue creado
+                                        leida: false
+                                        fechaAlta: '2025-10-06T18:43:22.773Z'
+                    description: Devuelve el mensaje junto a si fue leída y la fecha de alta
+                '400':
+                    content:
+                        application/json:
+                            examples:
+                                Ejemplo de error:
+                                    value:
+                                        error: user es requerido
+                    description: Bad request si el usuario no es enviado
+                '500':
+                    $ref: '#/components/responses/500'
+            operationId: darAltaNotificacion
+            summary: Dar de alta notificación
+            description: Se da de alta una notificación
+    '/notificaciones/{idNotificacion}':
+        patch:
+            parameters:
+                -
+                    name: idNotificacion
+                    schema:
+                        type: string
+                    in: path
+                    required: true
+            responses:
+                '200':
+                    content:
+                        application/json:
+                            examples:
+                                Ejemplo de respuesta correcta:
+                                    value:
+                                        mensaje: >-
+                                            Notificacion con id :68e40d7800584405072caf6b fue marcada como
+                                            leida
+                    description: Notificación marcada como leída correctamente
+                '400':
+                    content:
+                        application/json:
+                            examples:
+                                Ejemplo de error:
+                                    value:
+                                        error: Notificación no encontrada
+                    description: 'Si la id de notificación no existe, no se realiza la solicitud'
+                '500':
+                    $ref: '#/components/responses/500'
+            operationId: marcarNotificacionLeida
+            summary: Marcar notificación leída
+            description: Marca una notificación existente como leída
+    '/notificaciones/{idUsuario}':
+        get:
+            parameters:
+                -
+                    name: idUsuario
+                    schema:
+                        type: string
+                    in: path
+                    required: true
+                -
+                    name: leidas
+                    description: Filtro para notificaciones leidas -> true y false
+                    schema:
+                        type: boolean
+                    in: query
+                    required: true
+            responses:
+                '200':
+                    content:
+                        application/json:
+                            examples:
+                                Ejemplo de respuesta:
+                                    value:
+                                        -
+                                            id: 68e40dc500584405072caf73
+                                            usuarioDestino: 68e3ccb883bd856fbce7e51c
+                                            mensaje: El pedido 1 fue creado
+                                            leida: true
+                                            fechaAlta: '2025-10-06T18:43:17.795Z'
+                                            fechaLeida: '2025-10-06T21:03:47.575Z'
+                    description: Se devuelve la lista de notificaciones leidas por el usuario indicado por query param
+                '404':
+                    content:
+                        application/json:
+                            examples:
+                                Ejemplo de error:
+                                    value:
+                                        error: user es requerido
+                    description: 'Si el usuario no es encontrado, la solicitud no se realiza'
+                '500':
+                    $ref: '#/components/responses/500'
+            operationId: obtenerLeidas
+            summary: Obtener notificaciones leídas
+            description: Se obtienen las notificaciones leídas de un usuario
+    /productos:
+        get:
+            parameters:
+                -
+                    name: Nombre
+                    description: filtrar por nombre
+                    schema:
+                        type: string
+                    in: query
+                    required: false
+                -
+                    name: Descripcion
+                    description: filtrar por descripcion del producto
+                    schema:
+                        type: string
+                    in: query
+                -
+                    name: minPrice
+                    description: filtrar por precio mínimo
+                    schema:
+                        type: integer
+                    in: query
+                -
+                    name: maxPrice
+                    description: filtrar por precio máximo
+                    schema:
+                        type: integer
+                    in: query
+                -
+                    name: Categoria
+                    description: se filtra por nombre de categoría
+                    schema:
+                        type: string
+                    in: query
+                -
+                    name: orden
+                    description: 'definir tipo de orden: asc, desc y ventas'
+                    schema:
+                        type: string
+                    in: query
+                    required: false
+                -
+                    name: page
+                    description: |
+                        define el número de página a devolver
+                        valor default: 1
+                    schema:
+                        type: string
+                    in: query
+                    required: false
+                -
+                    name: limit
+                    description: |
+                        define cuántos documentos se muestran por página.
+                        valor default: 10
+                    schema:
+                        type: integer
+                    in: query
+                -
+                    name: idVendedor
+                    description: |
+                        filtra por vendedor
+                    schema:
+                        type: string
+                    in: query
+                    required: false
+            responses:
+                '200':
+                    content:
+                        application/json:
+                            examples:
+                                Ejemplo de respuesta:
+                                    value:
+                                        total: 2
+                                        page: 1
+                                        limit: 10
+                                        data:
+                                            -
+                                                _id: 68e4252b136b31910f22c2bc
+                                                vendedor: 68e40df263128fd0dea6637f
+                                                titulo: Termo
+                                                descripcion: Termo 2
+                                                precio: 5
+                                                moneda: PESO_ARG
+                                                stock: 10
+                                                categorias:
+                                                    -
+                                                        nombre: Alimentos
+                                                    -
+                                                        nombre: Tecnología
+                                                fotos: []
+                                                activo: true
+                                                cantidadVentas: 0
+                                                createdAt: '2025-10-06T20:23:07.098Z'
+                                                updatedAt: '2025-10-06T20:25:53.813Z'
+                                                v: 0
+                                            -
+                                                _id: 68e42608136b31910f22c2df
+                                                vendedor: 68e40df263128fd0dea6637f
+                                                titulo: Termo
+                                                descripcion: computadora
+                                                precio: 5
+                                                moneda: PESO_ARG
+                                                stock: 10
+                                                categorias:
+                                                    -
+                                                        nombre: Tecnología
+                                                fotos: []
+                                                activo: true
+                                                cantidadVentas: 0
+                                                createdAt: '2025-10-06T20:26:48.261Z'
+                                                updatedAt: '2025-10-06T20:26:59.421Z'
+                                                v: 0
+                    description: >-
+                        Devuelve los productos que cumplen los filtros, más cantidad total, número de páginas
+                        y cantidad por página
+                '400':
+                    content:
+                        application/json: {}
+                    description: En caso de error en algún tipo de dato
+                '500':
+                    $ref: '#/components/responses/500'
+            operationId: obtenerProductos
+            summary: Obtener productos
+            description: Se obtienen los productos existentes según un vendedor en particular junto a filtros
+        post:
+            requestBody:
+                description: |
+                    Se deben enviar los siguientes datos en formato JSON:
+                    - idUsuario: String -> ObjectId
+                    - titulo: String
+                    - descripcion: String
+                    - precio: Number
+                    - monedaCodigo: String -> PESO_ARG || REAL || DOLAR_USA
+                    - stock: Number
+                content:
+                    application/json:
+                        examples:
+                            "Teclado HyperX\t":
+                                value:
+                                    idUsuario: 68e301075983b3a30ffba33a
+                                    titulo: teclado hyperx
+                                    descripcion: teclado hyperx gamer 60%
+                                    precio: 500
+                                    monedaCodigo: PESO_ARG
+                                    stock: 50
+                required: true
+            responses:
+                '200':
+                    content:
+                        application/json:
+                            examples:
+                                Ejemplo - Producto Dua Lipa:
+                                    value:
+                                        vendedor: 68e301075983b3a30ffba331
+                                        titulo: Radical Optimism - Dua Lipa
+                                        descripcion: Album de Dua Lipa lanzado en 2024
+                                        precio: 25000
+                                        moneda: PESO_ARG
+                                        stock: 10
+                                        categorias: []
+                                        fotos: []
+                                        activo: true
+                                        cantidadVentas: 0
+                                        _id: 68f598174685c52790d57afa
+                                        createdAt: '2025-10-20T02:01:59.410Z'
+                                        updatedAt: '2025-10-20T02:01:59.410Z'
+                                        __v: 0
+                    description: Se devuelve el producto creado correctamente con todos los datos asociados al mismo
+                '400':
+                    content:
+                        application/json:
+                            examples:
+                                "ejemplo error en el id\t":
+                                    value:
+                                        error: Se ha ingresado un id con formato inválido.
+                    description: 'Si se envía un id en formato inválido, no se realiza la solicitud'
+                '404':
+                    content:
+                        application/json:
+                            examples:
+                                "Ejemplo de id no encontrado\t":
+                                    value:
+                                        error: 'Usuario de id: 68e301075983b3a30ffba333 no se ha encontrado'
+                    description: No se ha encontrado la id del usuario
+                '500':
+                    $ref: '#/components/responses/500'
+            operationId: agregarProducto
+            summary: Añadir un producto al sistema
+            description: Se crea un nuevo producto en el sistema
+    '/productos/{productoId}':
+        summary: Path usado para manejar un solo producto
+        description: 'Endpoint REST usado para obtener, actualizar y eliminar instancias individuales de un producto'
+        delete:
+            responses:
+                '204':
+                    description: Successful response
+                '400':
+                    content:
+                        application/json:
+                            examples:
+                                Ejemplo id incorrecto:
+                                    value:
+                                        error: Se ha ingresado un id con formato inválido.
+                                Ejemplo id inexistente:
+                                    value:
+                                        error: 'Producto de id: 68e301075983b3a30ffba333 no se ha encontrado'
+                    description: >-
+                        Si se envía un id con formato inválido o se envía un id inexistente, la solicitud no
+                        se realiza
+                '500':
+                    $ref: '#/components/responses/500'
+            operationId: eliminarProducto
+            summary: Eliminar un producto
+            description: Se elimina un producto existente del sistema
+        parameters:
+            -
+                examples:
+                    Ejemplo de ID:
+                        value: 68e301075983b3a30ffba33a
+                name: productoId
+                description: Identificador único del vendedor
+                schema:
+                    type: string
+                in: path
+                required: true
+    '/productos/{productoId}/stock':
+        patch:
+            requestBody:
+                description: |
+                    Se debe mandar la cantidad de stock que se quiere sumar.
+                    - stock: Number
+                content:
+                    application/json:
+                        examples:
+                            Ejemplo de cantidad de stock a sumar:
+                                value:
+                                    stock: 50
+                required: true
+            parameters:
+                -
+                    examples:
+                        Ejemplo de id:
+                            value: 68e301075983b3a30ffba33a
+                    name: productoId
+                    description: Id del producto
+                    schema:
+                        type: string
+                    in: path
+                    required: true
+            responses:
+                '201':
+                    content:
+                        application/json:
+                            examples:
+                                Teclado HyperX con stock actualizado:
+                                    value:
+                                        cantidad: 50
+                    description: Se responde con la entidad producto y su stock actualizado
+                '400':
+                    content:
+                        application/json:
+                            examples:
+                                Ejemplo de id inválido:
+                                    value:
+                                        error: Se ha ingresado un id con formato inválido.
+                                Ejemplo id inexistente:
+                                    value:
+                                        error: 'Producto de id: 68e301075983b3a30ffba333 no se ha encontrado'
+                    description: >-
+                        Si se envía un id con formato inválido o se envía un id inexistente, la solicitud no
+                        se realiza
+                '500':
+                    $ref: '#/components/responses/500'
+            operationId: agregarStock
+            summary: Agregar stock
+            description: Agregar stock a un producto existente
+        parameters:
+            -
+                name: productoId
+                schema:
+                    type: string
+                in: path
+                required: true
+    /productos/categoria:
+        patch:
+            requestBody:
+                description: |
+                    Se manda por body el id del producto y el id de la categoría.
+                    - idProducto: String -> ObjectID
+                    - idCategoria: String -> ObjectID
+                content:
+                    application/json:
+                        examples:
+                            Ejemplo de body:
+                                value:
+                                    idProducto: 68e41119f633517ac6b48d02
+                                    idCategoria: 68e301075983b3a30ffba333
+                required: true
+            responses:
+                '200':
+                    content:
+                        application/json:
+                            examples:
+                                Ejemplo de categoría añadida:
+                                    value:
+                                        _id: 68e41119f633517ac6b48d02
+                                        vendedor: 68e301075983b3a30ffba33a
+                                        titulo: teclado hyperx
+                                        descripcion: teclado hyperx gamer 60%
+                                        precio: 500
+                                        moneda: PESO_ARG
+                                        stock: 60
+                                        categorias:
+                                            -
+                                                nombre: Tecnología
+                                                _id: 68e301075983b3a30ffba333
+                                                __v: 0
+                                        fotos: []
+                                        activo: true
+                                        createdAt: '2025-10-06T18:57:29.936Z'
+                                        updatedAt: '2025-10-06T19:23:08.573Z'
+                                        __v: 0
+                    description: Se devuelve el producto mostrando la categoría que posee
+                '400':
+                    content:
+                        application/json:
+                            examples:
+                                Ejemplo id inválido:
+                                    value:
+                                        error: Se ha ingresado un id con formato inválido.
+                                Ejemplo id inexistente:
+                                    value:
+                                        error: 'Producto de id: 68e301075983b3a30ffba333 no se ha encontrado'
+                    description: 'Si alguno de los id es inválida o inexiste, la solicitud no se realiza'
+                '500':
+                    $ref: '#/components/responses/500'
+            operationId: AgregarCategoria
+            summary: Agregar categoría
+            description: Agregar una categoría a un producto ya existente
 components:
-  schemas:
-    Producto:
-      title: Root Type for Producto
-      description: Productos de tienda sol
-      type: object
-      properties:
-        idUsuario:
-          type: string
-        titulo:
-          type: string
-        descripcion:
-          type: string
-        precio:
-          format: int32
-          type: integer
-        monedaCodigo:
-          type: string
-        stock:
-          format: int32
-          type: integer
-      example:
-        idUsuario: 68e301075983b3a30ffba33a
-        titulo: teclado hyperx
-        descripcion: teclado hyperx gamer 60%
-        precio: 500
-        monedaCodigo: PESO_ARG
-        stock: 50
-
-  responses:
-    DTOPedido:
-      description: DTO de salida de un pedido una vez creado
-      content:
-        application/json:
-          examples:
-            PedidoDTOSample:
-              value:
-                id: 6702bc1234abcd5678ef9012
-                comprador: 66fdca1e23e812e98b9a1c2d
-                moneda: ARS
-                direccionEntrega:
-                  calle: Av. Siempre Viva
-                  altura: 742
-                  departamento: 2B
-                  codigoPostal: "1416"
-                  ciudad: Buenos Aires
-                  provincia: Buenos Aires
-                  pais: Argentina
-                items:
-                  - producto:
-                      id: 6701adbc22f55e1a8c0bfa45
-                    cantidad: 2
-                    precioUnitario: 50
-                  - producto:
-                      id: 6701ae0022f55e1a8c0bfa48
-                    cantidad: 1
-                    precioUnitario: 100
-                estado: PENDIENTE
-                fechaCreacion: "2025-10-06T12:05:00.000Z"
-                historialEstados:
-                  - estadoPedido: PENDIENTE
-                    usuario: 66fdca1e23e812e98b9a1c2d
-                    motivo: Pedido creado
-                    fecha: "2025-10-06T12:05:00.000Z"
-
-    DTOPedidoModificado:
-      description: Salida de un pedido modificado una vez se cambió su estado con su historial actualizado
-      content:
-        application/json:
-          examples:
-            PedidoModificadoDTO:
-              value:
-                id: 66fdca1e23e812e98b9a1c2f
-                comprador: 66fdca1e23e812e98b9a1c2d
-                moneda: ARS
-                direccionEntrega:
-                  calle: Av. Siempre Viva
-                  altura: 742
-                  departamento: 2B
-                  codigoPostal: "1416"
-                  ciudad: Buenos Aires
-                  provincia: Buenos Aires
-                  pais: Argentina
-                items:
-                  - producto:
-                      id: 6701adbc22f55e1a8c0bfa45
-                    cantidad: 2
-                    precioUnitario: 50
-                  - producto:
-                      id: 6701ae0022f55e1a8c0bfa48
-                    cantidad: 1
-                    precioUnitario: 100
-                estado: CONFIRMADO
-                fechaCreacion: "2025-10-06T12:00:00.000Z"
-                historialEstados:
-                  - estadoPedido: PENDIENTE
-                    usuario: 66fdca1e23e812e98b9a1c2d
-                    motivo: Pedido creado
-                    fecha: "2025-10-06T12:00:00.000Z"
-                  - estadoPedido: CONFIRMADO
-                    usuario: 66fdca1e23e812e98b9a1c2e
-                    motivo: Confirmación del pedido por el vendedor
-                    fecha: "2025-10-06T12:10:00.000Z"
-
-    HistorialDePedidosDTO:
-      description: Historial de un usuario con un pedido
-      content:
-        application/json:
-          examples:
-            HistorialDepedidoSample:
-              value:
-                - id: 66fdca1e23e812e98b9a1c2f
-                  comprador: 66fdca1e23e812e98b9a1c2d
-                  moneda: ARS
-                  direccionEntrega:
-                    calle: Av. Siempre Viva
-                    altura: 742
-                    departamento: 2B
-                    codigoPostal: "1416"
-                    ciudad: Buenos Aires
-                    provincia: Buenos Aires
-                    pais: Argentina
-                  items:
-                    - producto:
-                        id: 6701adbc22f55e1a8c0bfa45
-                      cantidad: 2
-                      precioUnitario: 50
-                    - producto:
-                        id: 6701ae0022f55e1a8c0bfa48
-                      cantidad: 1
-                      precioUnitario: 100
-                  estado: CONFIRMADO
-                  fechaCreacion: "2025-10-06T12:00:00.000Z"
-                  historialEstados:
-                    - estadoPedido: PENDIENTE
-                      usuario: 66fdca1e23e812e98b9a1c2d
-                      motivo: Pedido creado
-                      fecha: "2025-10-06T12:00:00.000Z"
-                    - estadoPedido: CONFIRMADO
-                      usuario: 66fdca1e23e812e98b9a1c2e
-                      motivo: Confirmación del pedido por el vendedor
-                      fecha: "2025-10-06T12:10:00.000Z"
-
-    UsuariosOutputSample:
-      description: Respuesta de get a varios usuarios
-      content:
-        application/json:
-          examples:
-            SalidaDeUsuarios:
-              value:
-                - id: 64f0c8a1234abcd567890001
-                  nombre: Juan Pérez
-                  email: juan.perez@example.com
-                  telefono: "1138997776"
-                  tipo: COMPRADOR
-                  fechaAlta: "2025-10-06T12:00:00.000Z"
-                - id: 64f0c8a1234abcd567890002
-                  nombre: Ana Gómez
-                  email: ana.gomez@example.com
-                  telefono: "1145678910"
-                  tipo: VENDEDOR
-                  fechaAlta: "2025-10-06T12:00:00.000Z"
-                - id: 64f0c8a1234abcd567890003
-                  nombre: Pedro López
-                  email: pedro.lopez@example.com
-                  telefono: "1156789123"
-                  tipo: VENDEDOR
-                  fechaAlta: "2025-10-06T12:00:00.000Z"
-
-    UsuarioCreadoOutput:
-      description: Usuario creado exitosamente
-      content:
-        application/json:
-          examples:
-            UsuarioCreado:
-              value:
-                id: "64f0c8a1234abcd567890001"
-                nombre: Juan Pérez
-                email: juan.perez@example.com
-                telefono: "1138997776"
-                tipo: COMPRADOR
-                fechaAlta: "2025-10-06T12:00:00.000Z"
-
-    '500':
-      description: Internal Server Error
-      content:
-        application/json:
-          examples:
-            Ejemplo de error interno:
-              value:
-                error: Internal Server Error
+    schemas:
+        Producto:
+            title: Root Type for Producto
+            description: Productos de tienda sol
+            type: object
+            properties:
+                idUsuario:
+                    type: string
+                titulo:
+                    type: string
+                descripcion:
+                    type: string
+                precio:
+                    format: int32
+                    type: integer
+                monedaCodigo:
+                    type: string
+                stock:
+                    format: int32
+                    type: integer
+            example:
+                idUsuario: 68e301075983b3a30ffba33a
+                titulo: teclado hyperx
+                descripcion: teclado hyperx gamer 60%
+                precio: 500
+                monedaCodigo: PESO_ARG
+                stock: 50
+    responses:
+        '500':
+            content:
+                application/json:
+                    examples:
+                        Ejemplo de error interno:
+                            value:
+                                error: Internal Server Error
+            description: Internal Server Error
+        DTOPedido:
+            content:
+                application/json:
+                    examples:
+                        PedidoDTOSample:
+                            value:
+                                id: 6702bc1234abcd5678ef9012
+                                comprador: 66fdca1e23e812e98b9a1c2d
+                                moneda: ARS
+                                direccionEntrega:
+                                    calle: Av. Siempre Viva
+                                    altura: 742
+                                    departamento: 2B
+                                    codigoPostal: '1416'
+                                    ciudad: Buenos Aires
+                                    provincia: Buenos Aires
+                                    pais: Argentina
+                                items:
+                                    -
+                                        producto:
+                                            id: 6701adbc22f55e1a8c0bfa45
+                                        cantidad: 2
+                                        precioUnitario: 50
+                                    -
+                                        producto:
+                                            id: 6701ae0022f55e1a8c0bfa48
+                                        cantidad: 1
+                                        precioUnitario: 100
+                                estado: PENDIENTE
+                                fechaCreacion: '2025-10-06T12:05:00.000Z'
+                                historialEstados:
+                                    -
+                                        estadoPedido: PENDIENTE
+                                        usuario: 66fdca1e23e812e98b9a1c2d
+                                        motivo: Pedido creado
+                                        fecha: '2025-10-06T12:05:00.000Z'
+            description: DTO de salida de un pedido una vez creado
+        DTOPedidoModificado:
+            content:
+                application/json:
+                    examples:
+                        PedidoModificadoDTO:
+                            value:
+                                id: 66fdca1e23e812e98b9a1c2f
+                                comprador: 66fdca1e23e812e98b9a1c2d
+                                moneda: ARS
+                                direccionEntrega:
+                                    calle: Av. Siempre Viva
+                                    altura: 742
+                                    departamento: 2B
+                                    codigoPostal: '1416'
+                                    ciudad: Buenos Aires
+                                    provincia: Buenos Aires
+                                    pais: Argentina
+                                items:
+                                    -
+                                        producto:
+                                            id: 6701adbc22f55e1a8c0bfa45
+                                        cantidad: 2
+                                        precioUnitario: 50
+                                    -
+                                        producto:
+                                            id: 6701ae0022f55e1a8c0bfa48
+                                        cantidad: 1
+                                        precioUnitario: 100
+                                estado: CONFIRMADO
+                                fechaCreacion: '2025-10-06T12:00:00.000Z'
+                                historialEstados:
+                                    -
+                                        estadoPedido: PENDIENTE
+                                        usuario: 66fdca1e23e812e98b9a1c2d
+                                        motivo: Pedido creado
+                                        fecha: '2025-10-06T12:00:00.000Z'
+                                    -
+                                        estadoPedido: CONFIRMADO
+                                        usuario: 66fdca1e23e812e98b9a1c2e
+                                        motivo: Confirmación del pedido por el vendedor
+                                        fecha: '2025-10-06T12:10:00.000Z'
+            description: Salida de un pedido modificado una vez se cambió su estado con su historial actualizado
+        HistorialDePedidosDTO:
+            content:
+                application/json:
+                    examples:
+                        HistorialDepedidoSample:
+                            value:
+                                -
+                                    id: 66fdca1e23e812e98b9a1c2f
+                                    comprador: 66fdca1e23e812e98b9a1c2d
+                                    moneda: ARS
+                                    direccionEntrega:
+                                        calle: Av. Siempre Viva
+                                        altura: 742
+                                        departamento: 2B
+                                        codigoPostal: '1416'
+                                        ciudad: Buenos Aires
+                                        provincia: Buenos Aires
+                                        pais: Argentina
+                                    items:
+                                        -
+                                            producto:
+                                                id: 6701adbc22f55e1a8c0bfa45
+                                            cantidad: 2
+                                            precioUnitario: 50
+                                        -
+                                            producto:
+                                                id: 6701ae0022f55e1a8c0bfa48
+                                            cantidad: 1
+                                            precioUnitario: 100
+                                    estado: CONFIRMADO
+                                    fechaCreacion: '2025-10-06T12:00:00.000Z'
+                                    historialEstados:
+                                        -
+                                            estadoPedido: PENDIENTE
+                                            usuario: 66fdca1e23e812e98b9a1c2d
+                                            motivo: Pedido creado
+                                            fecha: '2025-10-06T12:00:00.000Z'
+                                        -
+                                            estadoPedido: CONFIRMADO
+                                            usuario: 66fdca1e23e812e98b9a1c2e
+                                            motivo: Confirmación del pedido por el vendedor
+                                            fecha: '2025-10-06T12:10:00.000Z'
+            description: Historial de un usuario con un pedido
+        UsuariosOutputSample:
+            content:
+                application/json:
+                    examples:
+                        SalidaDeUsuarios:
+                            value:
+                                -
+                                    id: 64f0c8a1234abcd567890001
+                                    nombre: Juan Pérez
+                                    email: juan.perez@example.com
+                                    telefono: '1138997776'
+                                    tipo: COMPRADOR
+                                    fechaAlta: '2025-10-06T12:00:00.000Z'
+                                -
+                                    id: 64f0c8a1234abcd567890002
+                                    nombre: Ana Gómez
+                                    email: ana.gomez@example.com
+                                    telefono: '1145678910'
+                                    tipo: VENDEDOR
+                                    fechaAlta: '2025-10-06T12:00:00.000Z'
+                                -
+                                    id: 64f0c8a1234abcd567890003
+                                    nombre: Pedro López
+                                    email: pedro.lopez@example.com
+                                    telefono: '1156789123'
+                                    tipo: VENDEDOR
+                                    fechaAlta: '2025-10-06T12:00:00.000Z'
+            description: Respuesta de get a varios usuarios
+        UsuarioCreadoOutput:
+            content:
+                application/json:
+                    examples:
+                        UsuarioCreado:
+                            value:
+                                id: 64f0c8a1234abcd567890001
+                                nombre: Juan Pérez
+                                email: juan.perez@example.com
+                                telefono: '1138997776'
+                                tipo: COMPRADOR
+                                fechaAlta: '2025-10-06T12:00:00.000Z'
+            description: Usuario creado exitosamente

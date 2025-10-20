@@ -1,7 +1,3 @@
-import { ProductoService } from "../services/ProductoService.js";
-import { NotFoundError } from "../errors/NotFoundError.js";
-import { Producto } from "../models/domain/productos/producto.js";
-
 export class ProductoController {
     constructor(productoService) {
         this.productoService = productoService;
@@ -39,7 +35,7 @@ export class ProductoController {
             if (productoEliminado === null) {
                 return res.status(404).json({ error: "Producto no encontrado" });
             }
-            return res.status(200).json(productoEliminado);
+            return res.status(204).json();
         } catch (err) {
             next(err); // propaga el error al middleware
         }
@@ -58,9 +54,10 @@ export class ProductoController {
         }
     }
 
+    // Antes lo mandabamos como path param, ahora lo haremos mediante query param
     async findByIdVendedor(req, res, next) {
         try {
-            const idVendedor = req.params.idVendedor;
+            const idVendedor = req.query.idVendedor;
             const { page = 1, limit = 10 } = req.query;
             const filtros = req.query;
 
