@@ -37,17 +37,13 @@ export class FactoryNotificacion {
     DestinatarioSegunEstadoPedido(pedido) {
         switch (pedido.estado) {
             case EstadoPedido.ENVIADO:
-                {
-                    return pedido.comprador
-                }
+                return pedido.comprador;
             case EstadoPedido.CANCELADO:
-                {
-                    return pedido.vendedor
-                }
+                return pedido.getVendedor();
             case EstadoPedido.PENDIENTE:
-                {
-                    return pedido.vendedor
-                }
+                return pedido.getVendedor();
+            default:
+                return pedido.getVendedor();
         }
     }
 

@@ -102,10 +102,18 @@ export class PedidoService {
         const pedidoMapeado = PedidoMapper.toPersitance(pedidoNuevo); // antes de persistirlo, lo mapeamos a un formato persistente
 
         const ret = await this.pedidoRepository.save(pedidoMapeado);
-        // const notificacion = this.factoryNotificacion.crearSegunPedido(pedidoNuevo);
+        const notificacion = this.factoryNotificacion.crearSegunPedido(pedidoNuevo);
 
-        //Guardar la notificacion en el repositorio correspondiente
-        //this.notificacionService.crear(pedidoNuevo); //vericiar
+        // Persistir la notificación usando el servicio proporcionado si existe
+        if (this.notificacionService && typeof this.notificacionService.crear === 'function') {
+            try {
+                await this.notificacionService.crear(notificacion);
+            } catch (err) {
+                // No queremos que la falla al persistir la notificación impida la creación del pedido.
+                // Registramos el error y seguimos.
+                console.error('Error al persistir la notificación para el pedido', ret.id, err);
+            }
+        }
 
         return this.pedidoToDTO(ret);
     }
@@ -170,7 +178,7 @@ export class PedidoService {
 
     // Obtener historial -> Completado
     async obtenerHistorialPedidos(usuarioId) {
-        const user = await validarUsuarioEncontrado(usuarioId, this.usuarioRepository); // validamos usuario antes de siquiera buscarlo
+        await validarUsuarioEncontrado(usuarioId, this.usuarioRepository); // validamos usuario antes de siquiera buscarlo
 
         const historialPedidos = await this.pedidoRepository.obtenerHistorialPedidos(usuarioId);
 

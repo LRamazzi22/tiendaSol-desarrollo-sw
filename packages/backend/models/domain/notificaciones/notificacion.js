@@ -1,10 +1,18 @@
 // packages/backend/models/domain/notificaciones/notificacion.js
 import { Usuario } from "../usuarios/usuario.js";
 
+function esUsuarioValido(u) {
+    // Aceptar instancia de Usuario o un objeto que parezca un documento de usuario (tiene nombre/email o _id)
+    return (
+        u instanceof Usuario ||
+        (u && typeof u === "object" && ("nombre" in u || "email" in u || "_id" in u))
+    );
+}
+
 export class Notificacion {
     constructor(usuarioDestino, mensaje) {
-        if (!(usuarioDestino instanceof Usuario)) {
-            throw new Error("usuarioDestino debe ser una instancia de Usuario");
+        if (!esUsuarioValido(usuarioDestino)) {
+            throw new Error("usuarioDestino debe ser una instancia de Usuario o un objeto usuario válido");
         }
         if (!mensaje || typeof mensaje !== "string" || mensaje.trim() === "") {
             throw new Error("El mensaje no puede estar vacío");

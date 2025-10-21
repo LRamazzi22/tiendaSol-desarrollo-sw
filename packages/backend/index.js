@@ -13,7 +13,6 @@ import { NotificacionRepository } from "./models/repositories/notificacionReposi
 import { PedidoService } from "./services/PedidoService.js";
 import { PedidoController } from "./controllers/PedidoController.js";
 import { ProductoController } from "./controllers/ProductoController.js";
-import { NotificacionController } from "./controllers/notificacionController.js";
 import { ProductoService } from "./services/ProductoService.js";
 import { NotificacionService } from "./services/notificacionService.js";
 import { MongoDBClient } from "./config/database.js"
@@ -55,13 +54,11 @@ const pedidoService = new PedidoService(pedidoRepository, usuarioRepository, pro
 //Instancias de Controladores
 const pedidoController = new PedidoController(pedidoService)
 const productoController = new ProductoController(productoService)
-const notificacionController = new NotificacionController(notificacionService);
 const usuarioController = new UsuarioController(usuarioService);
 
 // Registrar el controlador correctamente (instancia, no clase)
 server.setController(PedidoController, pedidoController);
 server.setController(ProductoController, productoController);
-server.setController(NotificacionController, notificacionController);
 server.setController(UsuarioController, usuarioController);
 
 // Agregar rutas del array routes
