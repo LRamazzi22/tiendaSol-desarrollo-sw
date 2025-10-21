@@ -1,0 +1,27 @@
+export class NotificacionController {
+    constructor(notificacionService) {
+        this.notificacionService = notificacionService;
+    }
+
+    async listar(req, res, next) {
+        try {
+            const user = req.query.user;
+            const leidas = req.query.leidas;
+            const result = await this.notificacionService.listar(user, leidas);
+            res.status(200).json(result);
+        } catch (err) {
+            next(err);
+        }
+    }
+
+    async leida(req, res, next) {
+        try {
+            const idNotificacion = req.params.idNotificacion || req.params.id;
+            const updated = await this.notificacionService.esLeida(idNotificacion);
+            res.status(200).json({ mensaje: `Notificacion con id :${idNotificacion} fue marcada como leida`, ...updated });
+        } catch (err) {
+            next(err);
+        }
+    }
+}
+

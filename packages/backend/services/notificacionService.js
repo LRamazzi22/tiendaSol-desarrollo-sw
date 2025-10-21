@@ -34,7 +34,6 @@ export class NotificacionService {
         if (!notificacion) {
             throw new ServicesValidationException("Notificación inválida.");
         }
-        // Normalizar payload para persistencia: extraer id de usuarioDestino si es objeto
         const payload = {
             usuarioDestino: notificacion.usuarioDestino?._id || notificacion.usuarioDestino,
             mensaje: notificacion.mensaje,
