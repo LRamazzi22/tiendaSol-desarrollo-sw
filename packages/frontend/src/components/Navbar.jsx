@@ -11,6 +11,15 @@ const Navbar = () => {
   const userId = "u-1001"; // Cambia esto por el ID real del usuario logueado
   const userName = "Catalina"; // Nombre del usuario
 
+ const [busqueda, setBusqueda] = useState('');
+
+const manejarBusqueda = (e) => {
+  if (e.key === 'Enter' && busqueda.trim()) {
+    navigate(`/productos?titulo=${encodeURIComponent(busqueda.trim())}`);
+  }
+};
+
+
   // Cerrar menú al hacer click fuera
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -68,6 +77,9 @@ const Navbar = () => {
             type="text" 
             placeholder="Buscar productos..." 
             className="search-input"
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+            onKeyDown={manejarBusqueda}
           />
         </div>
       </div>

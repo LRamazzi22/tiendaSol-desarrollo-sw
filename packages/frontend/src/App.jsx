@@ -5,6 +5,12 @@ import Historial from './components/Historial.jsx';
 
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Layout from './components/layout/Layout.jsx';
+import React from 'react';
+import ProductoCard from './components/productoCard/productoCard';
+import ProductoSkeleton from './components/productoSkeleton/productoSkeleton'
+import HomePage from './components/homePage/homePage.jsx';
+
+
 
 function App() {
   return (
@@ -13,7 +19,7 @@ function App() {
         <Routes>
           {/* Layout envuelve todas las rutas */}
           <Route path="/" element={<Layout />}>
-            <Route index element={<div>Pagina de productos</div>} />
+            <Route index element={<HomePage />} />
             <Route path="historial/:id" element={<Historial />} />
           </Route>
         </Routes>
@@ -22,4 +28,6 @@ function App() {
   );
 }
 
+
 export default App;
+

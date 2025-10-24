@@ -1,0 +1,84 @@
+/* Variables (podés sobreescribirlas en :root de tu proyecto para respetar la paleta) */
+:root {
+  --primary-color: #1976d2;   /* fallback - usar el color del proyecto */
+  --card-radius: 12px;
+  --card-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  --card-hover-shadow: 0 10px 26px rgba(0,0,0,0.12);
+}
+
+/* Card general */
+.product-card {
+  border-radius: var(--card-radius);
+  transition: transform .18s ease, box-shadow .18s ease;
+  box-shadow: var(--card-shadow);
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  width: 100%;
+  margin: 0;
+}
+
+
+/* .product-card {
+  border-radius: var(--card-radius);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: var(--card-shadow);
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  max-width: 320px; 
+  margin: 0 auto;    
+} */
+
+
+/* Imagen */
+.product-media {
+  height: 200px;
+  object-fit: cover;
+  border-top-left-radius: var(--card-radius);
+  border-top-right-radius: var(--card-radius);
+}
+
+/* Contenido */
+.product-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+/* Título y descripción */
+.product-title {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.product-desc {
+  color: rgba(0,0,0,0.6);
+  font-size: 0.9rem;
+}
+
+/* Footer (precio + botón) */
+.product-footer {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.price {
+  color: var(--primary-color);
+  font-weight: 700;
+}
+
+/* Botón */
+.ver-mas-btn {
+  border-radius: 10px;
+  text-transform: none;
+}
+
+/* Hover */
+.product-card:hover {
+  transform: scale(1.02);
+  box-shadow: var(--card-hover-shadow);
+}
