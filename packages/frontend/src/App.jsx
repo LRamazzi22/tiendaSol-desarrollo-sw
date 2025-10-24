@@ -9,6 +9,7 @@ import React from 'react';
 import ProductoCard from './components/productoCard/productoCard';
 import ProductoSkeleton from './components/productoSkeleton/productoSkeleton'
 import HomePage from './components/homePage/homePage.jsx';
+import MiPerfil from "./components/MiPerfil";
 
 
 
@@ -21,6 +22,7 @@ function App() {
           <Route path="/" element={<Layout />}>
             <Route index element={<HomePage />} />
             <Route path="historial/:id" element={<Historial />} />
+            <Route path="perfil/:userId" element={<MiPerfil />} />
           </Route>
         </Routes>
       </BrowserRouter>

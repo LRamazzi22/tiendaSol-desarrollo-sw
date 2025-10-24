@@ -1,26 +1,36 @@
 import { NotificacionModel } from "../schemas/notificacionSchema.js";
+import mongoose from "mongoose";
+import { DomainValidationException } from "../../errors/DomainValidationException.js";
 
 export class NotificacionRepository {
     constructor() {
         this.model = NotificacionModel;
     }
 
-    async find(filtro) {
-        return await this.model.find(filtro);
+    async find(filter) {
+        // filter expected to be an object
+        return await this.model.find(filter);
     }
 
-    async markAsRead(idNotificacion) {
-        const notificacion = await this.model.findById(idNotificacion);
-        if (!notificacion) return null;
-        if (notificacion.leida) return notificacion;
-        notificacion.leida = true;
-        notificacion.fechaLeida = new Date();
-        await notificacion.save();
-        return notificacion;
+    async save(notificacion) {
+        const nuevo = new this.model(notificacion);
+        return await nuevo.save();
     }
 
-    async create(data) {
-        const result = await this.model.create(data);
-        return result;
+    async markAsRead(id) {
+        this.validarIdIngresado(id);
+        const updated = await this.model.findByIdAndUpdate(
+            id,
+            { leida: true, fechaLeida: new Date() },
+            { new: true }
+        );
+        return updated;
+    }
+
+    validarIdIngresado(id) {
+        if (!(mongoose.Types.ObjectId.isValid(id))) {
+            throw new DomainValidationException("Se ha ingresado un id con formato inválido.");
+        }
     }
 }
+

@@ -1,36 +1,27 @@
 export class NotificacionController {
-
     constructor(notificacionService) {
         this.notificacionService = notificacionService;
     }
 
     async listar(req, res, next) {
         try {
-            const { user, leidas } = req.query;
-            const notificaciones = await this.notificacionService.listar(user, leidas);
-            res.json(notificaciones);
-        } catch (error) {
-            next(error);
+            const user = req.query.user;
+            const leidas = req.query.leidas;
+            const result = await this.notificacionService.listar(user, leidas);
+            res.status(200).json(result);
+        } catch (err) {
+            next(err);
         }
     }
 
     async leida(req, res, next) {
         try {
-            await this.notificacionService.esLeida(req.params.idNotificacion);
-            res.json({
-                mensaje: `Notificacion con id :${req.params.idNotificacion} fue marcada como leida`
-            });
-        } catch (error) {
-            next(error);
-        }
-    }
-
-    async crear(req, res, next) {
-        try {
-            const notificacion = await this.notificacionService.crear(req.body);
-            res.status(201).json(notificacion);
-        } catch (error) {
-            next(error);
+            const idNotificacion = req.params.idNotificacion || req.params.id;
+            const updated = await this.notificacionService.esLeida(idNotificacion);
+            res.status(200).json({ mensaje: `Notificacion con id :${idNotificacion} fue marcada como leida`, ...updated });
+        } catch (err) {
+            next(err);
         }
     }
 }
+

@@ -102,10 +102,19 @@ export class PedidoService {
         const pedidoMapeado = PedidoMapper.toPersitance(pedidoNuevo); // antes de persistirlo, lo mapeamos a un formato persistente
 
         const ret = await this.pedidoRepository.save(pedidoMapeado);
-        // const notificacion = this.factoryNotificacion.crearSegunPedido(pedidoNuevo);
 
-        //Guardar la notificacion en el repositorio correspondiente
-        //this.notificacionService.crear(pedidoNuevo); //vericiar
+        // Asegurar que el objeto de dominio tenga el id generado por la persistencia
+        pedidoNuevo.id = ret._id ? ret._id.toString() : (ret.id || ret._id);
+
+        const notificacion = this.factoryNotificacion.crearSegunPedido(pedidoNuevo);
+
+        if (this.notificacionService && typeof this.notificacionService.crear === 'function') {
+            try {
+                await this.notificacionService.crear(notificacion);
+            } catch (err) {
+                console.error('Error al persistir la notificacion para el pedido', ret.id, err);
+            }
+        }
 
         return this.pedidoToDTO(ret);
     }
@@ -126,14 +135,25 @@ export class PedidoService {
             pedido.actualizarEstado(nuevoEstado, usuario, motivo);
             const pedidoMapeado = PedidoMapper.toPersitance(pedido);
             await this.pedidoRepository.update(pedido.id, pedidoMapeado);
-            //this.factoryNotificacion.crearSegunPedido(pedido);
+
+            // Enviar notificación cuando corresponda
+            if (this.notificacionService && typeof this.notificacionService.crear === 'function') {
+                if (nuevoEstado === EstadoPedido.ENVIADO || nuevoEstado === EstadoPedido.CANCELADO) {
+                    const notificacion = this.factoryNotificacion.crearSegunPedido(pedido);
+                    try {
+                        await this.notificacionService.crear(notificacion);
+                    } catch (err) {
+                        console.error('Error al persistir la notificacion tras cambiar estado del pedido', pedido.id, err);
+                    }
+                }
+            }
+
             return this.pedidoToDTO(pedido);
         };
 
         switch (usuario.tipo) {
             case TipoUsuario.VENDEDOR:
                 if (nuevoEstado === EstadoPedido.ENVIADO) {
-                    //this.notificacionService.crear(usuario, this.generarMensajeNotificacion());
                     return await aplicar();
                 }
                 if (nuevoEstado === EstadoPedido.CONFIRMADO && pedido.estado === EstadoPedido.PENDIENTE) {
@@ -170,7 +190,7 @@ export class PedidoService {
 
     // Obtener historial -> Completado
     async obtenerHistorialPedidos(usuarioId) {
-        const user = await validarUsuarioEncontrado(usuarioId, this.usuarioRepository); // validamos usuario antes de siquiera buscarlo
+        await validarUsuarioEncontrado(usuarioId, this.usuarioRepository); // validamos usuario antes de siquiera buscarlo
 
         const historialPedidos = await this.pedidoRepository.obtenerHistorialPedidos(usuarioId);
 
