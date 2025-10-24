@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Navbar.css";
+import NotificacionNav from "./NotificacionNav";
 
 const Navbar = () => {
   const [menuAbierto, setMenuAbierto] = useState(false);
@@ -73,9 +74,8 @@ const Navbar = () => {
       </div>
 
       <div className="navbar-right">
-        <a href="#" className="navbar-icon" aria-label="Notificaciones">
-          <i className="fa-regular fa-bell"></i>
-        </a>
+        <NotificacionNav/>
+
         <a href="#" className="navbar-icon" aria-label="Carrito">
           <i className="fa-solid fa-cart-shopping"></i>
         </a>
