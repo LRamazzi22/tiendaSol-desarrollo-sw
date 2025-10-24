@@ -1,3 +1,7 @@
+import { ProductoService } from "../services/productoService.js";
+import { NotFoundError } from "../errors/NotFoundError.js";
+import { Producto } from "../models/domain/productos/producto.js";
+
 export class ProductoController {
     constructor(productoService) {
         this.productoService = productoService;
@@ -6,6 +10,7 @@ export class ProductoController {
     async crearProducto(req, res, next) {
         try {
             const productoCreado = await this.productoService.crearProducto(req.body);
+            console.log("res", req.body)
 
             if (productoCreado === null) {
                 return res.status(400).json({ error: "No se pudo crear el pedido" });
@@ -41,8 +46,7 @@ export class ProductoController {
         }
     }
 
-    async agregarCategoria(req, res, next)
-    {
+    async agregarCategoria(req, res, next) {
         try {
             const producto = await this.productoService.agregarCategoria(req.body.idProducto, req.body.idCategoria);
             if (producto === null) {
@@ -54,7 +58,6 @@ export class ProductoController {
         }
     }
 
-    // Antes lo mandabamos como path param, ahora lo haremos mediante query param
     async findByIdVendedor(req, res, next) {
         try {
             const idVendedor = req.query.idVendedor;
