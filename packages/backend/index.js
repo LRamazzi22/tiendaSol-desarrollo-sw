@@ -7,14 +7,14 @@ import dotenv from "dotenv"
 import { Server } from "./server.js"
 import { UsuarioRepository } from "./models/repositories/UsuarioRepository.js";
 import { PedidoRepository } from "./models/repositories/PedidoRepository.js";
-import { ProductoRepository } from "./models/repositories/ProductoRepository.js";
+import { ProductoRepository } from "./models/repositories/productoRepository.js";
 import { CategoriaRepository } from "./models/repositories/CategoriaRepository.js";
 import { NotificacionRepository } from "./models/repositories/notificacionRepository.js";
 import { PedidoService } from "./services/PedidoService.js";
 import { PedidoController } from "./controllers/PedidoController.js";
-import { ProductoController } from "./controllers/ProductoController.js";
+import { ProductoController } from "./controllers/productoController.js";
 import { NotificacionController } from "./controllers/notificacionController.js";
-import { ProductoService } from "./services/ProductoService.js";
+import { ProductoService } from "./services/productoService.js";
 import { NotificacionService } from "./services/notificacionService.js";
 import { MongoDBClient } from "./config/database.js"
 import { UsuarioController } from "./controllers/usuarioController.js";

@@ -1,5 +1,27 @@
 .App {
-  text-align: center;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+}
+
+:root {
+    --font-family-helvetica: 'Helvetica', sans-serif;
+    --font-family-helvetica-light: 'Helvetica Light', sans-serif;
+    --font-family-inter: 'Inter', sans-serif;
+    --font-family-work-sans: 'Work Sans', sans-serif;
+    --ColorPrimario: rgba(33, 233, 255, 0.6);
+    --ColorSecundario: rgba(251, 52, 52, 0.69);
+    --ColorTerciario: rgba(66, 56, 109, 1);
+    --ColorFeli1: #6798c0;
+    --ColorFeli2: rgba(17, 138, 178, 1);
+    --ColorFeliNavBar: rgba(217, 217, 217, 1);
+    --Blanco: #FFFDF7;
+    --BotonEditar: rgba(0, 121, 107, 1);
+    --text-white: #FFFDF7;
+    --text-rgb-75-75-75: rgba(75, 75, 75, 1);
 }
 
 .App-logo {

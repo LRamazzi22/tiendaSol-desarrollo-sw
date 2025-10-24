@@ -1,3 +1,7 @@
+import { ProductoService } from "../services/productoService.js";
+import { NotFoundError } from "../errors/NotFoundError.js";
+import { Producto } from "../models/domain/productos/producto.js";
+
 export class ProductoController {
     constructor(productoService) {
         this.productoService = productoService;
