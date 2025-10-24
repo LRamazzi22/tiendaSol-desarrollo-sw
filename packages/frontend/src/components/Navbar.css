@@ -30,6 +30,11 @@
     width: auto;
     object-fit: contain;
     cursor: pointer;
+    transition: opacity 0.3s ease;
+}
+
+.navbar-logo img:hover {
+    opacity: 0.8;
 }
 
 .navbar-center {
@@ -82,6 +87,8 @@
     color: var(--Blanco);
     transition: all 0.3s ease;
     cursor: pointer;
+    background: none;
+    border: none;
 }
 
 .navbar-icon i {
@@ -91,6 +98,159 @@
 .navbar-icon:hover {
     color: #1a4d6b;
     transform: scale(1.2);
+}
+
+/* USER MENU - Estilo Mercado Libre */
+.user-menu-container {
+    position: relative;
+}
+
+.user-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--Blanco);
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: background-color 0.2s ease;
+}
+
+.user-button:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.user-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: #fff;
+    color: var(--ColorFeli1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.user-name {
+    font-size: 14px;
+    font-weight: 400;
+    max-width: 100px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chevron-icon {
+    font-size: 12px;
+    transition: transform 0.2s ease;
+}
+
+.dropdown-menu-ml {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    background-color: white;
+    border-radius: 6px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    min-width: 280px;
+    overflow: hidden;
+    z-index: 1000;
+    animation: slideDown 0.2s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.dropdown-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px;
+    background-color: #f5f5f5;
+}
+
+.user-avatar-large {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: var(--ColorFeli1);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.user-fullname {
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+}
+
+.user-profile-link {
+    font-size: 13px;
+    color: #3483fa;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.user-profile-link:hover {
+    color: #2968c8;
+    text-decoration: underline;
+}
+
+.dropdown-divider {
+    height: 1px;
+    background-color: #e5e5e5;
+    margin: 0;
+}
+
+.dropdown-item-ml {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 16px 20px;
+    border: none;
+    background: none;
+    color: #333;
+    font-size: 14px;
+    font-family: var(--font-family-inter);
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    text-align: left;
+}
+
+.dropdown-item-ml:hover {
+    background-color: #f5f5f5;
+}
+
+.dropdown-item-ml.logout-item {
+    color: #666;
+}
+
+.dropdown-item-ml.logout-item:hover {
+    background-color: #fff5f5;
+    color: #d32f2f;
 }
 
 /* RESPONSIVE */
@@ -118,6 +278,15 @@
     .navbar-icon i {
         font-size: 20px;
     }
+    
+    .user-name {
+        display: none;
+    }
+    
+    .dropdown-menu-ml {
+        right: -20px;
+        min-width: 260px;
+    }
 }
 
 @media (max-width: 480px) {
@@ -143,5 +312,35 @@
     
     .navbar-icon i {
         font-size: 18px;
+    }
+    
+    .user-avatar {
+        width: 28px;
+        height: 28px;
+        font-size: 12px;
+    }
+    
+    .chevron-icon {
+        font-size: 10px;
+    }
+    
+    .dropdown-menu-ml {
+        right: -10px;
+        min-width: 240px;
+    }
+    
+    .dropdown-header {
+        padding: 16px;
+    }
+    
+    .user-avatar-large {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+    }
+    
+    .dropdown-item-ml {
+        padding: 14px 16px;
+        font-size: 13px;
     }
 }
