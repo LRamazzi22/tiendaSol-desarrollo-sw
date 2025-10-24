@@ -42,6 +42,8 @@ const Navbar = () => {
     setMenuAbierto(false);
   };
 
+  const irAMiPerfil = () => { navigate(`/perfil/${userId}`); setMenuAbierto(false); };
+
   const cerrarSesion = () => {
     // Aquí puedes agregar lógica para limpiar tokens, localStorage, etc.
     localStorage.removeItem("userToken");
@@ -101,10 +103,10 @@ const Navbar = () => {
                 </div>
                 <div className="user-info">
                   <span className="user-fullname">{userName}</span>
-                  <a href="#" className="user-profile-link">Mi perfil</a>
+                  <button className="user-profile-link" onClick={irAMiPerfil}>Mi perfil</button>
                 </div>
               </div>
-              
+
               <div className="dropdown-divider"></div>
               
               <button className="dropdown-item-ml" onClick={irAMisPedidos}>
