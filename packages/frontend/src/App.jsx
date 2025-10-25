@@ -21,6 +21,7 @@ function App() {
           {/* Layout envuelve todas las rutas */}
           <Route path="/" element={<Layout />}>
             <Route index element={<HomePage />} />
+            <Route path="productos" element={<HomePage />} />
             <Route path="historial/:id" element={<Historial />} />
             <Route path="perfil/:userId" element={<MiPerfil />} />
           </Route>

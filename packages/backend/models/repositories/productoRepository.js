@@ -62,8 +62,8 @@ export class ProductoRepository {
 
 
         // Filtros dinámicos
-        if (filtros.nombre) {
-            query.titulo = { $regex: filtros.nombre, $options: 'i' };
+        if (filtros.titulo) {
+            query.titulo = { $regex: filtros.titulo, $options: 'i' };
         }
         if (filtros.descripcion) {
             query.descripcion = { $regex: filtros.descripcion, $options: 'i' };
