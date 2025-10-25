@@ -1,4 +1,5 @@
 import express from "express";
+import cors from "cors"
 
 // El server recibe las rutas y recibe el puerto
 export class Server {
@@ -11,6 +12,11 @@ export class Server {
         this.port = port
         this.#routes = []
         this.#app.use(express.json())
+        this.#app.use(cors({
+        origin: 'http://localhost:3000', // frontend React
+        methods: ['GET', 'POST', 'PUT', 'DELETE'],
+        credentials: true
+}));
     }
 
     get app() {

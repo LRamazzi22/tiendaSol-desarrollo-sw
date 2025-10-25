@@ -1,48 +1,36 @@
 import React, { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import ProductoCard from '../productoCard/productoCard';
 import ProductoSkeleton from '../productoSkeleton/productoSkeleton';
 import { getProductos } from '../../api/productoApi';
 import Filters from '../filtros/filtros';
 import './homePage.css';
 
-function useQuery() {
-  return new URLSearchParams(useLocation().search);
-}
-
 export default function HomePage() {
   const [productos, setProductos] = useState([]);
   const [cargando, setCargando] = useState(true);
-  const location = useLocation();
-  const query = useQuery();
-  const navigate = useNavigate();
   const [mostrarFiltros, setMostrarFiltros] = useState(false);
+  const location = useLocation();
 
   const buildParamsFromQuery = () => {
+    const query = new URLSearchParams(location.search);
     const params = {};
-    for (const [k, v] of location.search.replace('?', '').split('&').filter(Boolean).map(s => s.split('='))) {
-      const key = decodeURIComponent(k);
-      const value = decodeURIComponent(v || '');
+    for (const [key, value] of query.entries()) {
       if (value !== '') params[key] = value;
     }
+    if (!params.page) params.page = 1;
+    if (!params.limit) params.limit = 10;
     return params;
   };
 
   useEffect(() => {
     setCargando(true);
     const params = buildParamsFromQuery();
-    if (!params.page) params.page = 1;
-    if (!params.limit) params.limit = 10;
 
     getProductos(params)
       .then(res => {
-        if (res && res.data) {
-          setProductos(res.data);
-        } else if (Array.isArray(res)) {
-          setProductos(res);
-        } else {
-          setProductos(res?.data || res || []);
-        }
+        const productos = Array.isArray(res.data) ? res.data : res.data?.data || [];
+        setProductos(productos);
       })
       .catch(err => {
         console.error('Error al traer productos', err);
@@ -53,7 +41,6 @@ export default function HomePage() {
 
   return (
     <div className="home-container">
-      {/* Botón y panel de filtros SIEMPRE visibles */}
       <div className="filtros-toggle-container">
         <button className="filtros-toggle-btn" onClick={() => setMostrarFiltros(prev => !prev)}>
           {mostrarFiltros ? 'Ocultar filtros' : 'Mostrar filtros'}
@@ -66,14 +53,15 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* Productos o Skeleton */}
       {cargando ? (
         <ProductoSkeleton />
-      ) : productos && productos.length === 0 ? (
+      ) : productos.length === 0 ? (
         <p className="no-results">No se encontraron productos.</p>
       ) : (
         <div className="productos-grid">
-          {productos.map(p => <ProductoCard key={p._id || p.id} producto={p} />)}
+          {productos.map(p => (
+            <ProductoCard key={p._id || p.id} producto={p} />
+          ))}
         </div>
       )}
     </div>

@@ -1,17 +1,15 @@
 import axios from 'axios';
-import qs from 'qs';
+//import qs from 'qs';
 
-// params es un objeto: { titulo, categoria, orden, page, limit, precioMin, precioMax, ... }
-export const getProductos = async (params = {}) => {
-  const queryString = qs.stringify(params, { arrayFormat: 'brackets', skipNulls: true });
-  const url = '/productos' + (queryString ? `?${queryString}` : '');
-  const response = await axios.get(url);
+const API_BASE_URL = process.env.REACT_APP_API_URL
 
-  // Devuelve directamente el array de productos
-  if (response.data && Array.isArray(response.data.data)) {
-    return response.data.data;
+  export const getProductos = async (params = {}) => {
+    try{
+      const response = await axios.get(`${API_BASE_URL}/productos`, { params })
+      return response.data
+    } catch (error){
+      console.error("Error obteniendo los productos", error)
+      throw error
+    }
   }
 
-  // Fallback: si no hay array, devuelve array vacío
-  return [];
-};
