@@ -1,16 +1,21 @@
 import React, { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import ProductoCard from '../productoCard/productoCard';
 import ProductoSkeleton from '../productoSkeleton/productoSkeleton';
 import { getProductos } from '../../api/productoApi';
 import Filters from '../filtros/filtros';
+import Paginacion from '../paginacion/paginacion';
 import './homePage.css';
 
 export default function HomePage() {
   const [productos, setProductos] = useState([]);
   const [cargando, setCargando] = useState(true);
+  const [paginaActual, setPaginaActual] = useState(1);
+  const [totalPaginas, setTotalPaginas] = useState(1);
   const [mostrarFiltros, setMostrarFiltros] = useState(false);
+
   const location = useLocation();
+  const navigate = useNavigate();
 
   const buildParamsFromQuery = () => {
     const query = new URLSearchParams(location.search);
@@ -19,8 +24,14 @@ export default function HomePage() {
       if (value !== '') params[key] = value;
     }
     if (!params.page) params.page = 1;
-    if (!params.limit) params.limit = 10;
+    if (!params.limit) params.limit = 5;
     return params;
+  };
+
+  const handlePageChange = (page) => {
+    const query = new URLSearchParams(location.search);
+    query.set('page', page);
+    navigate(`?${query.toString()}`);
   };
 
   useEffect(() => {
@@ -31,6 +42,8 @@ export default function HomePage() {
       .then(res => {
         const productos = Array.isArray(res.data) ? res.data : res.data?.data || [];
         setProductos(productos);
+        setPaginaActual(Number(res.page) || 1);
+        setTotalPaginas(Math.ceil(res.total / res.limit));
       })
       .catch(err => {
         console.error('Error al traer productos', err);
@@ -58,12 +71,20 @@ export default function HomePage() {
       ) : productos.length === 0 ? (
         <p className="no-results">No se encontraron productos.</p>
       ) : (
-        <div className="productos-grid">
-          {productos.map(p => (
-            <ProductoCard key={p._id || p.id} producto={p} />
-          ))}
-        </div>
+        <>
+          <div className="productos-grid">
+            {productos.map(p => (
+              <ProductoCard key={p._id || p.id} producto={p} />
+            ))}
+          </div>
+          <Paginacion
+            currentPage={paginaActual}
+            totalPaginas={totalPaginas}
+            onPageChange={handlePageChange}
+          />
+        </>
       )}
     </div>
   );
 }
+
