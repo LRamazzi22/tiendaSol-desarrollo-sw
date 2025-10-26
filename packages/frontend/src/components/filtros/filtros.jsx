@@ -12,16 +12,32 @@ export default function Filters({ initial = {}, onClose }) {
   const [orden, setOrden] = useState(initial.orden || '');
 
   const applyFilters = () => {
-    const params = {};
-    if (categoria) params.categoria = categoria;
-    if (precioMin) params.minPrice = precioMin;
-    if (precioMax) params.maxPrice = precioMax;
-    if (orden) params.orden = orden;
-    navigate(`/productos?${new URLSearchParams(params).toString()}`);
-    if (onClose) onClose(); // cerrar panel
-  };
+  const query = new URLSearchParams(location.search);
+
+  if (categoria) query.set('categoria', categoria);
+  else query.delete('categoria');
+
+  if (precioMin) query.set('minPrice', precioMin);
+  else query.delete('minPrice');
+
+  if (precioMax) query.set('maxPrice', precioMax);
+  else query.delete('maxPrice');
+
+  if (orden) query.set('orden', orden);
+  else query.delete('orden');
+
+  query.set('page', 1);
+
+  navigate(`/productos?${query.toString()}`);
+  if (onClose) onClose();
+};
+
 
   const clearFilters = () => {
+    setCategoria('');
+    setPrecioMin('');
+    setPrecioMax('');
+    setOrden('');
     navigate('/productos');
     if (onClose) onClose(); // cerrar panel
   };
