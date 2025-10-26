@@ -58,6 +58,18 @@ export class ProductoController {
         }
     }
 
+    async findById(req,res,next){
+        try {
+            const producto = await this.productoService.findById(req.params.id);
+        if (producto === null) {
+                return res.status(404).json({ error: "Producto no encontrado" });
+            }
+            return res.status(200).json(producto);
+        } catch(err) {
+            next(err);
+        }
+    }
+
     // Antes lo mandabamos como path param, ahora lo haremos mediante query param
     async findByIdVendedor(req, res, next) {
         try {

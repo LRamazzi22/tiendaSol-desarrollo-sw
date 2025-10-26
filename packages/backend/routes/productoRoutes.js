@@ -27,5 +27,8 @@ export default function productoRoutes(getController) {
      router.get(path, (req, res, next) => {
         getController(ProductoController).findByIdVendedor(req, res, next);
     });
+     router.get(path +"/:id", (req, res, next) => {
+        getController(ProductoController).findById(req, res, next);
+    });
     return router;
 }

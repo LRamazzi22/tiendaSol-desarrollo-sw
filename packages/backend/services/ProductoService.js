@@ -21,6 +21,11 @@ export class ProductoService {
         return ret;
     }
 
+    async findById(id){
+        const producto = await this.productoRepository.findById(id);
+        return producto;
+    }
+
     async agregarStock(idProducto, cantidad) {
         const producto = await validarProductoEncontrado(idProducto, this.productoRepository);
         producto.sumarStock(cantidad);

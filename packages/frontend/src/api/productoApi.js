@@ -13,3 +13,13 @@ const API_BASE_URL = process.env.REACT_APP_API_URL
     }
   }
 
+  export const fetchOneProducto = async (id) => {
+    try{
+      const response = await axios.get(`${API_BASE_URL}/productos/${id}`)
+      return response.data
+    } catch (error){
+      console.error("No se pudo obtener el producto", error)
+      throw error
+    }
+  }
+

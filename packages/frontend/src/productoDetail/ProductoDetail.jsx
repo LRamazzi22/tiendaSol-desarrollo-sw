@@ -4,14 +4,21 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from "react-router-dom";
 import { ButtonGroup, Button } from '@mui/material';
 import "./productoDetailPage.css"
+import { fetchOneProducto } from "../api/productoApi";
 
 const conItems = (cantidadItems, producto) => ({...producto, cantidadItems})
 const productoDetailPage = ({ carrito, actualizarCarrito }) => {
   const navigate = useNavigate()
   const { id } = useParams();
   
-  // Acá lo busco en el front, pero debería pedirlo en el back
-  const producto = productos.find(h => h.id === parseInt(id));
+  const [producto, setProducto] = useState(null);
+  useEffect(() => {
+    const cargarProducto = async () => {
+        const data = await fetchOneProducto(id); 
+        setProducto(data);
+    };
+    cargarProducto();
+  }, [id]);
 
 
   const [items, setItems] = useState(0);
@@ -85,7 +92,7 @@ const productoDetailPage = ({ carrito, actualizarCarrito }) => {
         <ButtonGroup variant="outlined" aria-label="outlined button group">
           <Button onClick={decrementarItems} disabled={habitaciones === 0}>-</Button>
           <Button disabled>{items}</Button>
-          <Button onClick={incrementarHabitaciones}>+</Button>
+          <Button onClick={incrementarItems}>+</Button>
         </ButtonGroup>
         <button className="comprar" onClick={comprar}>comprar</button>
       </div>
