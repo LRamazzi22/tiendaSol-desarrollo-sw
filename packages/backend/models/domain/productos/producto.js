@@ -15,13 +15,25 @@ export class Producto {
         this.stock = 0; // Tomé la decisión de setearlo dsp att: Lucas A.
         this.categorias = [];
         this.cantidadVentas =
-            this.fotos = [];
+        this.fotos = [];
         this.activo = true; // por default empieza activo
         this.cantidadVentas = 0
     }
 
+    validarRutaImagen(ruta) {
+    const regex = /^([./]?[\w-]+\/)*[\w-]+\.(jpg|jpeg|png|gif|webp|svg)$/i;
+    return regex.test(ruta);
+}
+
     agregarCategoria(categoriaNueva) {
         return this.categorias.push(categoriaNueva)
+    }
+
+    agregarImagen(rutaImagen) {
+        if (!this.validarRutaImagen(rutaImagen)) {
+            throw new DomainValidationException("La ruta de la imagen no es válida.");
+        }
+        return this.fotos.push(rutaImagen);
     }
 
     sumarStock(stockAdicional) {
