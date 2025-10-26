@@ -94,7 +94,7 @@ console.log("el Producto", producto)
           <Button disabled>{items}</Button>
           <Button onClick={incrementarItems}>+</Button>
         </ButtonGroup>
-        <button className="comprar" onClick={comprar}>Comprar</button>
+        <button className="comprar" onClick={comprar}>Añadir al carrito</button>
       </div>
     </div>
   );

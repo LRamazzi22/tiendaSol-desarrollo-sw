@@ -16,7 +16,7 @@ body {
 }
 
 .producto-detail-container {
-  max-width: 100rem;
+  max-width: 800px;
   margin: 20px auto;
   background-color: white;
   border-radius: 12px;
@@ -33,7 +33,7 @@ body {
 .producto-nombre {
   font-size: 24px;
   font-weight: 700;
-  color: var(--primary-purple);
+  color: black;
   margin-bottom: 4px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -147,7 +147,7 @@ body {
 }
 
 .comprar{
-  background-color: var(--primary-purple);
+  background-color: var(--ColorFeli1);
   color: white;
   padding: 8px 12px;
   border-radius: 6px;
