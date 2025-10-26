@@ -3,11 +3,11 @@ import { useParams } from "react-router-dom";
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from "react-router-dom";
 import { ButtonGroup, Button } from '@mui/material';
-import "./productoDetailPage.css"
+import "./ProductoDetail.css"
 import { fetchOneProducto } from "../api/productoApi";
 
 const conItems = (cantidadItems, producto) => ({...producto, cantidadItems})
-const productoDetailPage = ({ carrito, actualizarCarrito }) => {
+const ProductoDetail = ({ carrito, actualizarCarrito }) => {
   const navigate = useNavigate()
   const { id } = useParams();
   
@@ -19,7 +19,7 @@ const productoDetailPage = ({ carrito, actualizarCarrito }) => {
     };
     cargarProducto();
   }, [id]);
-
+console.log("el Producto", producto)
 
   const [items, setItems] = useState(0);
 
@@ -28,19 +28,19 @@ const productoDetailPage = ({ carrito, actualizarCarrito }) => {
   }, [id, carrito]);
   
   const incrementarItems = () => {
-    const nuevasHabitaciones = habitaciones + 1;
-    setItems(nuevasHabitaciones);
+    const nuevosItems = items + 1;
+    setItems(nuevosItems);
   };
   
   const decrementarItems = () => {
-    if (habitaciones > 0) {
-      const nuevasHabitaciones = habitaciones - 1;
-      setItems(nuevasHabitaciones);
+    if (items > 0) {
+      const nuevosItems = items - 1;
+      setItems(nuevosItems);
     }
   };
 
   const comprar = () => {
-    actualizarCarrito(conHabitaciones(habitaciones, producto))  
+    actualizarCarrito(conItems(items, producto))  
     navigate("/")
   }
 
@@ -59,7 +59,7 @@ const productoDetailPage = ({ carrito, actualizarCarrito }) => {
     <div className="producto-detail-container">
       <div className="producto-header">
         <h1 className="producto-nombre">{producto.nombre}</h1>
-        <div className="producto-ubicacion">{producto.ubicacion}</div>
+        <div className="producto-ubicacion">{producto.categoria}</div>
       </div>
 
       <div className="producto-content">
@@ -71,26 +71,12 @@ const productoDetailPage = ({ carrito, actualizarCarrito }) => {
           />
         </div>
 
-        <div className="producto-info-section">
-          <div className="producto-description">
-            {producto.descripcion}
-          </div>
-
-          <div className="producto-price-section">
-            <div className="producto-precio">$ {producto.precio?.toLocaleString()}</div>
-            <div className="price-details">Impuestos incluidos</div>        
-          </div>
-
-          <div className="producto-rating-section">
-            <div className="producto-puntaje">{producto.puntaje}</div>
-            <div className="rating-text">Excelente</div>
-          </div>
-        </div>
+      
       </div>
 
       <div className="comprar-container">
         <ButtonGroup variant="outlined" aria-label="outlined button group">
-          <Button onClick={decrementarItems} disabled={habitaciones === 0}>-</Button>
+          <Button onClick={decrementarItems} disabled={items === 0}>-</Button>
           <Button disabled>{items}</Button>
           <Button onClick={incrementarItems}>+</Button>
         </ButtonGroup>
@@ -99,4 +85,4 @@ const productoDetailPage = ({ carrito, actualizarCarrito }) => {
     </div>
   );
 };
-export default productoDetailPage;
+export default ProductoDetail;

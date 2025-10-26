@@ -1,9 +1,14 @@
 import React from 'react';
 import './productoCard.css';
+import { useNavigate } from 'react-router-dom';  
 
 export default function ProductoCard({ producto }) {
   const imagen = producto.fotos?.[0] || '/images/camisetaLakers.jpg';
+  const navegar = useNavigate();
 
+  const handleVerDetalle = () =>{
+    navegar(`/productos/${producto._id}`)
+  }
   return (
     <div className="product-card">
       <img
@@ -17,6 +22,7 @@ export default function ProductoCard({ producto }) {
         <div className="product-footer">
           <span className="price">${producto.precio}</span>
         </div>
+        <button onClick={handleVerDetalle}> Ver detalles</button>
       </div>
     </div>
   );

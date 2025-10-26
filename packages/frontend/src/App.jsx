@@ -10,27 +10,37 @@ import ProductoCard from './components/productoCard/productoCard';
 import ProductoSkeleton from './components/productoSkeleton/productoSkeleton'
 import HomePage from './components/homePage/homePage.jsx';
 import MiPerfil from "./components/MiPerfil";
+import ProductoDetail from './productoDetail/ProductoDetail.jsx';
+import { ThemeProvider, createTheme } from '@mui/material/styles';
+import CssBaseline from '@mui/material/CssBaseline';
 
+const theme = createTheme({
+  palette: {
+    mode: 'light', // Puedes cambiarlo a 'dark' si quieres
+  },
+});
 
 
 function App() {
-  return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          {/* Layout envuelve todas las rutas */}
-          <Route path="/" element={<Layout />}>
-            <Route index element={<HomePage />} />
-            <Route path="productos" element={<HomePage />} />
-            <Route path="historial/:id" element={<Historial />} />
-            <Route path="perfil/:userId" element={<MiPerfil />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
+return (
+    <ThemeProvider theme={theme}>
+      <CssBaseline /> 
+      <div className="App">
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Layout />}>
+              <Route index element={<HomePage />} />
+              <Route path="productos" element={<HomePage />} />
+              <Route path="historial/:id" element={<Historial />} />
+              <Route path="perfil/:userId" element={<MiPerfil />} />
+              <Route path="productos/:id" element={<ProductoDetail />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </div>
+    </ThemeProvider>
   );
 }
-
 
 export default App;
 
