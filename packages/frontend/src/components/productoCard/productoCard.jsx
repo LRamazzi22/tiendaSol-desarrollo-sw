@@ -9,6 +9,15 @@ export default function ProductoCard({ producto }) {
   const handleVerDetalle = () =>{
     navegar(`/productos/${producto._id}`)
   }
+  const simbolosMoneda = {
+  PESO_ARG: '$',
+  DOLAR_USA: 'US$',
+  REAL: 'R$'
+};
+
+const simbolo = simbolosMoneda[producto.moneda] || '$';
+
+
   return (
     <div className="product-card">
       <img
@@ -20,7 +29,7 @@ export default function ProductoCard({ producto }) {
         <h3 className="product-title">{producto.titulo}</h3>
         <p className="product-desc">{producto.descripcion || 'Sin descripción disponible'}</p>
         <div className="product-footer">
-          <span className="price">${producto.precio}</span>
+          <span className="price">{simbolo}{producto.precio}</span>
         </div>
         <button onClick={handleVerDetalle}> Ver detalles</button>
       </div>

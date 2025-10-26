@@ -16,9 +16,13 @@ const Navbar = () => {
 
 const manejarBusqueda = (e) => {
   if (e.key === 'Enter' && busqueda.trim()) {
-    navigate(`/productos?titulo=${encodeURIComponent(busqueda.trim())}`);
+    const query = new URLSearchParams(window.location.search);
+    query.set('titulo', busqueda.trim());
+    query.set('page', 1); // Reiniciar paginación
+    navigate(`/productos?${query.toString()}`);
   }
 };
+
 
 
   // Cerrar menú al hacer click fuera

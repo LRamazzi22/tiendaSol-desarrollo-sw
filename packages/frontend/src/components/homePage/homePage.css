@@ -1,14 +1,6 @@
 :root {
-  --primary-color: #1976d2; /* Cambialo por la paleta del proyecto si hace falta */
+  --primary-color: #1976d2; 
 }
-
-/* Contenedor general */
-.productos-container {
-  padding: 40px 16px;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
 
 /* Título principal */
 .productos-title {
@@ -32,11 +24,6 @@
   color: rgba(0, 0, 0, 0.6);
   text-align: center;
 }
-.filtros-toggle-container {
-  display: flex;
-  justify-content: flex-end;
-  padding: 1rem;
-}
 
 .filtros-toggle-btn {
   background-color: var(--primary-color);
@@ -53,28 +40,73 @@
   background-color: #145ca1;
 }
 
-.filtros-panel-wrapper {
-  animation: slideIn 0.3s ease forwards;
-  background-color: #f9f9f9;
-  padding: 1rem 2rem;
-  border-bottom: 1px solid #ddd;
+.home-container {
+  padding: 20px;
 }
 
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
+.main-layout {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+/* Filtros a la izquierda */
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+}
+
+/* Productos a la derecha */
+.content {
+  flex: 1;
+}
+
+/* Responsividad */
+@media (max-width: 768px) {
+  .main-layout {
+    flex-direction: column;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+
+  .sidebar {
+    width: 100%;
   }
 }
 
-.filtros-bar {
+/* Botón para mostrar filtros en mobile */
+.toggle-filtros-btn {
+  display: none;
+  margin-bottom: 1rem;
+  padding: 0.6rem 1rem;
+  background-color: var(--primary-color);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .toggle-filtros-btn {
+    display: block;
+  }
+
+  .sidebar {
+    display: none;
+    width: 100%;
+    margin-bottom: 1rem;
+  }
+
+  .sidebar.visible {
+    display: block;
+  }
+
+  .main-layout {
+    flex-direction: column;
+  }
+}
+
+.productos-wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
   width: 100%;
-  padding: 1rem 2rem;
-  background-color: #fff;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-  margin-bottom: 1.5rem;
 }

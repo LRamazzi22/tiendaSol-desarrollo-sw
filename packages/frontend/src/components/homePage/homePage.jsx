@@ -54,18 +54,26 @@ export default function HomePage() {
 
   return (
     <div className="home-container">
-      <div className="filtros-bar">
-  <Filters />
-</div>
+      <div className="main-layout">
+        {/* Boton solo visible en mobile */}
+        <button className="toggle-filtros-btn" onClick={() => setMostrarFiltros(!mostrarFiltros)}>
+          {mostrarFiltros ? 'Ocultar filtros' : 'Mostrar filtros'}
+        </button>
 
+        {/* Filtros visibles solo si mostrarFiltros es true o en desktop */}
+        <aside className={`sidebar ${mostrarFiltros ? 'visible' : ''}`}>
+          <Filters />
+        </aside>
 
-      {cargando ? (
-        <ProductoSkeleton />
-      ) : productos.length === 0 ? (
-        <p className="no-results">No se encontraron productos.</p>
-      ) : (
-        <>
-          <div className="productos-grid">
+        <section className="content">
+          <div className="productos-wrapper">
+            {cargando ? (
+              <ProductoSkeleton />
+            ) : productos.length === 0 ? (
+            <p className="no-results">No se encontraron productos.</p>
+            ) : (
+            <>
+         <div className="productos-grid">
             {productos.map(p => (
               <ProductoCard key={p._id || p.id} producto={p} />
             ))}
@@ -75,8 +83,11 @@ export default function HomePage() {
             totalPaginas={totalPaginas}
             onPageChange={handlePageChange}
           />
-        </>
-      )}
+         </>
+        )}
+        </div>
+        </section>
+      </div>
     </div>
   );
 }
