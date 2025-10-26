@@ -1,4 +1,9 @@
-.notifs-container { position: relative; display: inline-block; margin-right: 12px; }
+.notifs-container {
+    position: relative;
+    display: inline-block;
+    margin-right: 12px;
+}
+
 .notifs-dropdown {
     position: absolute;
     right: 0;
@@ -7,200 +12,19 @@
     max-height: 420px;
     background: #fff;
     border-radius: 8px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
     overflow: hidden;
     transform-origin: top center;
     transform: translateY(-10px);
     opacity: 0;
     transition: transform 180ms ease, opacity 180ms ease;
-    z-index: 200;
-}
-.notifs-dropdown.open { transform: translateY(0); opacity: 1; }
-.notifs-header { padding: 10px 14px; border-bottom: 1px solid #6798c0; font-size: 14px; color: #6798C0FF; }
-.notifs-list { max-height: 300px; overflow-y: auto; }
-.notifs-item { display: flex; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid #f4f4f4; gap: 8px; }
-.notif-title { font-weight: 600; font-size: 13px; color: #6798c0; }
-.notif-message { font-size: 12px; color: #555; margin-top: 4px; }
-.notifs-time { font-size: 11px; color: #999; white-space: nowrap; margin-left: 8px; }
-.notifs-empty { padding: 18px; text-align: center; color: #666; }
-.notifs-footer { padding: 8px; text-align: center; border-top: 1px solid #6798c0; }
-.see-all-btn { background: transparent; border: none; color: #6798c0; cursor: pointer; font-weight: 600; }
-.btn-bell { background: transparent; border: none; cursor: pointer; }
-@keyframes bellPop {
-    0% { transform: scale(1) rotate(0deg); }
-    30% { transform: scale(1.18) rotate(-12deg); }
-    60% { transform: scale(0.95) rotate(8deg); }
-    100% { transform: scale(1) rotate(0deg); }
-}
-.btn-bell.i, .btn-bell i { pointer-events: none; }
-@keyframes bellAttention {
-    0% { transform: rotate(0deg); }
-    20% { transform: rotate(-8deg); }
-    40% { transform: rotate(8deg); }
-    60% { transform: rotate(-5deg); }
-    80% { transform: rotate(4deg); }
-    100% { transform: rotate(0deg); }
-}
-.btn-bell.bell-attention { transform-origin: center bottom; animation: bellAttention 1.6s ease-in-out infinite; }
-.btn-bell.bell-anim { animation: bellPop 320ms cubic-bezier(.2,.9,.3,1); will-change: transform; }
-@media (prefers-reduced-motion: reduce) {
-    .btn-bell.bell-attention, .btn-bell.bell-anim { animation: none !important; }
-}
-.notif-badge {
-    position: absolute; top: -6px; right: 6px;
-    background: #d32f2f; color: #fff; font-size: 11px; font-weight: 700;
-    padding: 0 6px; min-width: 20px; height: 20px; line-height: 20px; border-radius: 12px;
-    display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-    z-index: 210; pointer-events: none;
-}
-@media (max-width: 480px) {
-    .notif-badge { top: -4px; right: 2px; font-size: 10px; min-width: 18px; height: 18px; border-radius: 10px; }
+    z-index: 9999;
 }
 
-.notifs-container { position: relative; display: inline-block; margin-right: 12px; }
-
-/* Ajustes para cada item y acciones a la derecha */
-.notifs-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    padding: 10px 14px;
-    border-bottom: 1px solid #f4f4f4;
-    gap: 8px;
-    background: transparent;
-    transition: background 120ms ease, opacity 120ms ease;
+.notifs-dropdown.open {
+    transform: translateY(0);
+    opacity: 1;
 }
-
-/* estilo cuando ya fue leída */
-.notifs-item.read {
-    opacity: 0.6;
-    background-color: #fbfbfb;
-}
-
-/* contenedor derecho (hora + botones) */
-.notifs-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-left: 12px;
-    flex-shrink: 0;
-}
-
-/* botón pequeño para marcar como leída */
-.mark-read-btn {
-    background: transparent;
-    border: none;
-    color: #6798c0;
-    cursor: pointer;
-    padding: 6px;
-    border-radius: 6px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    transition: background 0.12s ease, color 0.12s ease;
-}
-
-.mark-read-btn:hover:not(:disabled) {
-    background: rgba(103, 152, 192, 0.08);
-}
-
-.mark-read-btn i {
-    pointer-events: none;
-}
-
-/* estado deshabilitado (ya leída) */
-.mark-read-btn:disabled {
-    color: #9aa9b6;
-    cursor: default;
-}
-
-/* mantener scroll y tamaño del dropdown */
-.notifs-dropdown {
-    position: absolute;
-    right: 0;
-    top: 42px;
-    width: 320px;
-    max-height: 420px;
-    background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-    overflow: hidden;
-    transform-origin: top center;
-    transform: translateY(-10px);
-    opacity: 0;
-    transition: transform 180ms ease, opacity 180ms ease;
-    z-index: 200;
-}
-.notifs-dropdown.open { transform: translateY(0); opacity: 1; }
-
-/* header (forzar color negro si hacía herencia) */
-.notifs-header {
-    padding: 10px 14px;
-    border-bottom: 1px solid #6798c0;
-    font-size: 14px;
-    color: #000;
-}
-
-
-/* Añadidos/ajustes para la animación de salida y el icono del ojo */
-.notifs-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    padding: 10px 14px;
-    border-bottom: 1px solid #f4f4f4;
-    gap: 8px;
-    background: transparent;
-    transition: background 120ms ease, opacity 260ms ease, transform 260ms ease, max-height 260ms ease, padding 260ms ease;
-    overflow: hidden;
-    max-height: 140px;
-}
-
-/* animacion para cuando se marca como leida una notif y desaparece */
-.notifs-item.removing {
-    opacity: 0;
-    transform: translateY(-6px);
-    max-height: 0;
-    padding-top: 0;
-    padding-bottom: 0;
-    border-bottom: 0;
-    margin: 0;
-}
-
-/* estilo cuando ya fue leída (si aplica) */
-.notifs-item.read {
-    opacity: 0.6;
-    background-color: #fbfbfb;
-}
-
-/* botón para marcar como leida */
-.mark-read-btn {
-    background: transparent;
-    border: none;
-    color: #6798c0;
-    cursor: pointer;
-    padding: 6px;
-    border-radius: 6px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    transition: background 0.12s ease, color 0.12s ease;
-}
-
-.mark-read-btn i {
-    pointer-events: none;
-}
-
-/* estado deshabilitado (ya leída o en proceso) */
-.mark-read-btn:disabled {
-    color: #9aa9b6;
-    cursor: default;
-}
-
-/* para mantener scroll  */
-.notifs-list { max-height: 300px; overflow-y: auto; }
 
 .notifs-header {
     display: flex;
@@ -213,36 +37,11 @@
     color: #000;
 }
 
-/* toggle de Sin leer / Leídas */
-.view-toggle {
-    display: inline-flex;
-    background: transparent;
-    border-radius: 8px;
-    overflow: hidden;
-    border: 1px solid rgba(103, 152, 192, 0.12);
-}
-.toggle-btn {
-    background: transparent;
-    border: none;
-    padding: 6px 8px;
-    font-size: 12px;
-    color: #4b6578;
-    cursor: pointer;
-}
-.toggle-btn.active {
-    background: #eaf4fb;
-    color: #24618a;
-    font-weight: 600;
-}
-.toggle-btn:focus {
-    outline: 2px solid rgba(36,97,138,0.18);
-    outline-offset: 2px;
+.notifs-list {
+    max-height: 300px;
+    overflow-y: auto;
 }
 
-/* mantener scroll y tamaño del dropdown */
-.notifs-list { max-height: 300px; overflow-y: auto; }
-
-/* animación y colapso al marcar como leída */
 .notifs-item {
     display: flex;
     justify-content: space-between;
@@ -255,6 +54,7 @@
     overflow: hidden;
     max-height: 140px;
 }
+
 .notifs-item.removing {
     opacity: 0;
     transform: translateY(-6px);
@@ -264,12 +64,45 @@
     border-bottom: 0;
     margin: 0;
 }
+
 .notifs-item.read {
     opacity: 0.8;
     background-color: #fbfbfb;
 }
 
-/* boton ojo */
+.notifs-item-left {
+    flex: 1;
+    min-width: 0;
+}
+
+.notif-title {
+    font-weight: 600;
+    font-size: 13px;
+    color: #6798c0;
+    word-wrap: break-word;
+}
+
+.notif-message {
+    font-size: 12px;
+    color: #555;
+    margin-top: 4px;
+    word-wrap: break-word;
+}
+
+.notifs-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.notifs-time {
+    font-size: 11px;
+    color: #999;
+    white-space: nowrap;
+}
+
 .mark-read-btn {
     background: transparent;
     border: none;
@@ -283,10 +116,281 @@
     font-size: 14px;
     transition: background 0.12s ease, color 0.12s ease;
 }
+
 .mark-read-btn:hover:not(:disabled) {
     background: rgba(103, 152, 192, 0.08);
 }
+
+.mark-read-btn i {
+    pointer-events: none;
+}
+
 .mark-read-btn:disabled {
     color: #9aa9b6;
     cursor: default;
+}
+
+.notifs-empty {
+    padding: 18px;
+    text-align: center;
+    color: #666;
+    font-size: 13px;
+}
+
+.notifs-footer {
+    padding: 8px;
+    text-align: center;
+    border-top: 1px solid #6798c0;
+}
+
+.see-all-btn {
+    background: transparent;
+    border: none;
+    color: #6798c0;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-bell {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-bell i {
+    pointer-events: none;
+}
+
+
+/* Toggle de Sin leer / Leídas */
+
+.view-toggle {
+    display: inline-flex;
+    background: transparent;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid rgba(103, 152, 192, 0.12);
+}
+
+.toggle-btn {
+    background: transparent;
+    border: none;
+    padding: 6px 8px;
+    font-size: 12px;
+    color: #4b6578;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.toggle-btn.active {
+    background: #eaf4fb;
+    color: #24618a;
+    font-weight: 600;
+}
+
+.toggle-btn:focus {
+    outline: 2px solid rgba(36, 97, 138, 0.18);
+    outline-offset: 2px;
+}
+
+
+/* Badge de notificaciones */
+
+.notif-badge {
+    position: absolute;
+    top: -6px;
+    right: 6px;
+    background: #d32f2f;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 0 6px;
+    min-width: 20px;
+    height: 20px;
+    line-height: 20px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    z-index: 10000;
+    pointer-events: none;
+}
+
+
+/* Animaciones */
+
+@keyframes bellPop {
+    0% {
+        transform: scale(1) rotate(0deg);
+    }
+    30% {
+        transform: scale(1.18) rotate(-12deg);
+    }
+    60% {
+        transform: scale(0.95) rotate(8deg);
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+    }
+}
+
+@keyframes bellAttention {
+    0% {
+        transform: rotate(0deg);
+    }
+    20% {
+        transform: rotate(-8deg);
+    }
+    40% {
+        transform: rotate(8deg);
+    }
+    60% {
+        transform: rotate(-5deg);
+    }
+    80% {
+        transform: rotate(4deg);
+    }
+    100% {
+        transform: rotate(0deg);
+    }
+}
+
+.btn-bell.bell-attention {
+    transform-origin: center bottom;
+    animation: bellAttention 1.6s ease-in-out infinite;
+}
+
+.btn-bell.bell-anim {
+    animation: bellPop 320ms cubic-bezier(0.2, 0.9, 0.3, 1);
+    will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn-bell.bell-attention,
+    .btn-bell.bell-anim {
+        animation: none !important;
+    }
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+    .notifs-container {
+        margin-right: 8px;
+    }
+    .notifs-dropdown {
+        width: 300px;
+        max-height: 400px;
+        top: 38px;
+    }
+    .notifs-header {
+        padding: 10px 12px;
+        font-size: 13px;
+        flex-wrap: wrap;
+    }
+    .view-toggle {
+        width: 100%;
+        margin-top: 8px;
+    }
+    .toggle-btn {
+        flex: 1;
+        font-size: 11px;
+        padding: 5px 6px;
+    }
+    .notifs-list {
+        max-height: 280px;
+    }
+    .notif-badge {
+        top: -4px;
+        right: 4px;
+        font-size: 10px;
+        min-width: 18px;
+        height: 18px;
+        line-height: 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    .notifs-container {
+        margin-right: 4px;
+    }
+    .notifs-dropdown {
+        position: fixed;
+        top: 90px;
+        right: 10px;
+        left: 10px;
+        width: auto;
+        max-width: 380px;
+        margin: 0 auto;
+        max-height: 70vh;
+    }
+    .notifs-header {
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+    .notifs-header strong {
+        font-size: 13px;
+    }
+    .view-toggle {
+        width: 100%;
+        margin-top: 6px;
+    }
+    .toggle-btn {
+        font-size: 11px;
+        padding: 5px 8px;
+    }
+    .notifs-list {
+        max-height: calc(70vh - 100px);
+    }
+    .notifs-item {
+        padding: 10px 10px;
+        gap: 6px;
+    }
+    .notif-title {
+        font-size: 12px;
+    }
+    .notif-message {
+        font-size: 11px;
+    }
+    .notifs-time {
+        font-size: 10px;
+    }
+    .mark-read-btn {
+        padding: 4px;
+        font-size: 12px;
+    }
+    .notif-badge {
+        top: -4px;
+        right: 2px;
+        font-size: 9px;
+        min-width: 16px;
+        height: 16px;
+        line-height: 16px;
+        padding: 0 4px;
+    }
+    .notifs-empty {
+        padding: 16px 10px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 360px) {
+    .notifs-dropdown {
+        right: 5px;
+        left: 5px;
+    }
+    .notifs-header {
+        padding: 8px;
+    }
+    .notifs-item {
+        padding: 8px;
+    }
+    .notif-title {
+        font-size: 11px;
+    }
+    .notif-message {
+        font-size: 10px;
+    }
 }
