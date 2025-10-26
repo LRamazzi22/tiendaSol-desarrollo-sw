@@ -1,8 +1,11 @@
-
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+}
+
+:root {
+  --primary-purple: #6200ea;
 }
 
 body {
@@ -17,7 +20,7 @@ body {
   margin: 20px auto;
   background-color: white;
   border-radius: 12px;
-  overflow: hidden;
+  overflow: auto;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
   border: 1px solid #e0e0e0;
 }
@@ -158,25 +161,33 @@ body {
 .comprar-container{
   display: flex;
   justify-content: right;
+  align-items: center; /* Añadido para mejor alineación vertical */
+  padding: 0 24px 20px; /* Añadido para darle espacio inferior */
 }
 
+/* === REGLAS RESPONSIVE MEJORADAS === */
 @media (max-width: 768px) {
   .producto-content {
+    /* Pone la info debajo de la imagen */
     flex-direction: column;
   }
   
   .producto-image-section {
-    flex: none;
+    /* La sección de imagen ya no tiene un ancho fijo */
+    flex: auto;
+    width: 100%;
   }
   
   .producto-imagen {
-    height: 180px;
+    /* Aumentamos un poco la altura para que se vea mejor */
+    height: 220px;
   }
   
   .producto-rating-section {
+    /* Lo sacamos de la posición absoluta para que no se superponga */
     position: static;
-    margin-top: 16px;
     text-align: left;
+    margin-top: 16px;
   }
   
   .producto-detail-container {
@@ -188,8 +199,10 @@ body {
   .producto-info-section {
     padding: 16px 20px;
   }
-}
 
-.price-question:hover {
-  color: #004ba0;
+  .comprar-container {
+    /* Centra los botones en pantallas pequeñas */
+    justify-content: center;
+    padding: 16px 20px;
+  }
 }
