@@ -2,11 +2,13 @@ import React from 'react';
 import './productoCard.css';
 
 export default function ProductoCard({ producto }) {
+  const imagen = producto.fotos?.[0] || '/images/camisetaLakers.jpg';
+
   return (
     <div className="product-card">
       <img
         className="product-media"
-        src={producto.imagen}
+        src={imagen}
         alt={producto.titulo}
       />
       <div className="product-content">
@@ -14,7 +16,6 @@ export default function ProductoCard({ producto }) {
         <p className="product-desc">{producto.descripcion || 'Sin descripción disponible'}</p>
         <div className="product-footer">
           <span className="price">${producto.precio}</span>
-          <button className="ver-mas-btn">Ver más</button>
         </div>
       </div>
     </div>

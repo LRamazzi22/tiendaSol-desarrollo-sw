@@ -164,6 +164,9 @@ export class PedidoService {
                             throw new ServicesValidationException(`El producto ${producto.titulo} no tiene stock suficiente.`);
                         }
                         producto.reducirStock(i.cantidad);
+                        // Aumento la cantidad de ventas para realizar filtrado
+                        producto.cantidadVentas = (producto.cantidadVentas || 0) + i.cantidad;
+
                         await this.productoRepository.update(producto._id, producto);
                         return new ItemPedido(producto, i.cantidad, producto.precio);
 

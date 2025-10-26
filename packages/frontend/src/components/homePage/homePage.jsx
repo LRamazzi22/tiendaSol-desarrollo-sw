@@ -24,7 +24,7 @@ export default function HomePage() {
       if (value !== '') params[key] = value;
     }
     if (!params.page) params.page = 1;
-    if (!params.limit) params.limit = 5;
+    if (!params.limit) params.limit = 10;
     return params;
   };
 
@@ -54,17 +54,10 @@ export default function HomePage() {
 
   return (
     <div className="home-container">
-      <div className="filtros-toggle-container">
-        <button className="filtros-toggle-btn" onClick={() => setMostrarFiltros(prev => !prev)}>
-          {mostrarFiltros ? 'Ocultar filtros' : 'Mostrar filtros'}
-        </button>
-      </div>
+      <div className="filtros-bar">
+  <Filters />
+</div>
 
-      {mostrarFiltros && (
-        <div className="filtros-panel-wrapper">
-          <Filters onClose={() => setMostrarFiltros(false)} />
-        </div>
-      )}
 
       {cargando ? (
         <ProductoSkeleton />

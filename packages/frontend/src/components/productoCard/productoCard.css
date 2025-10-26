@@ -1,84 +1,99 @@
-/* Variables (podés sobreescribirlas en :root de tu proyecto para respetar la paleta) */
-:root {
-  --primary-color: #1976d2;   /* fallback - usar el color del proyecto */
-  --card-radius: 12px;
-  --card-shadow: 0 6px 18px rgba(0,0,0,0.08);
-  --card-hover-shadow: 0 10px 26px rgba(0,0,0,0.12);
-}
-
-/* Card general */
 .product-card {
-  border-radius: var(--card-radius);
-  transition: transform .18s ease, box-shadow .18s ease;
-  box-shadow: var(--card-shadow);
   display: flex;
   flex-direction: column;
-  height: auto;
-  width: 100%;
-  margin: 0;
+  justify-content: space-between;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  background-color: #fff;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
 
-/* .product-card {
-  border-radius: var(--card-radius);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-  box-shadow: var(--card-shadow);
-  display: flex;
-  flex-direction: column;
-  height: auto;
-  max-width: 320px; 
-  margin: 0 auto;    
-} */
-
-
-/* Imagen */
 .product-media {
-  height: 200px;
-  object-fit: cover;
-  border-top-left-radius: var(--card-radius);
-  border-top-right-radius: var(--card-radius);
+  width: 100%;
+  height: 250px;
+  object-fit: contain; 
+  background-color: #f8f8f8; 
+  border-radius: 10px;
 }
 
-/* Contenido */
 .product-content {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  flex: 1;
+  padding: 12px 16px;
 }
 
-/* Título y descripción */
 .product-title {
-  font-weight: 700;
   font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 6px;
 }
 
 .product-desc {
-  color: rgba(0,0,0,0.6);
   font-size: 0.9rem;
+  color: #666;
+  margin-bottom: 10px;
+  min-height: 40px;
 }
 
-/* Footer (precio + botón) */
 .product-footer {
-  margin-top: auto;
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
 .price {
-  color: var(--primary-color);
-  font-weight: 700;
+  font-weight: bold;
+  color: #222;
 }
 
-/* Botón */
 .ver-mas-btn {
-  border-radius: 10px;
-  text-transform: none;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
-/* Hover */
-.product-card:hover {
-  transform: scale(1.02);
-  box-shadow: var(--card-hover-shadow);
+.ver-mas-btn:hover {
+  background-color: #0056b3;
+}
+
+/* 🔹 Responsividad */
+@media (max-width: 768px) {
+  .product-media {
+    height: 180px;
+  }
+
+  .product-title {
+    font-size: 0.95rem;
+  }
+
+  .product-desc {
+    font-size: 0.85rem;
+  }
+
+  .ver-mas-btn {
+    padding: 5px 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .product-media {
+    height: 150px;
+  }
+
+  .product-card {
+    width: 100%;
+  }
+
+  .product-content {
+    padding: 10px;
+  }
 }

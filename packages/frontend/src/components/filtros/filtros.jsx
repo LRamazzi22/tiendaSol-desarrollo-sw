@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import './filtros.css'
 
 export default function Filters({ initial = {}, onClose }) {
 
@@ -27,21 +28,22 @@ export default function Filters({ initial = {}, onClose }) {
 
 
   return (
-    <div className="filters-panel">
-      <h4>Filtros</h4>
-      <div>
+  <div className="filters-panel">
+    <h4 className="filters-title">Filtros</h4>
+    <div className="filters-row">
+      <div className="filter-group">
         <label>Categoria</label>
         <input value={categoria} onChange={e => setCategoria(e.target.value)} placeholder="ej: zapatillas" />
       </div>
-      <div>
+      <div className="filter-group">
         <label>Precio mínimo</label>
         <input type="number" value={precioMin} onChange={e => setPrecioMin(e.target.value)} />
       </div>
-      <div>
+      <div className="filter-group">
         <label>Precio máximo</label>
         <input type="number" value={precioMax} onChange={e => setPrecioMax(e.target.value)} />
       </div>
-      <div>
+      <div className="filter-group">
         <label>Orden</label>
         <select value={orden} onChange={e => setOrden(e.target.value)}>
           <option value="">--</option>
@@ -50,8 +52,12 @@ export default function Filters({ initial = {}, onClose }) {
           <option value="desc">Mayor precio</option>
         </select>
       </div>
-      <button onClick={applyFilters}>Aplicar</button>
-      <button onClick={clearFilters}>Limpiar</button>
     </div>
-  );
+    <div className="filters-buttons">
+      <button className="apply-btn" onClick={applyFilters}>Aplicar</button>
+      <button className="clear-btn" onClick={clearFilters}>Limpiar</button>
+    </div>
+  </div>
+);
+
 }
