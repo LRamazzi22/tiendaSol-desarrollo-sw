@@ -31,7 +31,7 @@ const simbolo = simbolosMoneda[producto.moneda] || '$';
         <div className="product-footer">
           <span className="price">{simbolo}{producto.precio}</span>
         </div>
-        <button onClick={handleVerDetalle}> Ver detalles</button>
+        <button className="ver-detalles" onClick={handleVerDetalle}> Ver detalles</button>
       </div>
     </div>
   );
