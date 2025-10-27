@@ -35,7 +35,6 @@ body {
     font-weight: 700;
     color: black;
     margin-bottom: 4px;
-    text-transform: uppercase;
     letter-spacing: 0.5px;
 }
 
@@ -149,7 +148,7 @@ body {
 
 .comprar,
 .en_carrito {
-    background-color: var(--ColorFeli2);
+    background-color: #5a87ad;
     color: white;
     padding: 8px 12px;
     border-radius: 6px;
@@ -159,7 +158,22 @@ body {
     min-width: 50px;
     margin-right: 1rem;
     margin-left: 3px;
+    border: none;
+    cursor: pointer;
 }
+
+.text_categoria {
+  padding: 0.4rem 1rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  background-color: #da9109;
+  color: #ffffff;
+}
+
 
 .sugeridos-section {
   max-width: 1200px; 

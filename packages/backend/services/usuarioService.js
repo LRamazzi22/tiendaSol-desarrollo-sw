@@ -1,16 +1,20 @@
-export class UsuarioService{
-    constructor(usuarioRepository){
+export class UsuarioService {
+    constructor(usuarioRepository) {
         this.usuarioRepository = usuarioRepository
     }
-    async save(usuario){
+    async save(usuario) {
         return await this.usuarioRepository.save(usuario)
     }
 
-    async getUsuarioById(id){
+    async getUsuarioById(id) {
         return await this.usuarioRepository.findById(id);
     }
 
-    async deleteById(id){
+    async getVendedores() {
+        return await this.usuarioRepository.getVendedores();
+    }
+
+    async deleteById(id) {
         return await this.usuarioRepository.delete(id)
     }
 

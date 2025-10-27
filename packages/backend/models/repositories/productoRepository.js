@@ -11,7 +11,7 @@ export class ProductoRepository {
 
     async findAll() {
         const productos = await this.model.find();
-        return productos.filter( p => p.activo);
+        return productos.filter(p => p.activo);
     }
 
     async findById(id) {
@@ -44,12 +44,8 @@ export class ProductoRepository {
     }
 
     async findByIdVendedor(idVendedor, page = 1, limit = 10, filtros) {
-        /*
-        const vendedorID = new mongoose.Types.ObjectId(idVendedor);
-        const query = { vendedor: vendedorID };
-        */
-        const query = {}; 
-        
+        const query = {};
+
         // 2. Solo si idVendedor existe, lo convierte y lo agrega al query
         if (idVendedor) {
             const vendedorID = new mongoose.Types.ObjectId(idVendedor);

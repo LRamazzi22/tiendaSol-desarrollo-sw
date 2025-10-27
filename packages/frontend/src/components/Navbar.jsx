@@ -10,7 +10,7 @@ const Navbar = () => {
   const navigate = useNavigate();
 
   // Información mockeada del usuario: después tenemos que obtenerla del contexto o estado global cuando implementemos la autenticación y sesiones
-  const userId = "u-1001"; // Cambia esto por el ID real del usuario logueado
+  const userId = "u-1001"; // Id hardcodeado del usuario
   const userName = "Catalina"; // Nombre del usuario
 
  const [busqueda, setBusqueda] = useState('');
@@ -59,7 +59,7 @@ const { carrito } = useCart();
   const irAMiPerfil = () => { navigate(`/perfil/${userId}`); setMenuAbierto(false); };
 
   const cerrarSesion = () => {
-    // Aquí puedes agregar lógica para limpiar tokens, localStorage, etc.
+    //Ampliar despues con las sesiones implementadas.
     localStorage.removeItem("userToken");
     localStorage.removeItem("userId");
     
@@ -101,7 +101,7 @@ const { carrito } = useCart();
           <span className="cantidad_carrito">{carrito.length}</span> 
         </Link>
         
-        {/* Menú desplegable del usuario */}
+        
         <div className="user-menu-container" ref={menuRef}>
           <button 
             className="user-button" 

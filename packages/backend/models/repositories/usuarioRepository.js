@@ -16,8 +16,7 @@ export class UsuarioRepository {
 
         const cantUsuarios = await this.model.countDocuments();
 
-        if( cantUsuarios === 0 )
-        {
+        if (cantUsuarios === 0) {
 
             await this.save(new Usuario(
                 "Juan Pérez",
@@ -51,43 +50,40 @@ export class UsuarioRepository {
 
     // Nuevos métodos usando MongoDB
 
-    async findAll()
-    {
+    async findAll() {
         const usuarios = await this.model.find();
         return usuarios;
     }
 
-    async findById(id)
-    {
+    async findById(id) {
         this.validarIdIngresado(id)
         const usuario = await this.model.findById(id)
         return usuario;
     }
 
-    async save(usuario)
-    {
+    async getVendedores() {
+        return await this.model.find({ tipo: "VENDEDOR" });
+    }
+
+    async save(usuario) {
         const nuevoUsuario = new this.model(usuario);
         return await nuevoUsuario.save()
     }
 
-    async update(id, usuarioModificado)
-    {
+    async update(id, usuarioModificado) {
         this.validarIdIngresado(id)
         const usuarioAGuardar = new this.model(usuarioModificado);
-        return await this.model.findByIdAndUpdate(id, usuarioAGuardar, { new: true});
+        return await this.model.findByIdAndUpdate(id, usuarioAGuardar, { new: true });
     }
 
     // Quizá lo ideal sea implementar a futuro eliminación lógica.
-    async delete(id)
-    {
+    async delete(id) {
         this.validarIdIngresado(id)
         return await this.model.findByIdAndDelete(id);
     }
 
-    validarIdIngresado(id)
-    {
-        if( !(mongoose.Types.ObjectId.isValid(id)) )
-        {
+    validarIdIngresado(id) {
+        if (!(mongoose.Types.ObjectId.isValid(id))) {
             throw new DomainValidationException("Se ha ingresado un id con formato inválido.");
         }
     }

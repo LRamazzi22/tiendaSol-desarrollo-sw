@@ -19,6 +19,10 @@ export class CategoriaRepository
             ));
 
             await this.save(new Categoria(
+                "Deporte"
+            ));
+
+            await this.save(new Categoria(
                 "Hogar"
             ));
 

@@ -25,6 +25,9 @@ return (
       <CarritoProvider>
       <CssBaseline /> 
       <div className="App">
+        <head>
+          <title>TiendaSol</title>
+        </head>
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Layout />}>

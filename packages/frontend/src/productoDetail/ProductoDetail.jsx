@@ -99,7 +99,7 @@ const ProductoDetail = ({}) => {
           Vendido por {producto.nombreVendedor}
         </Typography>
         <div className="producto-categoria">
-          {producto.categorias?.[0]?.nombre || 'Sin categoría'}
+          <span className="text_categoria">{producto.categorias?.[0]?.nombre || 'Sin categoría'}</span>
         </div>
       </div>
 

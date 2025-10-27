@@ -1,39 +1,80 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import './filtros.css'
+import { getVendedores } from '../../api/productoApi';
 
 export default function Filters({ initial = {}, onClose }) {
 
   const navigate = useNavigate();
   const location = useLocation();
+  const [vendedor, setVendedor] = useState(initial.vendedor || '');
+  const [descripcion, setDescripcion] = useState(initial.descripcion || '');
   const [categoria, setCategoria] = useState(initial.categoria || '');
   const [precioMin, setPrecioMin] = useState(initial.precioMin || '');
   const [precioMax, setPrecioMax] = useState(initial.precioMax || '');
   const [orden, setOrden] = useState(initial.orden || '');
+  const [vendedores, setVendedores] = useState([]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+        try {
+          const vendedoresBack = await getVendedores();
+          setVendedores(vendedoresBack);
+          console.log(vendedores);
+        } catch (error) {
+          console.error("Error al obtener vendedores", error);
+        }
+      };
+      fetchData();
+  }, []);
+
+  const obtenerVendedor = (vendedorName) => {
+      const vendedorToRet = vendedores.filter(v => v.nombre.toLowerCase().includes(vendedorName.toLowerCase()))[0];
+      if( !vendedorToRet )
+      {
+        return " ";
+      }
+      return vendedorToRet._id;
+  }
 
   const applyFilters = () => {
-  const query = new URLSearchParams(location.search);
+    const query = new URLSearchParams();
 
-  if (categoria) query.set('categoria', categoria);
-  else query.delete('categoria');
+    if(vendedor) {
+      try{
+        const identificador = obtenerVendedor(vendedor);
+        console.log(identificador);
+        query.set("idVendedor", identificador);
+      } catch(error){
+        console.error("Error al buscar al vendedor", error)
+      }
+    }
 
-  if (precioMin) query.set('minPrice', precioMin);
-  else query.delete('minPrice');
+    if (descripcion) query.set('descripcion', descripcion);
+    else query.delete('descripcion');
 
-  if (precioMax) query.set('maxPrice', precioMax);
-  else query.delete('maxPrice');
+    if (categoria) query.set('categoria', categoria);
+    else query.delete('categoria');
 
-  if (orden) query.set('orden', orden);
-  else query.delete('orden');
+    if (precioMin) query.set('minPrice', precioMin);
+    else query.delete('minPrice');
 
-  query.set('page', 1);
+    if (precioMax) query.set('maxPrice', precioMax);
+    else query.delete('maxPrice');
 
-  navigate(`/productos?${query.toString()}`);
-  if (onClose) onClose();
+    if (orden) query.set('orden', orden);
+    else query.delete('orden');
+
+    query.set('page', 1);
+
+    navigate(`/productos?${query.toString()}`);
+    if (onClose) onClose();
 };
 
 
   const clearFilters = () => {
+    setVendedor('');
+    setDescripcion('');
     setCategoria('');
     setPrecioMin('');
     setPrecioMax('');
@@ -48,8 +89,16 @@ export default function Filters({ initial = {}, onClose }) {
     <h4 className="filters-title">Filtros</h4>
     <div className="filters-row">
       <div className="filter-group">
+        <label>Vendedor</label>
+        <input value={vendedor} onChange={e => setVendedor(e.target.value)} placeholder="ej: Juan Perez" />
+      </div>
+      <div className="filter-group">
+        <label>Descripcion</label>
+        <input value={descripcion} onChange={e => setDescripcion(e.target.value)} placeholder="ej: zapatillas" />
+      </div>
+      <div className="filter-group">
         <label>Categoría</label>
-        <input value={categoria} onChange={e => setCategoria(e.target.value)} placeholder="ej: zapatillas" />
+        <input value={categoria} onChange={e => setCategoria(e.target.value)} placeholder="ej: Hogar" />
       </div>
       <div className="filter-group">
         <label>Precio mínimo</label>
