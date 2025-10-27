@@ -6,12 +6,8 @@ import { ButtonGroup, Button } from '@mui/material';
 import "./ProductoDetail.css";
 import { fetchOneProducto, getProductos } from "../api/productoApi";
 import { useCart } from "../components/context/CarritoContext.jsx";
-<<<<<<< HEAD
 import ProductoCard from "../components/productoCard/productoCard.jsx";
-=======
-import Carrito from "../components/Carrito";
 import { Typography } from "@mui/material";
->>>>>>> cc2af4837fbda2176ef6ac1bca8a1172625e1f65
 
 //const conItems = (cantidadItems, producto) => ({...producto, cantidadItems})
 const ProductoDetail = ({}) => {
@@ -90,6 +86,7 @@ const ProductoDetail = ({}) => {
   } 
 
   return (
+    <>
     <div className="producto-detail-container">
       <div className="producto-header">
         <h1 className="producto-nombre">{producto.titulo}</h1>
