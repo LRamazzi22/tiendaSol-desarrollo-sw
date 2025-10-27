@@ -7,11 +7,11 @@ import { pedidosMock } from './mockData/pedidosMocked.js'; // Ajusta la ruta
 function Historial() {
   const { id } = useParams();
   
-  // Verificar en qué lista de pedidos aparece el usuario
+  // verificar el rolm(aca esta con los mocks)
   const esComprador = pedidosMock.some(pedido => pedido.comprador.id === id);
   const esVendedor = pedidosMock.some(pedido => pedido.vendedor.id === id);
   
-  // Validaciones
+  // validacion de roles
   if (!esComprador && !esVendedor) {
     return (
       <div style={{ padding: '20px', textAlign: 'center' }}>
@@ -21,7 +21,7 @@ function Historial() {
     );
   }
   
-  
+  //renderizado condicional segun rol (dsps hay que cambiarlo con las sesiones)
   if (esVendedor) {
     return <HistorialDePedidosVendedor />;
   } else {

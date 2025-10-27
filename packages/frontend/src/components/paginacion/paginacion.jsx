@@ -9,9 +9,9 @@ export default function Paginacion({ currentPage, totalPaginas, onPageChange }) 
         count={totalPaginas}
         page={currentPage}
         onChange={(event, page) => onPageChange(page)}
-        color="primary" // Cambia color del botón activo
-        variant="outlined" // outlined, text, o contained
-        shape="rounded" // rounded o circular
+        color="primary"
+        variant="outlined"
+        shape="rounded"
       />
     </Stack>
   );

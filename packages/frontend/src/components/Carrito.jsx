@@ -59,7 +59,6 @@ const Carrito = () => {
                 <p className="text_sin_productos">No hay productos en el carrito.</p>
             ) : (
                 <div className="carrito_contenido">
-                    {/* Iterar sobre cada grupo de vendedor */}
                     {gruposVendedor.map((grupo, grupoIndex) => (
                         <div key={grupo.vendedorId} className="grupo_vendedor">
                             <div className="vendedor_header">

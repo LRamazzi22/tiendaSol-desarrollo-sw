@@ -23,9 +23,7 @@ export default function ProductoSkeleton() {
             bgcolor: 'background.paper',
           }}
         >
-          {/* Imagen */}
           <Skeleton variant="rectangular" height={200} />
-          {/* Contenido */}
           <Stack spacing={1} sx={{ p: 2 }}>
             <Skeleton variant="text" width="70%" height={28} />
             <Skeleton variant="text" width="90%" height={20} />

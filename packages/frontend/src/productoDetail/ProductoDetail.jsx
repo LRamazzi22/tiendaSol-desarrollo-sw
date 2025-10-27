@@ -60,17 +60,9 @@ const ProductoDetail = ({}) => {
   };
 
   const comprar = () => {
-    if( verificarVendedor(producto.vendedor) )
-    {
       agregarAlCarrito(producto, items)
       navigate("/")
       alert('¡Producto añadido al carrito correctamente!');
-    }
-    else
-    {
-      alert('¡No puedes añadir al carrito productos de vendedores distintos!');
-    }
-    
   }
   
   if (!producto) {

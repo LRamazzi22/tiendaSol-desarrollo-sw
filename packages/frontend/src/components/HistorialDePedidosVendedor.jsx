@@ -2,17 +2,17 @@ import React, { useState } from "react";
 import "./HistorialDePedidosVendedor.css";
 import { pedidosMock, EstadoPedido, Moneda } from "./mockData/pedidosMocked.js";
 
-const HistorialDePedidosVendedor  = ({ vendedorId = "u-1003" }) => { // ID del vendedor actual (simulado)
+const HistorialDePedidosVendedor  = ({ vendedorId = "u-1003" }) => { //id mockeado
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showShipModal, setShowShipModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState(null);
   const [successMessage, setSuccessMessage] = useState("");
 
-  // Filtrar solo los pedidos del vendedor actual
+  // filtra los pedidos del vendedor actual
   const vendorOrders = pedidosMock.filter(order => order.vendedor?.id === vendedorId);
 
-  // Función para ordenar pedidos: activos arriba, inactivos abajo
+  // ordena los pedidos segun el estado y la fecha de creación
   const sortOrders = (ordersList) => {
     return [...ordersList].sort((a, b) => {
       const aInactive = a.estado === EstadoPedido.ENTREGADO || a.estado === EstadoPedido.CANCELADO;
@@ -225,7 +225,7 @@ const HistorialDePedidosVendedor  = ({ vendedorId = "u-1003" }) => { // ID del v
         </div>
       )}
 
-      {/* Modal de marcar como enviado */}
+      {/* modal para marcar como enviado*/}
       {showShipModal && (
         <div className="modal-overlay" onClick={() => setShowShipModal(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
@@ -254,7 +254,7 @@ const HistorialDePedidosVendedor  = ({ vendedorId = "u-1003" }) => { // ID del v
         </div>
       )}
 
-      {/* Modal de éxito */}
+      {/* modal de éxito */}
       {showSuccessModal && (
         <div className="modal-overlay" onClick={() => setShowSuccessModal(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>

@@ -6,7 +6,7 @@ const HistorialDePedidos = () => {
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState(null);
 
-  // Función para ordenar pedidos: activos arriba, inactivos abajo
+  // misma función de ordenamiento que en el vendedor
   const sortOrders = (ordersList) => {
     return [...ordersList].sort((a, b) => {
       const aInactive = a.estado === EstadoPedido.ENTREGADO || a.estado === EstadoPedido.CANCELADO;
@@ -148,7 +148,6 @@ const HistorialDePedidos = () => {
         })}
       </div>
 
-      {/* Modal de confirmación de cancelación */}
       {showCancelModal && (
         <div className="modal-overlay" onClick={() => setShowCancelModal(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
@@ -177,7 +176,6 @@ const HistorialDePedidos = () => {
         </div>
       )}
 
-      {/* Modal de éxito */}
       {showSuccessModal && (
         <div className="modal-overlay" onClick={() => setShowSuccessModal(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
