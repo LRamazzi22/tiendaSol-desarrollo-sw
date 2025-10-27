@@ -21,7 +21,7 @@ function Historial() {
     );
   }
   
-  // Renderizar según el rol
+  
   if (esVendedor) {
     return <HistorialDePedidosVendedor />;
   } else {

@@ -15,36 +15,27 @@ export const CarritoProvider = ({ children }) => {
 
     const agregarAlCarrito = (producto, cantidad) => {
         setCarrito(prevCarrito => {
-        // Buscamos si el producto (por su id) ya está en el carrito
-        const itemExistente = prevCarrito.find(item => item.id === producto._id);
-
-        if (itemExistente) {
-            // Si existe: Devolvemos un NUEVO array usando .map()
-            return prevCarrito.map(item =>
-                item._id === producto._id
-                    // Creamos un objeto nuevo para el item que coincide, sumando 1 a su cantidad
-                    ? { ...item, cantidad: item.cantidad + 1 }
-                    // Los demás items los devolvemos tal cual
-                    : item
-            );
-        } else {
-            // Si no existe, lo agregamos al array con cantidad 1
-            return [...prevCarrito, { ...producto, cantidad }];
-        }
+            const itemExistente = prevCarrito.find(item => item._id === producto._id);
+            
+            if (itemExistente) {
+                return prevCarrito.map(item =>
+                    item._id === producto._id
+                        ? { ...item, cantidad: item.cantidad + cantidad }
+                        : item
+                );
+            } else {
+                return [...prevCarrito, { ...producto, cantidad }];
+            }
         });
     };
 
     const sumarAlCarrito = (producto) => {
         setCarrito(prevCarrito => {
-            // Buscamos si el producto (por su _id) ya está en el carrito
             const itemExistente = prevCarrito.find(item => item._id === producto._id);
-
             if (itemExistente) {
                 return prevCarrito.map(item =>
                     item._id === producto._id
-                        // Creamos un objeto nuevo para el item, sumando 1 a su cantidad
                         ? { ...item, cantidad: item.cantidad + 1 }
-                        // Los demás items los devolvemos tal cual
                         : item
                 );
             } else {
@@ -55,17 +46,17 @@ export const CarritoProvider = ({ children }) => {
 
     const restarDelCarrito = (productoId) => {
         setCarrito(prevCarrito => {
-        const itemExistente = prevCarrito.find(item => item.id === productoId);
+            const itemExistente = prevCarrito.find(item => item._id === productoId);
 
-        if (itemExistente.cantidad === 1) {
-            return prevCarrito.filter(item => item.id !== productoId);
-        } else {
-            return prevCarrito.map(item =>
-            item.id === productoId
-                ? { ...item, cantidad: item.cantidad - 1 }
-                : item
-            );
-        }
+            if (itemExistente.cantidad === 1) {
+                return prevCarrito.filter(item => item._id !== productoId);
+            } else {
+                return prevCarrito.map(item =>
+                    item._id === productoId
+                        ? { ...item, cantidad: item.cantidad - 1 }
+                        : item
+                );
+            }
         });
     };
 
@@ -75,9 +66,53 @@ export const CarritoProvider = ({ children }) => {
         });
     };
 
+    // Nueva función: agrupa productos por vendedor
+    const agruparPorVendedor = () => {
+        const grupos = {};
+        
+        carrito.forEach(producto => {
+            const vendedorId = producto.vendedor?.toString() || 'sin-vendedor';
+            const vendedorNombre = producto.nombreVendedor || 'Vendedor desconocido';
+            
+            if (!grupos[vendedorId]) {
+                grupos[vendedorId] = {
+                    vendedorId,
+                    vendedorNombre,
+                    productos: [],
+                    subtotal: 0
+                };
+            }
+            
+            grupos[vendedorId].productos.push(producto);
+            grupos[vendedorId].subtotal += producto.precio * producto.cantidad;
+        });
+        
+        return Object.values(grupos);
+    };
+
+    // Nueva función: elimina todos los productos de un vendedor
+    const limpiarCarritoPorVendedor = (vendedorId) => {
+        setCarrito(prevCarrito => 
+            prevCarrito.filter(item => item.vendedor?.toString() !== vendedorId)
+        );
+    };
+
+    const obtenerVendedor = () => {
+        return carrito[0]?.nombreVendedor;
+    };
+
+    // Ya no necesitamos verificar vendedor único
+    const verificarVendedor = (vendedor) => {
+        return true; // Ahora permitimos cualquier vendedor
+    };
+
     const limpiarCarrito = () => {
         setCarrito([]);
-    }
+    };
+
+    const obtenerTotal = () => {
+        return carrito.reduce((total, producto) => total + producto.precio * producto.cantidad, 0);
+    };
 
     const value = {
         carrito,
@@ -85,7 +120,12 @@ export const CarritoProvider = ({ children }) => {
         agregarAlCarrito,
         restarDelCarrito,
         limpiarCarrito,
-        eliminarDelCarrito
+        eliminarDelCarrito,
+        verificarVendedor,
+        obtenerVendedor,
+        agruparPorVendedor,
+        limpiarCarritoPorVendedor,
+        obtenerTotal
     };
 
     return (

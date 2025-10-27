@@ -90,6 +90,7 @@ const { carrito } = useCart();
             onKeyDown={manejarBusqueda}
           />
         </div>
+        
       </div>
 
       <div className="navbar-right">

@@ -1,160 +1,213 @@
 import React from 'react'
 import { useCart } from './context/CarritoContext.jsx';
-import { useState } from 'react';
 import Button from '@mui/material/Button';
 import { ButtonGroup } from '@mui/material';
 import './Carrito.css'
 
 const Carrito = () => {
-    const { sumarAlCarrito, restarDelCarrito, eliminarDelCarrito, limpiarCarrito } = useCart();
+    const { 
+        sumarAlCarrito, 
+        restarDelCarrito, 
+        eliminarDelCarrito, 
+        limpiarCarrito,
+        limpiarCarritoPorVendedor,
+        agruparPorVendedor,
+        obtenerTotal
+    } = useCart();
+    
     const { carrito: productos_carrito } = useCart();
-
-    const inicializarCampo = () => {
-        return {
-            valor: '',
-            requerido: true,
-        }
-    }
-
-    const inicializarCampos = () => ({
-        calle: inicializarCampo(),
-        altura: inicializarCampo(),
-        piso: inicializarCampo(),
-        departamento: inicializarCampo(),
-        codigoPostal: inicializarCampo(),
-        ciudad: inicializarCampo(),
-        provincia: inicializarCampo(),
-        pais: inicializarCampo(),
-        lat: inicializarCampo(),
-        lon: inicializarCampo(),
-    })
-
-    const [campos, setCampos] = useState(inicializarCampos());
-
-    const valorDe = (nombreCampo) => {
-        return campos[nombreCampo].valor;
-    }
-  
-    const setValorDe = (nombreCampo, valor) => {
-        setCampos({
-            ...campos,
-            [nombreCampo]: {
-                ...campos[nombreCampo],
-                valor: valor
-            }
-        });
-    }
-
-    const camposCompletos = Object.values(campos).every(campo => !campo.requerido || campo.valor.trim() !== '');
-
-    const vaciarCampos = () => {
-        setCampos(inicializarCampos());
-    }
+    const gruposVendedor = agruparPorVendedor();
     
     const confirmarLimpiarCarrito = () => {
-        const confirmar = window.confirm('¿Estás seguro de que querés vaciar el carrito?');
+        const confirmar = window.confirm('¿Estás seguro de que querés vaciar todo el carrito?');
         if (confirmar) {
             limpiarCarrito();
         }
     };
 
+    const confirmarLimpiarVendedor = (vendedorId, vendedorNombre) => {
+        const confirmar = window.confirm(`¿Querés eliminar todos los productos de ${vendedorNombre}?`);
+        if (confirmar) {
+            limpiarCarritoPorVendedor(vendedorId);
+        }
+    };
+
     const finalizarCompra = () => {
-        const confirmar = window.confirm('¿Confirmar compra?');
-        if( confirmar ){
+        const confirmar = window.confirm('¿Confirmar compra de todos los productos?');
+        if (confirmar) {
             alert('Compra realizada con éxito!'); 
             limpiarCarrito();
         }
-    }
+    };
+
+    const finalizarCompraPorVendedor = (vendedorId, vendedorNombre, subtotal) => {
+        const confirmar = window.confirm(
+            `¿Confirmar compra de productos de ${vendedorNombre}?\nTotal: $${subtotal.toLocaleString('es-AR')}`
+        );
+        if (confirmar) {
+            alert(`Compra a ${vendedorNombre} realizada con éxito!`);
+            limpiarCarritoPorVendedor(vendedorId);
+        }
+    };
 
     return (
-    <div className="carrito_container">
-      <h2 className="carrito_titulo">Carrito de Compras</h2>
-      <p className="carrito_subtitulo">Aquí puedes ver los productos que has agregado a tu carrito.</p>
-        {productos_carrito.length === 0 ? (
-            <p className="text_sin_productos">No hay productos en el carrito.</p>
-        ) : (
-            <div className="carrito_contenido">
-                <div className="productos_en_carrito">
-                    {console.log(productos_carrito)}
-                    {productos_carrito.map((producto, index) => (
-                    <div key={index} className="producto_carrito">
-                        <img
-                            src={producto.fotos?.[0]}
-                            alt={producto.titulo}
-                            className="imagen_producto_carrito"
-                        />
-                        <div className="info_y_eliminar">
-                            <div className="detalles_producto_carrito">
-                                <h3 className="titulo_producto_carrito">{producto.titulo}</h3>
-                                <span className="precio_producto_carrito">${producto.precio.toLocaleString('es-AR')} {producto.moneda}</span>
-                                <ButtonGroup className="botones_cantidad" variant="outlined" aria-label="outlined button group">
+        <div className="carrito_container">
+            <h2 className="carrito_titulo">Carrito de Compras</h2>
+            <p className="carrito_subtitulo">Aquí puedes ver los productos que has agregado a tu carrito.</p>
+            
+            {productos_carrito.length === 0 ? (
+                <p className="text_sin_productos">No hay productos en el carrito.</p>
+            ) : (
+                <div className="carrito_contenido">
+                    {/* Iterar sobre cada grupo de vendedor */}
+                    {gruposVendedor.map((grupo, grupoIndex) => (
+                        <div key={grupo.vendedorId} className="grupo_vendedor">
+                            <div className="vendedor_header">
+                                <h3 className="vendedor_nombre">
+                                    Productos de: {grupo.vendedorNombre}
+                                </h3>
                                 <Button
+                                    onClick={() => confirmarLimpiarVendedor(grupo.vendedorId, grupo.vendedorNombre)}
+                                    variant='outlined'
                                     size="small"
-                                    variant="outlined"
-                                    onClick={() => restarDelCarrito(producto.id)}
-                                    disabled={producto.cantidad === 1} // <-- ¡AÑADE ESTO!
-                                    >
-                                    -
-                                </Button>
-                                <Button disabled>{producto.cantidad}</Button>
-                                <Button onClick={() => sumarAlCarrito(producto)}>+</Button>
-                                
-                                </ButtonGroup>
-                            </div>
-                            <div className="boton_eliminar">
-                                <Button
-                                    onClick={() => eliminarDelCarrito(producto)}
-                                    variant="contained"
                                     sx={{
-                                        backgroundColor: 'rgba(251, 52, 52, 0.69)',
-                                        color: 'white',
+                                        color: '#e67e22',
+                                        borderColor: '#e67e22',
                                         textTransform: 'none',
                                         '&:hover': {
-                                        backgroundColor: 'rgba(251, 52, 52, 1)', // más intenso al pasar el mouse
+                                            borderColor: '#d35400',
+                                            backgroundColor: 'rgba(230, 126, 34, 0.04)',
                                         }
                                     }}
-                                    >
-                                    Eliminar
+                                >
+                                    Limpiar vendedor
+                                </Button>
+                            </div>
+
+                            <div className="productos_en_carrito">
+                                {grupo.productos.map((producto, index) => (
+                                    <div key={producto._id} className="producto_carrito">
+                                        <img
+                                            src={producto.fotos?.[0]}
+                                            alt={producto.titulo}
+                                            className="imagen_producto_carrito"
+                                        />
+                                        <div className="info_y_eliminar">
+                                            <div className="detalles_producto_carrito">
+                                                <h3 className="titulo_producto_carrito">{producto.titulo}</h3>
+                                                <span className="precio_producto_carrito">
+                                                    ${producto.precio.toLocaleString('es-AR')} {producto.moneda}
+                                                </span>
+                                                <ButtonGroup className="botones_cantidad" variant="outlined" aria-label="outlined button group">
+                                                    <Button
+                                                        size="small"
+                                                        variant="outlined"
+                                                        onClick={() => restarDelCarrito(producto._id)}
+                                                        disabled={producto.cantidad === 1}
+                                                    >
+                                                        -
+                                                    </Button>
+                                                    <Button disabled>{producto.cantidad}</Button>
+                                                    <Button onClick={() => sumarAlCarrito(producto)}>+</Button>
+                                                </ButtonGroup>
+                                            </div>
+                                            <div className="boton_eliminar">
+                                                <Button
+                                                    onClick={() => eliminarDelCarrito(producto)}
+                                                    variant="contained"
+                                                    sx={{
+                                                        backgroundColor: '#fb3232b0',
+                                                        color: 'white',
+                                                        textTransform: 'none',
+                                                        '&:hover': {
+                                                            backgroundColor: '#c92a2a',
+                                                        }
+                                                    }}
+                                                >
+                                                    Eliminar
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+
+                            {/* Subtotal y botón de compra por vendedor */}
+                            <div className="vendedor_footer">
+                                <div className="subtotal_vendedor">
+                                    <span className="subtotal_texto">Subtotal {grupo.vendedorNombre}:</span>
+                                    <span className="subtotal_valor">
+                                        ${grupo.subtotal.toLocaleString('es-AR')}
+                                    </span>
+                                </div>
+                                <Button
+                                    onClick={() => finalizarCompraPorVendedor(
+                                        grupo.vendedorId, 
+                                        grupo.vendedorNombre, 
+                                        grupo.subtotal
+                                    )}
+                                    variant='contained'
+                                    sx={{
+                                        backgroundColor: '#28af60',
+                                        color: 'white',
+                                        textTransform: 'none',
+                                        marginTop: '1rem',
+                                        '&:hover': {
+                                            backgroundColor: 'rgba(29, 117, 66, 1)',
+                                        }
+                                    }}
+                                >
+                                    Comprar a {grupo.vendedorNombre}
                                 </Button>
                             </div>
                         </div>
-                    </div>
-                ))}
-                </div>
-                <Button onClick={() => confirmarLimpiarCarrito()}
-                        variant='contained'
-                        sx={{
-                                backgroundColor: '#8b4513',
-                                color: 'white',
-                                textTransform: 'none',
-                                '&:hover': {
-                                backgroundColor: '#dd6006ff', // más intenso al pasar el mouse
-                                }
-                        }}>
-                    Limpiar carrito
-                </Button>
-                <div className="total_carrito">
-                    <h3 className="total_texto">Total: </h3>
-                    <span className="total_valor">
-                        ${productos_carrito.reduce((total, producto) => total + producto.precio * producto.cantidad, 0)} 
-                    </span>
-                </div>
-                <Button onClick={() => finalizarCompra()}
-                        variant='contained'
-                        sx={{
-                                backgroundColor: '#0f5132',
-                                color: 'white',
-                                textTransform: 'none',
-                                '&:hover': {
-                                backgroundColor: '#16975bff', // más intenso al pasar el mouse
-                                }
-                        }}>
-                    Comprar
-                </Button>
-            </div>
-        )}
-    </div>
-  )
-}
+                    ))}
 
-export default Carrito
+                    {/* Sección de total general */}
+                    <div className="seccion_total_general">
+                        <Button 
+                            onClick={() => confirmarLimpiarCarrito()}
+                            variant='contained'
+                            sx={{
+                                backgroundColor: '#e67e22',
+                                color: 'white',
+                                textTransform: 'none',
+                                '&:hover': {
+                                    backgroundColor: '#d35400',
+                                }
+                            }}
+                        >
+                            Vaciar todo el carrito
+                        </Button>
+
+                        <div className="total_carrito">
+                            <h3 className="total_texto">Total General:</h3>
+                            <span className="total_valor">
+                                ${obtenerTotal().toLocaleString('es-AR')}
+                            </span>
+                        </div>
+
+                        <Button 
+                            onClick={() => finalizarCompra()}
+                            variant='contained'
+                            sx={{
+                                backgroundColor: '#28af60',
+                                color: 'white',
+                                textTransform: 'none',
+                                fontSize: '1.1rem',
+                                padding: '0.8rem',
+                                '&:hover': {
+                                    backgroundColor: 'rgba(29, 117, 66, 1)',
+                                }
+                            }}
+                        >
+                            Comprar Todo
+                        </Button>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};
+
+export default Carrito;

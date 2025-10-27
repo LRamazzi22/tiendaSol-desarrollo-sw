@@ -1,5 +1,6 @@
 import { DomainValidationException } from "../../../errors/DomainValidationException.js";
 import { TipoUsuario } from "../usuarios/tipoUsuario.js";
+import { validarRuta } from "../validadorRutas.js";
 
 export class Producto {
     id;
@@ -20,19 +21,12 @@ export class Producto {
         this.cantidadVentas = 0
     }
 
-    validarRutaImagen(ruta) {
-    const regex = /^([./]?[\w-]+\/)*[\w-]+\.(jpg|jpeg|png|gif|webp|svg)$/i;
-    return regex.test(ruta);
-}
-
     agregarCategoria(categoriaNueva) {
         return this.categorias.push(categoriaNueva)
     }
 
     agregarImagen(rutaImagen) {
-        if (!this.validarRutaImagen(rutaImagen)) {
-            throw new DomainValidationException("La ruta de la imagen no es válida.");
-        }
+        validarRuta(rutaImagen);
         return this.fotos.push(rutaImagen);
     }
 

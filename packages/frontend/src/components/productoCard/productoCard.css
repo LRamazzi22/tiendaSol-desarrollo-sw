@@ -19,3 +19,8 @@
   background-color: #f8f8f8; 
   border-radius: 10px;
 }
+
+.picture{
+  height: 256px;
+  width: 256px;
+}

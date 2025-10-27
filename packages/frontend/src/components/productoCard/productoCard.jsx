@@ -24,20 +24,28 @@ export default function ProductoCard({ producto }) {
         component="img"
         image={imagen}
         alt={producto.titulo}
+        className="picture"
       />
       <CardContent>
-        <Typography variant="h6">{producto.titulo}</Typography>
-        <Typography variant="body2" color="text.secondary">
-          {producto.descripcion || 'Sin descripción disponible'}
+        <Typography variant="h6" sx={{minHeight: 'em'}}>{producto.titulo}</Typography>
+  
+        <Typography 
+            variant="body2" 
+            sx={{ 
+              mt: 0.25, 
+              color: 'text.secondary' // Color gris estándar para texto secundario
+            }}
+        >
+          Vendido por {producto.nombreVendedor}
         </Typography>
         <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mt: 1 }}>
-          {simbolo}{producto.precio}
+          {simbolo}{producto.precio.toLocaleString('es-AR')}
         </Typography>
       </CardContent>
       <CardActions>
         <Button
           variant="contained"
-          sx={{ backgroundColor: '#6798c0', color: '#fff', '&:hover': { backgroundColor: '#5a87ad' } }}
+          sx={{ backgroundColor: '#6798c0', color: '#fff', '&:hover': { backgroundColor: '#5a87ad' }, textTransform: 'none' }}
           onClick={() => navigate(`/productos/${producto._id}`)}
         >
           Ver producto

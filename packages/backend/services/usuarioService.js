@@ -6,6 +6,10 @@ export class UsuarioService{
         return await this.usuarioRepository.save(usuario)
     }
 
+    async getUsuarioById(id){
+        return await this.usuarioRepository.findById(id);
+    }
+
     async deleteById(id){
         return await this.usuarioRepository.delete(id)
     }
