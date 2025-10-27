@@ -15,17 +15,21 @@ export default function ProductoCard({ producto }) {
   };
 
   return (
-    <Card
-      className="card"
-      onClick={handleClick}
-      sx={{ cursor: 'pointer' }}
-    >
-      <CardMedia
-        component="img"
-        image={imagen}
-        alt={producto.titulo}
-        className="picture"
-      />
+      <Card
+        className="card"
+        onClick={handleClick}
+        sx={{ cursor: 'pointer' }}
+      >
+       <CardMedia
+          component="img"
+          image={imagen}
+          alt={producto.titulo}
+          className="picture"
+          // 👇 Agregá la prop 'sx' con estas dos líneas
+          sx={{
+                  objectFit: 'contain'   // Asegura que la imagen se vea completa y centrada
+          }}
+        />
       <CardContent>
         <Typography variant="h6" sx={{minHeight: 'em'}}>{producto.titulo}</Typography>
   

@@ -21,9 +21,9 @@ const ProductoDetail = ({}) => {
         const data = await fetchOneProducto(id); 
         setProducto(data);
 
-       if (producto && producto.categorias?.length > 0) {
-        const categoriaNombre = producto.categorias[0].nombre;
-        const productoActualId = producto._id;
+       if (data && data.categorias?.length > 0) {
+        const categoriaNombre = data.categorias[0].nombre;
+        const productoActualId = data._id;
 
         const params = {
           limit: 4,
