@@ -39,16 +39,7 @@ body {
   letter-spacing: 0.5px;
 }
 
-.producto-ubicacion {
-  font-size: 14px;
-  color: #666;
-  margin-bottom: 8px;
-  font-weight: 400;
-}
 
-.producto-ubicacion::before {
-  margin-right: 4px;
-}
 
 .producto-content {
   display: flex;
@@ -58,12 +49,21 @@ body {
 .producto-image-section {
   flex: 0 0 300px;
   position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.comprar-container .MuiButton-root.Mui-disabled {
+  color: rgba(0, 0, 0, 0.8); /* Un negro con un poco de transparencia */
+  border-color: rgba(0, 0, 0, 0.3); /* Opcional: oscurece el borde también */
 }
 
 .producto-imagen {
   width: 100%;
   height: 200px;
-  object-fit: cover;
+  position: center;
+  object-fit: contain;
   display: block;
 }
 
@@ -156,6 +156,7 @@ body {
   margin-bottom: 4px;
   min-width: 50px;
   margin-right: 1rem;
+  margin-left:3px;
 }
 
 .comprar-container{

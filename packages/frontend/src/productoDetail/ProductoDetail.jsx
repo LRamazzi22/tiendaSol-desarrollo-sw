@@ -19,7 +19,6 @@ const ProductoDetail = ({ carrito, actualizarCarrito }) => {
     };
     cargarProducto();
   }, [id]);
-console.log("el Producto", producto)
 
   const [items, setItems] = useState(0);
 
