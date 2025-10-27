@@ -48,7 +48,7 @@ export default function Filters({ initial = {}, onClose }) {
     <h4 className="filters-title">Filtros</h4>
     <div className="filters-row">
       <div className="filter-group">
-        <label>Categoria</label>
+        <label>Categoría</label>
         <input value={categoria} onChange={e => setCategoria(e.target.value)} placeholder="ej: zapatillas" />
       </div>
       <div className="filter-group">
