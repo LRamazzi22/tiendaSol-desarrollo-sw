@@ -1,0 +1,129 @@
+.carrito_container {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  max-width: 900px;
+  margin: 2rem auto;
+  padding: 2rem;
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.07);
+}
+
+
+.carrito_titulo {
+  text-align: center;
+  font-size: 2.25rem; 
+  font-weight: 700;
+  color: #222;
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+}
+
+.carrito_subtitulo {
+  text-align: center;
+  font-size: 1.1rem; /* 18px */
+  color: #666;
+  margin-top: 0;
+  margin-bottom: 2.5rem; /* Más espacio antes del contenido */
+}
+
+/* --- Estado de Carrito Vacío --- */
+.text_sin_productos {
+  text-align: center;
+  font-size: 1.2rem;
+  font-style: italic;
+  color: #888;
+  padding: 3rem 1rem;
+  border: 2px dashed #e0e0e0;
+  border-radius: 8px;
+  background-color: #fcfcfc;
+}
+
+.carrito_contenido {
+  display: flex;
+  flex-direction: column; 
+}
+
+/* --- Lista de Productos --- */
+.productos_en_carrito {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-bottom: 2rem; 
+}
+
+.producto_carrito {
+  display: flex;
+  align-items: center; 
+  gap: 1.5rem; 
+  padding: 1.25rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  transition: box-shadow 0.2s ease-in-out;
+}
+
+.producto_carrito:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.imagen_producto_carrito {
+  width: 100px;
+  height: 100px;
+  object-fit: cover; 
+  border-radius: 6px;
+  flex-shrink: 0; 
+}
+
+.detalles_producto_carrito {
+  flex: 1; 
+  display: flex;
+  flex-direction: column;
+}
+
+.titulo_producto_carrito {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 0.25rem 0;
+}
+
+.precio_producto_carrito {
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: #111;
+  margin: 0;
+}
+
+
+.productos_en_carrito + button {
+  align-self: flex-end; 
+  margin-bottom: 1.5rem; 
+}
+
+.total_carrito {
+  display: flex;
+  justify-content: space-between; 
+  align-items: baseline;
+  margin-bottom: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 2px solid #f0f0f0; 
+}
+
+.total_texto {
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: #444;
+  margin: 0;
+}
+
+.total_valor {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #16975bff; 
+}
+
+.carrito_contenido > button:last-of-type {
+  padding: 0.8rem 1.5rem; 
+  font-size: 1.2rem;
+  font-weight: 600;
+  width: 100%;
+}

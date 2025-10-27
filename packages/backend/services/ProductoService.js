@@ -17,6 +17,7 @@ export class ProductoService {
         const vendedor = await validarUsuarioEncontrado(data.idUsuario, this.usuarioRepository);
         const producto = new Producto(vendedor, data.titulo, data.descripcion, data.precio, data.monedaCodigo);
         producto.stock = data.stock;
+        data.fotos.forEach(foto => producto.agregarImagen(foto));
         const ret = await this.productoRepository.save(producto);
         return ret;
     }

@@ -74,6 +74,10 @@
     color: #999;
 }
 
+.cantidad_carrito{
+    padding-left: 0.5rem;
+}
+
 .navbar-right {
     display: flex;
     align-items: center;
