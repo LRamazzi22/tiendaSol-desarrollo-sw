@@ -32,7 +32,7 @@ const HistorialDePedidosVendedor  = ({ vendedorId = "u-1003" }) => { // ID del v
       [EstadoPedido.PENDIENTE]: { label: "Pendiente", progress: 0, color: "#f39c12" },
       [EstadoPedido.CONFIRMADO]: { label: "Confirmado", progress: 25, color: "#3498db" },
       [EstadoPedido.EN_PREPARACION]: { label: "En Preparación", progress: 50, color: "#9b59b6" },
-      [EstadoPedido.ENVIADO]: { label: "Enviado", progress: 75, color: "#e67e22" },
+      [EstadoPedido.ENVIADO]: { label: "Enviado", progress: 75, color: "#e77e23ff" },
       [EstadoPedido.ENTREGADO]: { label: "Entregado", progress: 100, color: "#27ae60" },
       [EstadoPedido.CANCELADO]: { label: "Cancelado", progress: 0, color: "#95a5a6" }
     };

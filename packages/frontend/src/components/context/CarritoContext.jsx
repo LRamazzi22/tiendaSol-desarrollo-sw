@@ -17,7 +17,7 @@ export const CarritoProvider = ({ children }) => {
         setCarrito(prevCarrito => {
         // Buscamos si el producto (por su id) ya está en el carrito
         const itemExistente = prevCarrito.find(item => item.id === producto._id);
-
+        console.log(carrito);
         if (itemExistente) {
             // Si existe: Devolvemos un NUEVO array usando .map()
             return prevCarrito.map(item =>
@@ -38,7 +38,6 @@ export const CarritoProvider = ({ children }) => {
         setCarrito(prevCarrito => {
             // Buscamos si el producto (por su _id) ya está en el carrito
             const itemExistente = prevCarrito.find(item => item._id === producto._id);
-
             if (itemExistente) {
                 return prevCarrito.map(item =>
                     item._id === producto._id
@@ -75,6 +74,15 @@ export const CarritoProvider = ({ children }) => {
         });
     };
 
+    const obtenerVendedor = () => {
+        return carrito[0]?.nombreVendedor;
+    }
+
+    const verificarVendedor = (vendedor) => {
+        if( carrito.length === 0 ) return true;
+        return carrito[0]?.vendedor.toString() == vendedor;
+    }
+
     const limpiarCarrito = () => {
         setCarrito([]);
     }
@@ -85,7 +93,9 @@ export const CarritoProvider = ({ children }) => {
         agregarAlCarrito,
         restarDelCarrito,
         limpiarCarrito,
-        eliminarDelCarrito
+        eliminarDelCarrito,
+        verificarVendedor,
+        obtenerVendedor
     };
 
     return (

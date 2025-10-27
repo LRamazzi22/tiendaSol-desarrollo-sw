@@ -14,7 +14,7 @@ import { PedidoService } from "./services/PedidoService.js";
 import { PedidoController } from "./controllers/PedidoController.js";
 import { ProductoController } from "./controllers/productoController.js";
 import { NotificacionController } from "./controllers/notificacionController.js";
-import { ProductoService } from "./services/productoService.js";
+import { ProductoService } from "./services/ProductoService.js";
 import { NotificacionService } from "./services/notificacionService.js";
 import { MongoDBClient } from "./config/database.js"
 import { UsuarioController } from "./controllers/usuarioController.js";
@@ -47,7 +47,7 @@ const categoriaRepository = new CategoriaRepository();
 const notificacionRepository = new NotificacionRepository();
 
 //Instancias de Services
-const productoService = new ProductoService(productoRepository, usuarioRepository, categoriaRepository);
+const productoService = new ProductoService(productoRepository, usuarioRepository, categoriaRepository, usuarioRepository);
 const notificacionService = new NotificacionService(notificacionRepository);
 const usuarioService = new UsuarioService(usuarioRepository);
 const pedidoService = new PedidoService(pedidoRepository, usuarioRepository, productoRepository, notificacionService)

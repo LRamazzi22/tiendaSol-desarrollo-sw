@@ -13,18 +13,37 @@ export class ProductoService {
         this.categoriaRepository = categoriaRepository;
     }
 
+    async obtenerNombreUsuario(id)
+    {
+        const user = await this.usuarioRepository.findById(id);
+        const userObj = user.toObject();
+        return userObj.nombre;
+    }
+
+    async productoToDTO(producto) {
+        const productoObj = producto.toObject();
+        return {
+            ...productoObj, 
+            nombreVendedor: await this.obtenerNombreUsuario(productoObj.vendedor)
+        }
+    }
+
     async crearProducto(data) {
         const vendedor = await validarUsuarioEncontrado(data.idUsuario, this.usuarioRepository);
         const producto = new Producto(vendedor, data.titulo, data.descripcion, data.precio, data.monedaCodigo);
         producto.stock = data.stock;
         data.fotos.forEach(foto => producto.agregarImagen(foto));
         const ret = await this.productoRepository.save(producto);
-        return ret;
+        return await this.productoToDTO(ret);
     }
 
     async findById(id){
         const producto = await this.productoRepository.findById(id);
-        return producto;
+        if( !producto )
+        {
+            throw new NotFoundError("El producto no se ha encontrado");
+        }
+        return await this.productoToDTO(producto);
     }
 
     async agregarStock(idProducto, cantidad) {
@@ -72,6 +91,15 @@ export class ProductoService {
         }
     }
 
+    async productosPaginadosToDTO(productosPaginados){
+        return{
+            total: productosPaginados.total,
+            page: productosPaginados.page,
+            limit: productosPaginados.limit,
+            data: await Promise.all(productosPaginados.data.map( p => this.productoToDTO(p)))
+        }
+    }
+
     // Lucas: Hice modificaciones en el findByIdVendeor acá y en el repository para que, en caso de no mandar id, se mande todo
     // DISCUTIR POR LAS DUDAS CON EL TEAM
     async findByIdVendedor(idVendedor, page, limit, filtros) {
@@ -89,6 +117,7 @@ export class ProductoService {
                 throw new ServicesValidationException("El usuario seleccionado no es un vendedor")
             }
         }
-        return await this.productoRepository.findByIdVendedor(idVendedor, page, limit, filtros);
+        const productosPaginados = await this.productoRepository.findByIdVendedor(idVendedor, page, limit, filtros);
+        return await this.productosPaginadosToDTO(productosPaginados)
     }
 }

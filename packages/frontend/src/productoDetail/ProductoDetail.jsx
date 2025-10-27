@@ -7,6 +7,7 @@ import "./ProductoDetail.css";
 import { fetchOneProducto } from "../api/productoApi";
 import { useCart } from "../components/context/CarritoContext.jsx";
 import Carrito from "../components/Carrito";
+import { Typography } from "@mui/material";
 
 const conItems = (cantidadItems, producto) => ({...producto, cantidadItems})
 const ProductoDetail = ({}) => {
@@ -28,7 +29,7 @@ const ProductoDetail = ({}) => {
     setItems(1);
   }, [id]);
 
-  const { carrito, agregarAlCarrito } = useCart()
+  const { carrito, agregarAlCarrito, verificarVendedor } = useCart()
   
   const incrementarItems = () => {
     const nuevosItems = items + 1;
@@ -43,8 +44,17 @@ const ProductoDetail = ({}) => {
   };
 
   const comprar = () => {
-    agregarAlCarrito(producto, items)
-    navigate("/")
+    if( verificarVendedor(producto.vendedor) )
+    {
+      agregarAlCarrito(producto, items)
+      navigate("/")
+      alert('¡Producto añadido al carrito correctamente!');
+    }
+    else
+    {
+      alert('¡No puedes añadir al carrito productos de vendedores distintos!');
+    }
+    
   }
 
   if (!producto) {
@@ -61,18 +71,23 @@ const ProductoDetail = ({}) => {
   return (
     <div className="producto-detail-container">
       <div className="producto-header">
-        {/* CORRECCIÓN 1: Usa .titulo en lugar de .nombre */}
         <h1 className="producto-nombre">{producto.titulo}</h1>
-
-        {/* CORRECCIÓN 2: Usa .categorias[0]?.nombre (o el campo correcto) */}
-        <div className="producto-ubicacion">
+        <Typography 
+            variant="body2" 
+            sx={{ 
+              mt: -1, 
+              color: 'text.secondary' // Color gris estándar para texto secundario
+            }}
+        >
+          Vendido por {producto.nombreVendedor}
+        </Typography>
+        <div className="producto-categoria">
           {producto.categorias?.[0]?.nombre || 'Sin categoría'}
         </div>
       </div>
 
       <div className="producto-content">
         <div className="producto-image-section">
-          {/* CORRECCIÓN 3: Usa .fotos[0] en lugar de .imagen */}
           <img
             src={producto.fotos?.[0] || '/images/tiendaSolLogo.png'} // Usa la primera foto o una imagen por defecto
             alt={producto.titulo}

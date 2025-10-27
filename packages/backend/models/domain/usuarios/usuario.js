@@ -1,4 +1,5 @@
 import { TipoUsuario } from "./tipoUsuario.js"
+import { validarRuta } from "../validadorRutas.js";
 
 export class Usuario {
     id;
@@ -8,6 +9,11 @@ export class Usuario {
         this.telefono = telefono;
         this.tipo = TipoUsuario[tipo];
         this.fechaAlta = new Date();
+        this.fotos = []
     }
 
+    agregarImagen(rutaImagen) {
+        validarRuta(rutaImagen);
+        return this.fotos.push(rutaImagen);
+    }
 }

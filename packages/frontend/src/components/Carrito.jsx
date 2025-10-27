@@ -6,7 +6,7 @@ import { ButtonGroup } from '@mui/material';
 import './Carrito.css'
 
 const Carrito = () => {
-    const { sumarAlCarrito, restarDelCarrito, eliminarDelCarrito, limpiarCarrito } = useCart();
+    const { sumarAlCarrito, restarDelCarrito, eliminarDelCarrito, limpiarCarrito, obtenerVendedor } = useCart();
     const { carrito: productos_carrito } = useCart();
 
     const inicializarCampo = () => {
@@ -75,7 +75,7 @@ const Carrito = () => {
         ) : (
             <div className="carrito_contenido">
                 <div className="productos_en_carrito">
-                    {console.log(productos_carrito)}
+                    <span className="vendedor_nombre"> Productos de: {obtenerVendedor()}</span>
                     {productos_carrito.map((producto, index) => (
                     <div key={index} className="producto_carrito">
                         <img
@@ -106,11 +106,11 @@ const Carrito = () => {
                                     onClick={() => eliminarDelCarrito(producto)}
                                     variant="contained"
                                     sx={{
-                                        backgroundColor: 'rgba(251, 52, 52, 0.69)',
+                                        backgroundColor: '#fb3232b0',
                                         color: 'white',
                                         textTransform: 'none',
                                         '&:hover': {
-                                        backgroundColor: 'rgba(251, 52, 52, 1)', // más intenso al pasar el mouse
+                                        backgroundColor: '#c92a2a', // más intenso al pasar el mouse
                                         }
                                     }}
                                     >
@@ -124,11 +124,11 @@ const Carrito = () => {
                 <Button onClick={() => confirmarLimpiarCarrito()}
                         variant='contained'
                         sx={{
-                                backgroundColor: '#8b4513',
+                                backgroundColor: '#e67e22',
                                 color: 'white',
                                 textTransform: 'none',
                                 '&:hover': {
-                                backgroundColor: '#dd6006ff', // más intenso al pasar el mouse
+                                backgroundColor: '#d35400', // más intenso al pasar el mouse
                                 }
                         }}>
                     Limpiar carrito
@@ -136,17 +136,17 @@ const Carrito = () => {
                 <div className="total_carrito">
                     <h3 className="total_texto">Total: </h3>
                     <span className="total_valor">
-                        ${productos_carrito.reduce((total, producto) => total + producto.precio * producto.cantidad, 0)} 
+                        ${productos_carrito.reduce((total, producto) => total + producto.precio * producto.cantidad, 0).toLocaleString('es-AR')} 
                     </span>
                 </div>
                 <Button onClick={() => finalizarCompra()}
                         variant='contained'
                         sx={{
-                                backgroundColor: '#0f5132',
+                                backgroundColor: '#28af60',
                                 color: 'white',
                                 textTransform: 'none',
                                 '&:hover': {
-                                backgroundColor: '#16975bff', // más intenso al pasar el mouse
+                                backgroundColor: 'rgba(29, 117, 66, 1)', // más intenso al pasar el mouse
                                 }
                         }}>
                     Comprar
