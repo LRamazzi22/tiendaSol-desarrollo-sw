@@ -62,6 +62,9 @@ export class ProductoRepository {
 
 
         // Filtros dinámicos
+        if (filtros.excluirId) {
+             query._id = { $ne: new mongoose.Types.ObjectId(filtros.excluirId) };
+}
         if (filtros.titulo) {
             query.titulo = { $regex: filtros.titulo, $options: 'i' };
         }
