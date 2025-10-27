@@ -1,0 +1,150 @@
+:root {
+    --color-principal: #2a9fd6;
+}
+
+.mis-notificaciones-page {
+    padding: 18px 26px;
+    font-family: "Poppins", Arial, sans-serif;
+    background: #f6f7f8;
+    min-height: calc(100vh - 70px);
+}
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.page-header h2 {
+    margin: 0;
+    font-size: 20px;
+    color: #333;
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.toggle-read {
+    font-size: 13px;
+    color: #444;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Lista de notificaciones */
+.notif-list-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* Card */
+.notif-card {
+    background: #fff;
+    border: 1px solid #e2e6ea;
+    border-radius: 4px;
+    padding: 16px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.02);
+}
+
+.notif-card.unread {
+    border-left: 4px solid #2fa84f; /* indicador de no leido */
+}
+
+.notif-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.notif-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: space-between;
+}
+
+.notif-title {
+    font-weight: 700;
+    font-size: 15px;
+    color: #6798c0;
+    margin-bottom: 6px;
+}
+
+.badge-unread {
+    background: var(--color-principal);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* fecha */
+.notif-time {
+    font-size: 12px;
+    color: #9aa3ab;
+    margin-bottom: 8px;
+}
+
+/* mensaje secundario */
+.notif-message {
+    font-size: 13px;
+    color: #666;
+}
+
+/* acciones a la derecha */
+.notif-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-left: 18px;
+    align-items: flex-end;
+    flex-shrink: 0;
+}
+
+.btn {
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.btn-outline {
+    background: #fff;
+    border: 1px solid var(--color-principal);
+    color: var(--color-principal);
+}
+
+.btn-outline:hover {
+    background: rgba(42, 159, 214, 0.05);
+}
+
+.btn-link {
+    background: transparent;
+    border: none;
+    color: #9aa3ab;
+    text-decoration: underline;
+    padding: 6px;
+}
+
+.btn-link:hover {
+    color: #777;
+}
+
+/* respuesta si no hay items */
+.no-items {
+    padding: 20px;
+    color: #777;
+    text-align: center;
+    background: #fff;
+    border: 1px dashed #e3e7ea;
+    border-radius: 6px;
+}

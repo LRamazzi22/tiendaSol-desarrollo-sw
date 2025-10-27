@@ -1,10 +1,12 @@
 import React, { useState, useRef, useEffect } from "react";
 import "./NotificacionNav.css";
-import notificacionesMocked from "./mockData/notificacionesMocked";
+import notificacionesMocked from "../mockData/notificacionesMocked";
+import {useNavigate} from "react-router-dom";
 
 const ANIM_MS = 260;
 
 const NotificacionNav = () => {
+    const navigate = useNavigate();
     const [notifsOpen, setNotifsOpen] = useState(false);
     const [bellActive, setBellActive] = useState(false);
 
@@ -135,7 +137,8 @@ const NotificacionNav = () => {
                                                 className="mark-read-btn"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
-                                                    if (!n.read) markAsRead(n.id).then(r => {});
+                                                    if (!n.read) markAsRead(n.id).then(r => {
+                                                    });
                                                 }}
                                                 aria-label={n.read ? "Leída" : "Marcar como leída"}
                                                 title={n.read ? "Leída" : "Marcar como leída"}
@@ -154,6 +157,18 @@ const NotificacionNav = () => {
                                 {viewRead ? "No hay notificaciones leídas" : "No tienes notificaciones sin leer"}
                             </div>
                         )}
+                    </div>
+
+                    <div className="notifs-footer">
+                        <button
+                            className="see-all-btn"
+                            onClick={() => {
+                                setNotifsOpen(false);
+                                navigate("/notificaciones");
+                            }}
+                        >
+                            Ver mas!!
+                        </button>
                     </div>
                 </div>
             )}

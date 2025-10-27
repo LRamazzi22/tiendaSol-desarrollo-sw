@@ -10,6 +10,7 @@ import CssBaseline from '@mui/material/CssBaseline';
 import Carrito from './components/Carrito.jsx';
 import { CarritoProvider } from './components/context/CarritoContext.jsx';
 import Informacion from './components/footer_elements/Informacion.jsx';
+import ListaNotificaciones from './components/notificacion/ListaNotificaciones.jsx';
 
 const theme = createTheme({
   palette: {
@@ -34,6 +35,7 @@ return (
               <Route path="productos/:id" element={<ProductoDetail />} />
               <Route path="/carrito" element={<Carrito />} />
               <Route path="/informacion/:seccion" element={<Informacion />} />
+              <Route path="/notificaciones" element={<ListaNotificaciones />} />
             </Route>
           </Routes>
         </BrowserRouter>

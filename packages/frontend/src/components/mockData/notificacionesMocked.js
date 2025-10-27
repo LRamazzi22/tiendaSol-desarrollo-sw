@@ -2,7 +2,7 @@ export default [
   {
     id: "n-1",
     title: "Pedido enviado",
-    message: "Tu pedido #1234 fue enviado.",
+    message: "Hola Catalina, tu pedido #1234 fue enviado.",
     time: "2h",
     leida: false
   },
