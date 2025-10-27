@@ -1,20 +1,18 @@
 import React from 'react';
-import './paginacion.css';
+import Pagination from '@mui/material/Pagination';
+import Stack from '@mui/material/Stack';
 
-const Paginacion = ({ currentPage, totalPaginas, onPageChange }) => {
+export default function Paginacion({ currentPage, totalPaginas, onPageChange }) {
   return (
-    <div className="paginacion">
-      {Array.from({ length: totalPaginas }, (_, i) => i + 1).map((num) => (
-        <button
-          key={num}
-          onClick={() => onPageChange(num)}
-          className={num === currentPage ? 'active' : ''}
-        >
-          {num}
-        </button>
-      ))}
-    </div>
+    <Stack spacing={2} alignItems="center" mt={4} mb={4}>
+      <Pagination
+        count={totalPaginas}
+        page={currentPage}
+        onChange={(event, page) => onPageChange(page)}
+        color="primary" // Cambia color del botón activo
+        variant="outlined" // outlined, text, o contained
+        shape="rounded" // rounded o circular
+      />
+    </Stack>
   );
-};
-
-export default Paginacion;
+}

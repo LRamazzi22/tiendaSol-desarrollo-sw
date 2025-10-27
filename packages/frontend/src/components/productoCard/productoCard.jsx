@@ -1,38 +1,48 @@
 import React from 'react';
 import './productoCard.css';
-import { useNavigate } from 'react-router-dom';  
+import { Card, CardMedia, CardContent, CardActions, Typography, Button } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
 
 export default function ProductoCard({ producto }) {
   const imagen = producto.fotos?.[0] || '/images/camisetaLakers.jpg';
-  const navegar = useNavigate();
+  const navigate = useNavigate();
 
-  const handleVerDetalle = () =>{
-    navegar(`/productos/${producto._id}`)
-  }
-  const simbolosMoneda = {
-  PESO_ARG: '$',
-  DOLAR_USA: 'US$',
-  REAL: 'R$'
-};
+  const simbolosMoneda = { PESO_ARG: '$', DOLAR_USA: 'US$', REAL: 'R$' };
+  const simbolo = simbolosMoneda[producto.moneda] || '$';
 
-const simbolo = simbolosMoneda[producto.moneda] || '$';
-
+  const handleClick = () => {
+    navigate(`/productos/${producto._id}`);
+  };
 
   return (
-    <div className="product-card">
-      <img
-        className="product-media"
-        src={imagen}
+    <Card
+      className="card"
+      onClick={handleClick}
+      sx={{ cursor: 'pointer' }}
+    >
+      <CardMedia
+        component="img"
+        image={imagen}
         alt={producto.titulo}
       />
-      <div className="product-content">
-        <h3 className="product-title">{producto.titulo}</h3>
-        <p className="product-desc">{producto.descripcion || 'Sin descripción disponible'}</p>
-        <div className="product-footer">
-          <span className="price">{simbolo}{producto.precio}</span>
-        </div>
-        <button className="ver-detalles" onClick={handleVerDetalle}> Ver detalles</button>
-      </div>
-    </div>
+      <CardContent>
+        <Typography variant="h6">{producto.titulo}</Typography>
+        <Typography variant="body2" color="text.secondary">
+          {producto.descripcion || 'Sin descripción disponible'}
+        </Typography>
+        <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mt: 1 }}>
+          {simbolo}{producto.precio}
+        </Typography>
+      </CardContent>
+      <CardActions>
+        <Button
+          variant="contained"
+          sx={{ backgroundColor: '#6798c0', color: '#fff', '&:hover': { backgroundColor: '#5a87ad' } }}
+          onClick={() => navigate(`/productos/${producto._id}`)}
+        >
+          Ver producto
+        </Button>
+      </CardActions>
+    </Card>
   );
 }
