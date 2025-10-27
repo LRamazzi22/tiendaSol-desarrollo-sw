@@ -31,9 +31,8 @@ const ProductoDetail = ({}) => {
           excluirId: productoActualId,
           activo: true
         };
-        console.log("los sugeridos", params);
+      
         const resultadoSugeridos = await getProductos(params);
-        console.log("result", resultadoSugeridos);
         setSugeridos(resultadoSugeridos.data);
       }
     };
