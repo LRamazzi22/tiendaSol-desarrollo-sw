@@ -167,7 +167,7 @@ const NotificacionNav = () => {
                                 navigate("/notificaciones");
                             }}
                         >
-                            Ver mas!!
+                            Ver más
                         </button>
                     </div>
                 </div>
