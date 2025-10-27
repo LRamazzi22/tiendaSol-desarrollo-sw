@@ -83,36 +83,41 @@ const Carrito = () => {
                             alt={producto.titulo}
                             className="imagen_producto_carrito"
                         />
-                        <div className="detalles_producto_carrito">
-                            <h3 className="titulo_producto_carrito">{producto.titulo}</h3>
-                            <span className="precio_producto_carrito">${producto.precio.toLocaleString('es-AR')} {producto.moneda}</span>
-                            <ButtonGroup className="botones_cantidad" variant="outlined" aria-label="outlined button group">
-                            <Button
-                                size="small"
-                                variant="outlined"
-                                onClick={() => restarDelCarrito(producto.id)}
-                                disabled={producto.cantidad === 1} // <-- ¡AÑADE ESTO!
-                                >
-                                -
-                            </Button>
-                            <Button disabled>{producto.cantidad}</Button>
-                            <Button onClick={() => sumarAlCarrito(producto)}>+</Button>
-                        </ButtonGroup>
+                        <div className="info_y_eliminar">
+                            <div className="detalles_producto_carrito">
+                                <h3 className="titulo_producto_carrito">{producto.titulo}</h3>
+                                <span className="precio_producto_carrito">${producto.precio.toLocaleString('es-AR')} {producto.moneda}</span>
+                                <ButtonGroup className="botones_cantidad" variant="outlined" aria-label="outlined button group">
+                                <Button
+                                    size="small"
+                                    variant="outlined"
+                                    onClick={() => restarDelCarrito(producto.id)}
+                                    disabled={producto.cantidad === 1} // <-- ¡AÑADE ESTO!
+                                    >
+                                    -
+                                </Button>
+                                <Button disabled>{producto.cantidad}</Button>
+                                <Button onClick={() => sumarAlCarrito(producto)}>+</Button>
+                                
+                                </ButtonGroup>
+                            </div>
+                            <div className="boton_eliminar">
+                                <Button
+                                    onClick={() => eliminarDelCarrito(producto)}
+                                    variant="contained"
+                                    sx={{
+                                        backgroundColor: 'rgba(251, 52, 52, 0.69)',
+                                        color: 'white',
+                                        textTransform: 'none',
+                                        '&:hover': {
+                                        backgroundColor: 'rgba(251, 52, 52, 1)', // más intenso al pasar el mouse
+                                        }
+                                    }}
+                                    >
+                                    Eliminar
+                                </Button>
+                            </div>
                         </div>
-                        <Button
-                            onClick={() => eliminarDelCarrito(producto)}
-                            variant="contained"
-                            sx={{
-                                backgroundColor: 'rgba(251, 52, 52, 0.69)',
-                                color: 'white',
-                                textTransform: 'none',
-                                '&:hover': {
-                                backgroundColor: 'rgba(251, 52, 52, 1)', // más intenso al pasar el mouse
-                                }
-                            }}
-                            >
-                            Eliminar
-                        </Button>
                     </div>
                 ))}
                 </div>
