@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./Navbar.css";
 import NotificacionNav from "./NotificacionNav";
+import { useCart } from "./context/CarritoContext";
 
 const Navbar = () => {
   const [menuAbierto, setMenuAbierto] = useState(false);
@@ -23,7 +24,7 @@ const manejarBusqueda = (e) => {
   }
 };
 
-
+const { carrito } = useCart();
 
   // Cerrar menú al hacer click fuera
   useEffect(() => {
@@ -94,9 +95,10 @@ const manejarBusqueda = (e) => {
       <div className="navbar-right">
         <NotificacionNav/>
 
-        <a href="#" className="navbar-icon" aria-label="Carrito">
+        <Link to="/carrito" className="navbar-icon" aria-label="Carrito">
           <i className="fa-solid fa-cart-shopping"></i>
-        </a>
+          <span className="cantidad_carrito">{carrito.length}</span> 
+        </Link>
         
         {/* Menú desplegable del usuario */}
         <div className="user-menu-container" ref={menuRef}>

@@ -5,13 +5,15 @@ import { useNavigate } from "react-router-dom";
 import { ButtonGroup, Button } from '@mui/material';
 import "./ProductoDetail.css";
 import { fetchOneProducto } from "../api/productoApi";
+import { useCart } from "../components/context/CarritoContext.jsx";
+import Carrito from "../components/Carrito";
 
 const conItems = (cantidadItems, producto) => ({...producto, cantidadItems})
-const ProductoDetail = ({ carrito, actualizarCarrito }) => {
+const ProductoDetail = ({}) => {
   const navigate = useNavigate()
   const { id } = useParams();
-  
-  const [producto, setProducto] = useState(null);
+  const [producto, setProducto] = useState();
+
   useEffect(() => {
     const cargarProducto = async () => {
         const data = await fetchOneProducto(id); 
@@ -19,13 +21,14 @@ const ProductoDetail = ({ carrito, actualizarCarrito }) => {
     };
     cargarProducto();
   }, [id]);
-console.log("el Producto", producto)
 
-  const [items, setItems] = useState(0);
+  const [items, setItems] = useState(1);
 
   useEffect(() => {
-    setItems(0);
-  }, [id, carrito]);
+    setItems(1);
+  }, [id]);
+
+  const { carrito, agregarAlCarrito } = useCart()
   
   const incrementarItems = () => {
     const nuevosItems = items + 1;
@@ -40,7 +43,7 @@ console.log("el Producto", producto)
   };
 
   const comprar = () => {
-    actualizarCarrito(conItems(items, producto))  
+    agregarAlCarrito(producto, items)
     navigate("/")
   }
 
@@ -90,11 +93,15 @@ console.log("el Producto", producto)
         </div>
       <div className="comprar-container">
         <ButtonGroup variant="outlined" aria-label="outlined button group">
-          <Button onClick={decrementarItems} disabled={items === 0}>-</Button>
+          <Button onClick={decrementarItems} disabled={items === 1}>-</Button>
           <Button disabled>{items}</Button>
           <Button onClick={incrementarItems}>+</Button>
         </ButtonGroup>
+        { carrito.some(item => item._id === producto._id) ? (
+        <button className="en_carrito" >En carrito.</button>
+        ) : (
         <button className="comprar" onClick={comprar}>Añadir al carrito</button>
+        )}
       </div>
     </div>
   );

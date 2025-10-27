@@ -29,7 +29,7 @@ const simbolo = simbolosMoneda[producto.moneda] || '$';
         <h3 className="product-title">{producto.titulo}</h3>
         <p className="product-desc">{producto.descripcion || 'Sin descripción disponible'}</p>
         <div className="product-footer">
-          <span className="price">{simbolo}{producto.precio}</span>
+          <span className="price">{simbolo}{producto.precio.toLocaleString('es-AR')}</span>
         </div>
         <button className="ver-detalles" onClick={handleVerDetalle}> Ver detalles</button>
       </div>

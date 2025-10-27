@@ -146,8 +146,8 @@ body {
   color: #666;
 }
 
-.comprar{
-  background-color: var(--ColorFeli1);
+.comprar, .en_carrito{
+  background-color: var(--BotonEditar);
   color: white;
   padding: 8px 12px;
   border-radius: 6px;

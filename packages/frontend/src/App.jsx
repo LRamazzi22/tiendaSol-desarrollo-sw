@@ -1,8 +1,5 @@
-
 import './App.css';
-
 import Historial from './components/Historial.jsx';
-
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Layout from './components/layout/Layout.jsx';
 import React from 'react';
@@ -13,6 +10,8 @@ import MiPerfil from "./components/MiPerfil";
 import ProductoDetail from './productoDetail/ProductoDetail.jsx';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
+import Carrito from './components/Carrito.jsx';
+import { CarritoProvider } from './components/context/CarritoContext.jsx';
 
 const theme = createTheme({
   palette: {
@@ -24,6 +23,7 @@ const theme = createTheme({
 function App() {
 return (
     <ThemeProvider theme={theme}>
+      <CarritoProvider>
       <CssBaseline /> 
       <div className="App">
         <BrowserRouter>
@@ -34,10 +34,12 @@ return (
               <Route path="historial/:id" element={<Historial />} />
               <Route path="perfil/:userId" element={<MiPerfil />} />
               <Route path="productos/:id" element={<ProductoDetail />} />
+              <Route path="/carrito" element={<Carrito />} />
             </Route>
           </Routes>
         </BrowserRouter>
       </div>
+      </CarritoProvider>
     </ThemeProvider>
   );
 }
