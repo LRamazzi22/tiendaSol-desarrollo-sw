@@ -15,7 +15,9 @@ const ProductoDetail = ({}) => {
   const { id } = useParams();
   const [producto, setProducto] = useState();
   const [sugeridos, setSugeridos] = useState([]);
-  const [pagina, setPagina] = useState(2);
+  const [pagina, setPagina] = useState(1);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
 
   useEffect(() => {
     const cargarProducto = async () => {
@@ -29,6 +31,7 @@ const ProductoDetail = ({}) => {
         const params = {
           page: pagina,
           limit: 4,
+          total: totalProductos,
           categoria: categoriaNombre,
           excluirId: productoActualId,
           activo: true
@@ -39,9 +42,11 @@ const ProductoDetail = ({}) => {
       }
     };
     cargarProducto();
-  }, [id]);
-
+  }, [id, pagina]);
+  const totalProductos = 0;
   const [items, setItems] = useState(1);
+  const cantPagsProdsSug = Math.floor(totalProductos/4)
+
 
   useEffect(() => {
     setItems(1);
@@ -61,18 +66,22 @@ const ProductoDetail = ({}) => {
     }
   };
 
+  const siguientePagina = () => {
+    setPagina(pagina + 1) 
+  }
+
+  const anteriorPagina = () => {
+    setPagina(pagina - 1)
+  }
+
   const comprar = () => {
     if( verificarVendedor(producto.vendedor) )
     {
       agregarAlCarrito(producto, items)
-      navigate("/")
-      alert('¡Producto añadido al carrito correctamente!');
+      //navigate("/")
+      setSuccessMessage(`¡"${producto.titulo}" se agregó al carrito!`);
+      setShowSuccessModal(true);
     }
-    else
-    {
-      alert('¡No puedes añadir al carrito productos de vendedores distintos!');
-    }
-    
   }
   
   if (!producto) {
@@ -104,7 +113,6 @@ const ProductoDetail = ({}) => {
           <span className="text_categoria">{producto.categorias?.[0]?.nombre || 'Sin categoría'}</span>
         </div>
       </div>
-
       <div className="producto-content">
         <div className="producto-image-section">
           <img
@@ -114,15 +122,10 @@ const ProductoDetail = ({}) => {
           />
         </div>
       </div>
-
        <div className="producto-info-section">
           <div className="producto-description">
             {producto.descripcion}
           </div>
-
-          
-
-      
             <div className="producto-price-section">
               <div className="producto-precio">$ {producto.precio?.toLocaleString()}</div>
               <div className="price-details">Impuestos incluidos</div>        
@@ -141,17 +144,66 @@ const ProductoDetail = ({}) => {
           )}
         </div>
       </div>
-      {sugeridos.length > 0 && (
-        <div className="sugeridos-section">
-          <h2>También te podría interesar</h2>
-          <div className="sugeridos-grid">
-            {sugeridos.map((prod) => (
-              <ProductoCard key={prod._id} producto={prod} />
-            ))}
+          {sugeridos.length > 0 && (
+        <div className="carousel-container sugeridos-section"> 
+          <h2 className="carousel-title">También te podría interesar</h2>
+    
+          <div className="carousel-wrapper">
+            <div className="carousel-viewport">
+              <div className="carousel-track"> 
+                {sugeridos.map((prod) => (
+                  <div className="carousel-card" key={prod._id}>
+                  <ProductoCard key={prod._id} producto={prod} />
+                  </div>
+                ))}
+              </div>
+            </div>
+            {cantPagsProdsSug > 1 && (
+            <>
+              <button
+                onClick={anteriorPagina}
+                disabled={pagina === 1}
+                className={`carousel-btn left-btn ${
+                  pagina === 1 ? "disabled" : ""
+                }`}
+              >
+                ◀
+              </button>
+              <button
+                onClick={siguientePagina}
+                disabled={pagina >= cantPagsProdsSug}
+                className={`carousel-btn right-btn ${
+                  pagina >= cantPagsProdsSug ? "disabled" : ""
+                }`}
+              >
+                ▶
+              </button>
+            </>
+            )}
           </div>
         </div>
       )}
-    
+      {showSuccessModal && (
+        <div className="modal-overlay" onClick={() => setShowSuccessModal(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <i className="fa-solid fa-circle-check modal-icon-success"></i>
+              <h2>Operación Exitosa</h2>
+            </div>
+            <p className="modal-text">
+              {successMessage}
+            </p>
+            <div className="modal-actions">
+              <button 
+                className="modal-button modal-button-primary"
+                onClick={() => setShowSuccessModal(false)}
+              >
+                Aceptar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 };
