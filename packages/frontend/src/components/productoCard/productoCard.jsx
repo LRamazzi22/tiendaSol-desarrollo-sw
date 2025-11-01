@@ -25,9 +25,8 @@ export default function ProductoCard({ producto }) {
           image={imagen}
           alt={producto.titulo}
           className="picture"
-          // 👇 Agregá la prop 'sx' con estas dos líneas
           sx={{
-                  objectFit: 'contain'   // Asegura que la imagen se vea completa y centrada
+                  objectFit: 'contain'   
           }}
         />
       <CardContent>
@@ -37,7 +36,7 @@ export default function ProductoCard({ producto }) {
             variant="body2" 
             sx={{ 
               mt: 0.25, 
-              color: 'text.secondary' // Color gris estándar para texto secundario
+              color: 'text.secondary'
             }}
         >
           Vendido por {producto.nombreVendedor}

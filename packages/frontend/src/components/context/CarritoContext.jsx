@@ -66,7 +66,6 @@ export const CarritoProvider = ({ children }) => {
         });
     };
 
-    // Nueva función: agrupa productos por vendedor
     const agruparPorVendedor = () => {
         const grupos = {};
         
@@ -90,7 +89,6 @@ export const CarritoProvider = ({ children }) => {
         return Object.values(grupos);
     };
 
-    // Nueva función: elimina todos los productos de un vendedor
     const limpiarCarritoPorVendedor = (vendedorId) => {
         setCarrito(prevCarrito => 
             prevCarrito.filter(item => item.vendedor?.toString() !== vendedorId)
@@ -99,11 +97,6 @@ export const CarritoProvider = ({ children }) => {
 
     const obtenerVendedor = () => {
         return carrito[0]?.nombreVendedor;
-    };
-
-    // Ya no necesitamos verificar vendedor único
-    const verificarVendedor = (vendedor) => {
-        return true; // Ahora permitimos cualquier vendedor
     };
 
     const limpiarCarrito = () => {
@@ -121,7 +114,6 @@ export const CarritoProvider = ({ children }) => {
         restarDelCarrito,
         limpiarCarrito,
         eliminarDelCarrito,
-        verificarVendedor,
         obtenerVendedor,
         agruparPorVendedor,
         limpiarCarritoPorVendedor,

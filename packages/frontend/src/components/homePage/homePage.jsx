@@ -24,7 +24,7 @@ export default function HomePage() {
       if (value !== '') params[key] = value;
     }
     if (!params.page) params.page = 1;
-    if (!params.limit) params.limit = 10;
+    if (!params.limit) params.limit = 12;
     return params;
   };
 
