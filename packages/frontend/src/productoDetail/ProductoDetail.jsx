@@ -9,12 +9,13 @@ import { useCart } from "../components/context/CarritoContext.jsx";
 import ProductoCard from "../components/productoCard/productoCard.jsx";
 import { Typography } from "@mui/material";
 
-//const conItems = (cantidadItems, producto) => ({...producto, cantidadItems})
+
 const ProductoDetail = ({}) => {
   const navigate = useNavigate()
   const { id } = useParams();
   const [producto, setProducto] = useState();
   const [sugeridos, setSugeridos] = useState([]);
+  const [pagina, setPagina] = useState(2);
 
   useEffect(() => {
     const cargarProducto = async () => {
@@ -26,6 +27,7 @@ const ProductoDetail = ({}) => {
         const productoActualId = data._id;
 
         const params = {
+          page: pagina,
           limit: 4,
           categoria: categoriaNombre,
           excluirId: productoActualId,
@@ -93,7 +95,7 @@ const ProductoDetail = ({}) => {
             variant="body2" 
             sx={{ 
               mt: -1, 
-              color: 'text.secondary' // Color gris estándar para texto secundario
+              color: 'text.secondary'
             }}
         >
           Vendido por {producto.nombreVendedor}
@@ -106,7 +108,7 @@ const ProductoDetail = ({}) => {
       <div className="producto-content">
         <div className="producto-image-section">
           <img
-            src={producto.fotos?.[0] || '/images/tiendaSolLogo.png'} // Usa la primera foto o una imagen por defecto
+            src={producto.fotos?.[0] || '/images/tiendaSolLogo.png'} 
             alt={producto.titulo}
             className="producto-imagen"
           />
