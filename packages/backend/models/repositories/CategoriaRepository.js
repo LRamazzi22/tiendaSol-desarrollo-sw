@@ -72,4 +72,10 @@ export class CategoriaRepository
             throw new DomainValidationException("Se ha ingresado un id con formato inválido.");
         }
     }
+
+    async findByNombre(nombre) {
+    const categoria = await this.model.findOne({ nombre: new RegExp(`^${nombre}$`, 'i') });
+    return categoria;
+}
+
 }

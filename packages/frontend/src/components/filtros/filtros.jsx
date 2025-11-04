@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import './filtros.css'
 import { getVendedores } from '../../api/productoApi';
+import { getCategorias } from '../../api/productoApi';
 
 export default function Filters({ initial = {}, onClose }) {
 
@@ -14,6 +15,7 @@ export default function Filters({ initial = {}, onClose }) {
   const [precioMax, setPrecioMax] = useState(initial.precioMax || '');
   const [orden, setOrden] = useState(initial.orden || '');
   const [vendedores, setVendedores] = useState([]);
+  const [categorias, setCategorias] = useState([]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -21,6 +23,8 @@ export default function Filters({ initial = {}, onClose }) {
           const vendedoresBack = await getVendedores();
           setVendedores(vendedoresBack);
           console.log(vendedores);
+          const categoriasBack = await getCategorias();
+          setCategorias(categoriasBack); 
         } catch (error) {
           console.error("Error al obtener vendedores", error);
         }
@@ -98,7 +102,12 @@ export default function Filters({ initial = {}, onClose }) {
       </div>
       <div className="filter-group">
         <label>Categoría</label>
-        <input value={categoria} onChange={e => setCategoria(e.target.value)} placeholder="ej: Hogar" />
+        <select value={categoria} onChange={e => setCategoria(e.target.value)}>
+          <option value="">Todas</option>
+          {categorias.map(cat => (
+          <option key={cat._id} value={cat.nombre}>{cat.nombre}</option>
+        ))}
+        </select>
       </div>
       <div className="filter-group">
         <label>Precio mínimo</label>

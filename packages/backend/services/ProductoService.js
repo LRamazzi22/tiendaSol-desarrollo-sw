@@ -7,10 +7,11 @@ import { UsuarioModel } from "../models/schemas/usuarioSchema.js";
 import { ServicesValidationException } from "../errors/ServicesValidationException.js"
 export class ProductoService {
 
-    constructor(productoRepository, usuarioRepository, categoriaRepository) {
+    constructor(productoRepository, usuarioRepository, categoriaRepository, categoriaService) {
         this.productoRepository = productoRepository;
         this.usuarioRepository = usuarioRepository;
         this.categoriaRepository = categoriaRepository;
+        this.categoriaService = categoriaService;
     }
 
     async obtenerNombreUsuario(id)
@@ -33,6 +34,14 @@ export class ProductoService {
         const producto = new Producto(vendedor, data.titulo, data.descripcion, data.precio, data.monedaCodigo);
         producto.stock = data.stock;
         data.fotos.forEach(foto => producto.agregarImagen(foto));
+
+        if (Array.isArray(data.categorias)) {
+        for (const nombreCategoria of data.categorias) {
+            const categoria = await this.categoriaService.crearCategoriaSiNoExiste(nombreCategoria);
+            producto.agregarCategoria(categoria);
+        }
+    }
+
         const ret = await this.productoRepository.save(producto);
         return await this.productoToDTO(ret);
     }

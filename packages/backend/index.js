@@ -19,6 +19,8 @@ import { NotificacionService } from "./services/notificacionService.js";
 import { MongoDBClient } from "./config/database.js"
 import { UsuarioController } from "./controllers/usuarioController.js";
 import { UsuarioService } from "./services/usuarioService.js";
+import { CategoriaService } from "./services/categoriaService.js";
+import { CategoriaController } from "./controllers/categoriaController.js";
 
 const app = express();
 app.use(express.json());
@@ -47,18 +49,21 @@ const categoriaRepository = new CategoriaRepository();
 const notificacionRepository = new NotificacionRepository();
 
 //Instancias de Services
-const productoService = new ProductoService(productoRepository, usuarioRepository, categoriaRepository, usuarioRepository);
+const categoriaService = new CategoriaService(categoriaRepository);
+const productoService = new ProductoService(productoRepository, usuarioRepository, categoriaRepository, categoriaService);
 const notificacionService = new NotificacionService(notificacionRepository);
 const usuarioService = new UsuarioService(usuarioRepository);
 const pedidoService = new PedidoService(pedidoRepository, usuarioRepository, productoRepository, notificacionService)
 
 //Instancias de Controladores
+const categoriaController = new CategoriaController(categoriaService)
 const pedidoController = new PedidoController(pedidoService)
 const productoController = new ProductoController(productoService)
 const notificacionController = new NotificacionController(notificacionService);
 const usuarioController = new UsuarioController(usuarioService);
 
 // Registrar el controlador correctamente (instancia, no clase)
+server.setController(CategoriaController,categoriaController);
 server.setController(PedidoController, pedidoController);
 server.setController(ProductoController, productoController);
 server.setController(NotificacionController, notificacionController);

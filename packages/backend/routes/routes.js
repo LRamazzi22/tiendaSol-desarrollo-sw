@@ -2,6 +2,7 @@ import pedidosRoutes from "./pedidosRoutes.js"
 import productoRoutes from "./productoRoutes.js";
 import usuarioRoutes from "./usuarioRoutes.js";
 import notificacionesRoutes from "./notificacionesRoutes.js";
+import categoriaRoutes from "./categoriaRoutes.js";
 
-const routes = [productoRoutes, pedidosRoutes, usuarioRoutes, notificacionesRoutes];
+const routes = [productoRoutes, pedidosRoutes, usuarioRoutes, notificacionesRoutes, categoriaRoutes];
 export default routes;

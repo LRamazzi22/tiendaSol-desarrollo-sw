@@ -76,16 +76,13 @@ const ProductoDetail = ({}) => {
 
   const comprar = () => {
       agregarAlCarrito(producto, items)
-<<<<<<< HEAD
       //navigate("/")
       setSuccessMessage(`¡"${producto.titulo}" se agregó al carrito!`);
       setShowSuccessModal(true);
     }
-=======
-      navigate("/")
-      alert('¡Producto añadido al carrito correctamente!');
->>>>>>> 2566d5b677b2a05fbdbb6dc5d991fad605bfd935
-  }
+      //navigate("/")
+      //alert('¡Producto añadido al carrito correctamente!');
+ // }
   
   if (!producto) {
     return (
