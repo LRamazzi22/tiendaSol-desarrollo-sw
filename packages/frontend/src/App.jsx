@@ -17,6 +17,8 @@ import CrearProducto from './components/producto/CrearProducto.jsx';
 import React from 'react';
 import { SessionContextProvider } from './components/context/SesionContext.jsx';
 import { ProtectedRoute } from './components/protectedRoute.jsx'; 
+import Checkout from './components/checkout/Checkout.jsx';
+import NotFoundPage from './components/NotFoundPage/NotFoundPage.jsx';
 
 const theme = createTheme({
   palette: {
@@ -85,6 +87,14 @@ function App() {
                     </ProtectedRoute>
                   } />
                   
+                  <Route path="checkout" element={
+                    <ProtectedRoute>
+                      <Checkout/>
+                    </ProtectedRoute>} 
+                    />
+
+                  <Route path="*" element={<NotFoundPage />} />  
+
                   <Route path="notificaciones" element={
                     <ProtectedRoute>
                       <ListaNotificaciones />
