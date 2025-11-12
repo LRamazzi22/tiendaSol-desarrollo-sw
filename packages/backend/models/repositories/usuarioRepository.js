@@ -61,6 +61,26 @@ export class UsuarioRepository {
         return usuario;
     }
 
+    /* async findByNombre(nombre){
+        const usuario = await this.model.findOne({nombre})
+        return usuario
+    } */
+
+    async findByNombre(nombre) {
+  try {
+    const usuario = await this.model.find({ nombre: nombre });
+
+    if (!usuario) {
+      throw new Error("Usuario no encontrado");
+    }
+
+    return usuario;
+  } catch (err) {
+    // Podés manejar los errores aquí o volver a lanzarlos
+    throw err;
+  }
+}
+
     async getVendedores() {
         return await this.model.find({ tipo: "VENDEDOR" });
     }

@@ -1,21 +1,79 @@
+import jwt from 'jsonwebtoken';
+import bcrypt from 'bcrypt';
 export class UsuarioController {
     constructor(usuarioService) {
         this.usuarioService = usuarioService;
     }
 
     async save(req, res, next) {
+
+       
         try {
+            const { email, password, nombre, tipo, telefono} = req.body;
+
+            if (!email || !password || !nombre || !tipo || !telefono) {
+                return res.status(400).json({ err: "Faltan datos obligatorios" });
+            }
+
+            if (password.length < 6) {
+                return res.status(400).json({ err: "La contraseña debe tener al menos 6 caracteres" });
+            }
+
+            if(typeof telefono !== 'string') {
+                return res.status(400).json({ err: "El teléfono debe ser un string" });
+            }
+
+            const hash = await bcrypt.hash(password, 10);
+            req.body.password = hash;
+
             const nuevo = await this.usuarioService.save(req.body);
-            res.status(201).json(nuevo);
+
+                const token = jwt.sign(
+                { id: nuevo.id,
+                nombre: req.nombre, 
+                email: req.email, tipo: req.tipo },
+                process.env.JWT_SECRET,
+                 { expiresIn: '1h' } );
+                res.status(201).json(token);
+
         } catch (err) {
             if (err.code === 11000) {
-                // clave duplicada (por unique)
+        
                 return res.status(400).json({ err: "El email ya está registrado" });
             }
             next(err);
         }
     }
 
+
+    async login(req, res){
+            const { email, password, nombre, tipo, telefono} = req.body;
+
+        const user = await this.usuarioService.findByNombre(nombre);
+        if (!user) {
+        return res.status(401).json({ message: 'Usuario no encontrado' });
+        }
+
+    const validPassword = await bcrypt.compare(password, user[0].password);
+
+    if (!validPassword) {
+        return res.status(401).json({ message: 'Contraseña incorrecta' });
+    }
+
+                const token = jwt.sign(
+                { id: user.id,
+                nombre: req.nombre, 
+                email: req.email, tipo: req.tipo },
+                process.env.JWT_SECRET,
+                 { expiresIn: '1h' } );
+            
+
+    
+    res.status(200).json({ token });
+    }
+
+
+    
     async deleteById(req, res, next) {
         try {
             const eliminado = await this.usuarioService.deleteById(req.params.id);

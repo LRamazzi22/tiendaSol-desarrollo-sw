@@ -5,7 +5,8 @@ import { TipoUsuario } from "../domain/usuarios/tipoUsuario.js";
 const usuarioSchema = new mongoose.Schema({
     nombre:{
         type: String,
-        required: true
+        required: true,
+        unique: true
     },
     email:{
         type: String,
@@ -20,6 +21,10 @@ const usuarioSchema = new mongoose.Schema({
         type: String,
         enum: Object.values(TipoUsuario),
         required: true
+    },
+    password:{
+        type: String,
+        required : true
     }},
     {
         timestamps: true,

@@ -21,4 +21,8 @@ export class UsuarioService {
     async findAll() {
         return await this.usuarioRepository.findAll()
     }
+
+    async findByNombre(nombre){
+        return await this.usuarioRepository.findByNombre(nombre)
+    }
 }
