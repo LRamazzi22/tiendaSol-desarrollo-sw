@@ -35,22 +35,22 @@ export default function HomePage() {
   };
 
   useEffect(() => {
-    setCargando(true);
-    const params = buildParamsFromQuery();
+        setCargando(true);
+        const params = buildParamsFromQuery();
 
-    getProductos(params)
-      .then(res => {
-        const productos = Array.isArray(res.data) ? res.data : res.data?.data || [];
-        setProductos(productos);
-        setPaginaActual(Number(res.page) || 1);
-        setTotalPaginas(Math.ceil(res.total / res.limit));
-      })
-      .catch(err => {
-        console.error('Error al traer productos', err);
-        setProductos([]);
-      })
-      .finally(() => setTimeout(() => setCargando(false), 300));
-  }, [location.search]);
+        getProductos(params)
+          .then(res => {
+            const productos = Array.isArray(res.data) ? res.data : res.data?.data || [];
+            setProductos(productos);
+            setPaginaActual(Number(res.page) || 1);
+            setTotalPaginas(Math.ceil(res.total / res.limit));
+          })
+          .catch(err => {
+            console.error('Error al traer productos', err);
+            setProductos([]);
+          })
+          .finally(() => setTimeout(() => setCargando(false), 300));
+    }, [location.search]);
 
   return (
     <div className="home-container">

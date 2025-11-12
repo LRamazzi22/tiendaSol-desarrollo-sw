@@ -11,6 +11,8 @@ import Carrito from './components/Carrito.jsx';
 import { CarritoProvider } from './components/context/CarritoContext.jsx';
 import Informacion from './components/footer_elements/Informacion.jsx';
 import ListaNotificaciones from './components/notificacion/ListaNotificaciones.jsx';
+import Checkout from './components/checkout/Checkout.jsx';
+import NotFoundPage from './components/NotFoundPage/NotFoundPage.jsx';
 
 const theme = createTheme({
   palette: {
@@ -39,6 +41,8 @@ return (
               <Route path="/carrito" element={<Carrito />} />
               <Route path="/informacion/:seccion" element={<Informacion />} />
               <Route path="/notificaciones" element={<ListaNotificaciones />} />
+              <Route path="checkout" element={<Checkout/>} />
+              <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
         </BrowserRouter>
