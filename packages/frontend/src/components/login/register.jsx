@@ -1,23 +1,4 @@
-/* import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-
-export default function Register(){
-    const [form, setForm] = useState({
-    nombre: '',
-    email: '',
-    telefono: '',
-    tipo: '',
-    password: ''
-  });
-  const navigate = useNavigate()
-
-  const handleRegister = async() => {
-    await register(form)
-    navigate('/')
-  }
-}  */
-
-  import React, { useState } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Box,
@@ -42,6 +23,7 @@ import {
   AccountCircle,
 } from "@mui/icons-material";
 import { register } from "../../api/usuarioApi";
+import { useSesion } from "../context/SesionContext"
 
 export default function Register() {
   const navigate = useNavigate();
@@ -59,6 +41,7 @@ export default function Register() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const { iniciarSesion } = useSesion();
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -85,10 +68,15 @@ export default function Register() {
     // cambiar cuando se haga el context
       const res = await  register(form);
       console.log("Respuesta del registro:", res);
-      //localStorage.setItem("userToken", res.token);
-      //localStorage.setItem("userId", res.usuario._id);
-      //localStorage.setItem("userName", res.usuario.nombre);
-      navigate("/productos");
+      localStorage.removeItem("userToken");
+      localStorage.removeItem("userId");
+      const exito = iniciarSesion(res);
+      console.log("Inicio de sesión exitoso:", exito);
+      if (exito) {
+             navigate("/productos")
+      } else {
+        setError("Error al iniciar sesión");
+      }
     } catch (err) {
       setError("Error al registrarse. Intente nuevamente.");
       console.error("Error en registro:", err);

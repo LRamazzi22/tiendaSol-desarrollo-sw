@@ -21,6 +21,7 @@ import { UsuarioController } from "./controllers/usuarioController.js";
 import { UsuarioService } from "./services/usuarioService.js";
 import { CategoriaService } from "./services/categoriaService.js";
 import { CategoriaController } from "./controllers/categoriaController.js";
+import { mediaController } from "./controllers/mediaController.js";
 
 const app = express();
 app.use(express.json());
@@ -61,6 +62,7 @@ const pedidoController = new PedidoController(pedidoService)
 const productoController = new ProductoController(productoService)
 const notificacionController = new NotificacionController(notificacionService);
 const usuarioController = new UsuarioController(usuarioService);
+const media = new mediaController();
 
 // Registrar el controlador correctamente (instancia, no clase)
 server.setController(CategoriaController,categoriaController);
@@ -68,6 +70,7 @@ server.setController(PedidoController, pedidoController);
 server.setController(ProductoController, productoController);
 server.setController(NotificacionController, notificacionController);
 server.setController(UsuarioController, usuarioController);
+server.setController(mediaController, media);
 
 // Agregar rutas del array routes
 routes.forEach(route => server.addRoute(route));

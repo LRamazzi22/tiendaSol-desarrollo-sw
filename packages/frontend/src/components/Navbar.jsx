@@ -64,14 +64,10 @@ const { carrito } = useCart();
 
   const cerrarSesion = () => {
     //Ampliar despues con las sesiones implementadas.
-    localStorage.removeItem("userToken");
-    localStorage.removeItem("userId");
-    
+    cerrarSesionContexto();
     console.log("Sesión cerrada");
     setMenuAbierto(false);
-    
-    // Redirigir al login o home
-    navigate("/");
+ 
   };
 
   return (

@@ -33,7 +33,7 @@ export class UsuarioController {
                 nombre: nuevo.nombre, 
                 email: nuevo.email, tipo: nuevo.tipo },
                 process.env.JWT_SECRET,
-                 { expiresIn: '1h' } );
+                 { expiresIn: '3h' } );
                 res.status(201).json(token);
 
         } catch (err) {
@@ -69,7 +69,7 @@ export class UsuarioController {
                 nombre: user[0].nombre, 
                 email: user[0].email, tipo: user[0].tipo },
                 process.env.JWT_SECRET,
-                 { expiresIn: '1h' } );
+                 { expiresIn: '3h' } );
             
 
     

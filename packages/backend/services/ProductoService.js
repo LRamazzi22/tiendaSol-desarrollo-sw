@@ -5,6 +5,15 @@ import { validarProductoEncontrado } from "./Funciones.js";
 import { NotFoundError } from "../errors/NotFoundError.js";
 import { UsuarioModel } from "../models/schemas/usuarioSchema.js";
 import { ServicesValidationException } from "../errors/ServicesValidationException.js"
+import fs from 'fs/promises';
+import path from 'path';
+
+import { fileURLToPath } from "url";
+
+// Simular __dirname
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 export class ProductoService {
 
     constructor(productoRepository, usuarioRepository, categoriaRepository, categoriaService) {
@@ -12,6 +21,8 @@ export class ProductoService {
         this.usuarioRepository = usuarioRepository;
         this.categoriaRepository = categoriaRepository;
         this.categoriaService = categoriaService;
+        this.mediaPath = path.join(__dirname, '../media');
+        this.ensureMediaDirectoryExists();
     }
 
     async obtenerNombreUsuario(id)
@@ -29,18 +40,60 @@ export class ProductoService {
         }
     }
 
+    async ensureMediaDirectoryExists() {
+            try {
+                await fs.access(this.mediaPath);
+            } catch {
+                await fs.mkdir(this.mediaPath, { recursive: true });
+            }
+        }
+
+    async guardarImagenes(archivos) {
+        const rutasGuardadas = [];
+
+        for (const archivo of archivos) {
+            // Obtener extensión del archivo
+            const extension = path.extname(archivo.originalname);
+            const nombreBase = path.basename(archivo.originalname, extension);
+            
+            // Crear nombre único con timestamp
+            const timestamp = Date.now();
+            const nombreArchivo = `${nombreBase}_${timestamp}${extension}`;
+            
+            // Ruta completa donde se guardará
+            const rutaCompleta = path.join(this.mediaPath, nombreArchivo);
+            
+            // Guardar el archivo
+            await fs.writeFile(rutaCompleta, archivo.buffer);
+            
+            // Guardar la ruta relativa (más portable)
+            rutasGuardadas.push(`/media/${nombreArchivo}`);
+        }
+
+        return rutasGuardadas;
+    }
+
     async crearProducto(data) {
         const vendedor = await validarUsuarioEncontrado(data.idUsuario, this.usuarioRepository);
         const producto = new Producto(vendedor, data.titulo, data.descripcion, data.precio, data.monedaCodigo);
         producto.stock = data.stock;
-        data.fotos.forEach(foto => producto.agregarImagen(foto));
+
+        // Guardar imágenes si vienen en la request
+        if (data.archivos && data.archivos.length > 0) {
+            const rutasImagenes = await this.guardarImagenes(data.archivos);
+            rutasImagenes.forEach(ruta => producto.agregarImagen(ruta));
+        }
+        // Si vienen URLs directas (backward compatibility)
+        else if (data.fotos && data.fotos.length > 0) {
+            data.fotos.forEach(foto => producto.agregarImagen(foto));
+        }
 
         if (Array.isArray(data.categorias)) {
-        for (const nombreCategoria of data.categorias) {
-            const categoria = await this.categoriaService.crearCategoriaSiNoExiste(nombreCategoria);
-            producto.agregarCategoria(categoria);
+            for (const nombreCategoria of data.categorias) {
+                const categoria = await this.categoriaService.crearCategoriaSiNoExiste(nombreCategoria);
+                producto.agregarCategoria(categoria);
+            }
         }
-    }
 
         const ret = await this.productoRepository.save(producto);
         return await this.productoToDTO(ret);

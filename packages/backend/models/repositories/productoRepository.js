@@ -2,6 +2,7 @@ import mongoose, { mongo } from "mongoose";
 import { ProductoModel } from "../schemas/productoSchema.js";
 import { DomainValidationException } from "../../errors/DomainValidationException.js";
 import { CategoriaModel } from "../schemas/categoriaSchema.js";
+import { CategoriaRepository } from "./CategoriaRepository.js";
 
 export class ProductoRepository {
 
@@ -75,7 +76,7 @@ export class ProductoRepository {
 
         }
 
-        if (filtros.categoria) {
+        /* if (filtros.categoria) {
             const nombres = Array.isArray(filtros.categoria) ?
                 filtros.categoria : [filtros.categoria];
 
@@ -91,7 +92,26 @@ export class ProductoRepository {
 
         if (filtros.activo !== undefined) {
             query.activo = filtros.activo;
-        }
+        } */
+
+           if (filtros.categoria) {
+    const nombres = Array.isArray(filtros.categoria)
+        ? filtros.categoria
+        : [filtros.categoria];
+
+    const categoriaRepo = new CategoriaRepository();
+
+    const categorias = await Promise.all(
+        nombres.map(nombre => categoriaRepo.findByNombre(nombre))
+    );
+
+    const categoriaIds = categorias
+        .filter(cat => cat !== null)
+        .map(cat => cat._id);
+
+    query.categorias = { $in: categoriaIds };
+}
+
 
         // Ordenamiento
         const sort = {};

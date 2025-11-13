@@ -20,6 +20,27 @@ export class ProductoController {
         }
     }
 
+        async crearProducto(req, res) {
+        try {
+            const data = {
+                idUsuario: req.body.idUsuario,
+                titulo: req.body.titulo,
+                descripcion: req.body.descripcion,
+                precio: parseFloat(req.body.precio),
+                monedaCodigo: req.body.monedaCodigo,
+                stock: parseInt(req.body.stock),
+                categorias: JSON.parse(req.body.categorias || '[]'),
+                archivos: req.files // Multer pone los archivos aquí
+            };
+            console.log(data.categorias);
+            const producto = await this.productoService.crearProducto(data);
+            res.status(201).json(producto);
+        } catch (error) {
+            res.status(400).json({ error: error.message });
+        }
+        }
+
+
     async agregarStock(req, res, next) {
         try {
             const productoModificado = await this.productoService.agregarStock(req.params.id, req.body.stock);
