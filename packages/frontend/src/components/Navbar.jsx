@@ -1,8 +1,9 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./Navbar.css";
 import NotificacionNav from "./notificacion/NotificacionNav";
 import { useCart } from "./context/CarritoContext";
+import { useSesion } from "./context/SesionContext";
 
 const Navbar = () => {
   const [menuAbierto, setMenuAbierto] = useState(false);
@@ -10,8 +11,11 @@ const Navbar = () => {
   const navigate = useNavigate();
 
   // Información mockeada del usuario: después tenemos que obtenerla del contexto o estado global cuando implementemos la autenticación y sesiones
-  const userId = "u-1001"; // Id hardcodeado del usuario
-  const userName = "Catalina"; // Nombre del usuario
+
+const { usuario, cerrarSesion: cerrarSesionContexto } = useSesion();
+console.log("Usuario en Navbar:", usuario);
+const userId = usuario?.id || usuario?.sub;
+const userName = usuario?.nombre || usuario?.name || "Usuario";
 
  const [busqueda, setBusqueda] = useState('');
 
@@ -48,7 +52,7 @@ const { carrito } = useCart();
   };
 
   const irAHome = () => {
-    navigate("/");
+    navigate("/productos");
   };
 
   const irAMisPedidos = () => {

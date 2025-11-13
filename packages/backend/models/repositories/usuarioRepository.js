@@ -66,9 +66,9 @@ export class UsuarioRepository {
         return usuario
     } */
 
-    async findByNombre(nombre) {
+    async findByEmail(email) {
   try {
-    const usuario = await this.model.find({ nombre: nombre });
+    const usuario = await this.model.find({ email: email });
 
     if (!usuario) {
       throw new Error("Usuario no encontrado");

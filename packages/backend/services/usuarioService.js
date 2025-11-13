@@ -22,7 +22,7 @@ export class UsuarioService {
         return await this.usuarioRepository.findAll()
     }
 
-    async findByNombre(nombre){
-        return await this.usuarioRepository.findByNombre(nombre)
+    async findByEmail(nombre){
+        return await this.usuarioRepository.findByEmail(nombre)
     }
 }

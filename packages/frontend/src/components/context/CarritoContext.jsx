@@ -125,4 +125,8 @@ export const CarritoProvider = ({ children }) => {
             {children}
         </CarritoContext.Provider>
     );
+
+
+   
 }
+
