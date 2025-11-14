@@ -31,12 +31,12 @@ export class UsuarioController {
             const nuevo = await this.usuarioService.save(req.body);
 
                 const token = jwt.sign(
-                { id: nuevo.id,
+                { id: nuevo._id.toString(),
                 nombre: nuevo.nombre, 
                 email: nuevo.email, tipo: nuevo.tipo },
                 process.env.JWT_SECRET,
                  { expiresIn: '3h' } );
-                res.status(201).json(token);
+                res.status(201).json({ token, usuario: nuevo });
 
         } catch (err) {
             if (err.code === 11000) {
@@ -54,7 +54,6 @@ export class UsuarioController {
         const { email, password, nombre, tipo, telefono} = req.body;
 
         const user = await this.usuarioService.findByEmail(email);
-
         if (!user) {
         return res.status(401).json({ message: 'Usuario no encontrado' });
         }
@@ -66,7 +65,7 @@ export class UsuarioController {
     }
 
                 const token = jwt.sign(
-                { id: user.id,
+                { id: user[0]._id.toString(),
                 nombre: user[0].nombre, 
                 email: user[0].email, tipo: user[0].tipo },
                 process.env.JWT_SECRET,

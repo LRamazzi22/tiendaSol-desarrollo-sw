@@ -13,6 +13,7 @@ import Informacion from './components/footer_elements/Informacion.jsx';
 import ListaNotificaciones from './components/notificacion/ListaNotificaciones.jsx';
 import Login from './components/login/login.jsx';
 import Register from './components/login/register.jsx';
+import CrearProducto from './components/producto/CrearProducto.jsx';
 import React from 'react';
 import { SessionContextProvider } from './components/context/SesionContext.jsx';
 import { ProtectedRoute } from './components/protectedRoute.jsx'; 

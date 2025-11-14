@@ -65,15 +65,17 @@ export default function Register() {
     }
 
     try {
-      console.log("Enviando datos de registro:", form);
-      const res = await  register(form);
+      const res = await register(form);
       console.log("Respuesta del registro:", res);
       localStorage.removeItem("userToken");
       localStorage.removeItem("userId");
-      const exito = iniciarSesion(res);
+      
+      // El backend ahora devuelve { token, usuario }
+      const token = res.token || res;
+      const exito = iniciarSesion(token);
       console.log("Inicio de sesión exitoso:", exito);
       if (exito) {
-             navigate("/productos")
+        navigate("/productos");
       } else {
         setError("Error al iniciar sesión");
       }
