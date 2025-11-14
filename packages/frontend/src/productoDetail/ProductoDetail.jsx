@@ -10,7 +10,7 @@ import { Typography } from "@mui/material";
 import { getImage } from '../api/mediaApi';
 
 const ProductoDetail = () => {
-  const navigate = useNavigate();
+ 
   const { id } = useParams();
   const [producto, setProducto] = useState();
   const [sugeridos, setSugeridos] = useState([]);
@@ -19,7 +19,7 @@ const ProductoDetail = () => {
   const [successMessage, setSuccessMessage] = useState("");
   const [totalSugeridos, setTotalSugeridos] = useState(0);
   
-  // Estado para el carrusel de imágenes del producto
+ 
   const [imagenActual, setImagenActual] = useState(0);
 
   useEffect(() => {
@@ -29,7 +29,7 @@ const ProductoDetail = () => {
       data.fotos = data.fotos.map(path => getImage(path)); 
       console.log(data.fotos)
       setProducto(data);
-      setImagenActual(0); // Resetear al cargar nuevo producto
+      setImagenActual(0); 
 
       if (data && data.categorias?.length > 0) {
         const categoriaNombre = data.categorias[0].nombre;

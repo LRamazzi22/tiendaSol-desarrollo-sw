@@ -61,6 +61,11 @@ const { carrito } = useCart();
     setMenuAbierto(false);
   };
 
+   const irAMisProductos = () => {
+    navigate(`productos?idVendedor=${userId}&page=1`);
+    setMenuAbierto(false);
+  };
+
   const irAMiPerfil = () => { navigate(`/perfil/${userId}`); setMenuAbierto(false); };
 
   const cerrarSesion = () => {
@@ -96,6 +101,8 @@ const { carrito } = useCart();
 
       <div className="navbar-right">
         <NotificacionNav/>
+
+
 
         {esVendedor && (
           <Link to="/crear-producto" className="navbar-icon" aria-label="Crear Producto">
@@ -135,6 +142,14 @@ const { carrito } = useCart();
 
               <div className="dropdown-divider"></div>
               
+                {esVendedor && (
+                  <>
+                <button className="dropdown-item-ml" onClick={irAMisProductos}>
+                    <span>Mis Productos</span>
+                </button>
+                <div className="dropdown-divider"></div>
+                </>
+                  )}
               <button className="dropdown-item-ml" onClick={irAMisPedidos}>
                 <span>Mis Pedidos</span>
               </button>

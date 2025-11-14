@@ -1,15 +1,15 @@
 import React, {useState} from "react";
 import {useNavigate} from "react-router-dom";
 import "./MiPerfil.css";
+import { useSesion } from "./context/SesionContext";
 
 const MiPerfil = () => {
     const navigate = useNavigate();
-    const [name, setName] = useState("Catalina");
-    const [email, setEmail] = useState("catalina@example.com");
-    const [phone, setPhone] = useState("");
-    const [bio, setBio] = useState("");
+    
+    const {usuario} = useSesion();
+
     const userImage = null;
-    const initial = name ? name.charAt(0).toUpperCase() : "U";
+    const initial = usuario.nombre ? usuario.nombre.charAt(0).toUpperCase() : "";
     const handleSubmit = (e) => {
     };
 
@@ -24,7 +24,7 @@ const MiPerfil = () => {
                     <aside className="profile-left">
                         <div className="avatar-wrapper">
                             {userImage ? (
-                                <img src={userImage} alt={name} className="avatar-img"/>
+                                <img src={userImage}  className="avatar-img"/>
                             ) : (
                                 <div className="avatar-fallback">{initial}</div>
                             )}
@@ -40,23 +40,21 @@ const MiPerfil = () => {
                         <form className="profile-form" onSubmit={handleSubmit}>
                             <div className="form-group">
                                 <label>Nombre</label>
-                                <input type="text" value={name} onChange={(e) => setName(e.target.value)}/>
+                                <input type="text" value={usuario.nombre}/>
                             </div>
 
                             <div className="form-group">
                                 <label>Email</label>
-                                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)}/>
+                                <input type="email" value={usuario.email}/>
                             </div>
 
-                            <div className="form-group">
-                                <label>Teléfono</label>
-                                <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)}/>
-                            </div>
-
+                           
+                            {/*}
                             <div className="form-group form-group-full">
                                 <label>Sobre vos</label>
                                 <textarea value={bio} onChange={(e) => setBio(e.target.value)}/>
                             </div>
+                            */}
 
                             <div className="form-actions">
                                 <button

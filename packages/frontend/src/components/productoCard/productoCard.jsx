@@ -3,6 +3,7 @@ import './productoCard.css';
 import { Card, CardMedia, CardContent, CardActions, Typography, Button } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { getImage } from '../../api/mediaApi';
+import { useSesion } from '../context/SesionContext';
 
 export default function ProductoCard({ producto }) {
   const navigate = useNavigate();
@@ -12,19 +13,26 @@ export default function ProductoCard({ producto }) {
     ? getImage(producto.fotos[0])  // Convierte "/media/camisetaBulls.jpg" → "http://localhost:3001/media/camisetaBulls.jpg"
     : getImage('camisetaLakers.jpg'); // Imagen por defecto
 
-  console.log('URL de imagen:', imagen);
+  
+  const { usuario } = useSesion();
+  const userId = usuario?.id || usuario?.sub;
+  const productoPropio = producto.vendedor === userId;
+  
+ 
+  const handleEdit = () => {
+    navigate(`/crear-producto`)
+  }
 
   const simbolosMoneda = { PESO_ARG: '$', DOLAR_USA: 'US$', REAL: 'R$' };
   const simbolo = simbolosMoneda[producto.moneda] || '$';
 
-  const handleClick = () => {
+  const handleView = () => {
     navigate(`/productos/${producto._id}`);
   };
 
   return (
     <Card
       className="card"
-      onClick={handleClick}
       sx={{ cursor: 'pointer' }}
     >
       <CardMedia
@@ -35,9 +43,9 @@ export default function ProductoCard({ producto }) {
         sx={{ objectFit: 'contain' }}
         onError={(e) => {
           console.error('❌ Error cargando imagen:', imagen);
-          // Si falla, intenta cargar imagen por defecto
           e.target.src = getImage('camisetaLakers.jpg');
         }}
+        onClick={handleView}
       />
       <CardContent>
         <Typography variant="h6" sx={{ minHeight: '1em' }}>
@@ -62,9 +70,24 @@ export default function ProductoCard({ producto }) {
             '&:hover': { backgroundColor: '#5a87ad' }, 
             textTransform: 'none' 
           }}
+          onClick = {handleView}
         >
           Ver producto
         </Button>
+        {productoPropio && (
+         <Button
+          variant="contained"
+          sx={{ 
+            backgroundColor: '#d32f2f', 
+            color: '#fff', 
+            '&:hover': { backgroundColor: '#5a87ad' }, 
+            textTransform: 'none' 
+          }}
+          onClick = {handleEdit}
+        >
+          Editar producto
+        </Button>
+        )}
       </CardActions>
     </Card>
   );
