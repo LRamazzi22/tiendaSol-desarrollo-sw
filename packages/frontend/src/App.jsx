@@ -44,6 +44,10 @@ function App() {
                       <HomePage />
                     </ProtectedRoute>
                   } />
+                  <Route path="/crear-producto" element={
+                    <ProtectedRoute> 
+                      <CrearProducto />
+                    </ProtectedRoute>} />
                   
                   <Route path="productos" element={
                     <ProtectedRoute>

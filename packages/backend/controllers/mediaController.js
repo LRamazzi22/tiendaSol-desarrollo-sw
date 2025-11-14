@@ -9,7 +9,7 @@ const __dirname = path.dirname(__filename);
 export class mediaController {
   async obtenerImagen(req, res, next) {
     try {
-      const { ruta } = req.params;         // ej: "producto-1.jpg"
+      const { ruta } = req.params;         
 
       console.log(ruta)
 
