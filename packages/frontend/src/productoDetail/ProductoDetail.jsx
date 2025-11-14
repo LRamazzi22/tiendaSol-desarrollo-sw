@@ -17,6 +17,7 @@ const ProductoDetail = () => {
   const [pagina, setPagina] = useState(1);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
+  const [totalSugeridos, setTotalSugeridos] = useState(0);
   
   // Estado para el carrusel de imágenes del producto
   const [imagenActual, setImagenActual] = useState(0);
@@ -45,14 +46,15 @@ const ProductoDetail = () => {
       
         const resultadoSugeridos = await getProductos(params);
         setSugeridos(resultadoSugeridos.data);
+        setTotalSugeridos(resultadoSugeridos.total);
       }
     };
     cargarProducto();
   }, [id, pagina]);
 
   const [items, setItems] = useState(1);
-  const totalProductos = 0;
-  const cantPagsProdsSug = Math.floor(totalProductos / 4);
+  
+  const cantPagsProdsSug = Math.ceil(totalSugeridos / 4);
 
   useEffect(() => {
     setItems(1);
@@ -78,7 +80,7 @@ const ProductoDetail = () => {
     setPagina(pagina - 1);
   };
 
-  // Funciones para el carrusel de imágenes
+  
   const siguienteImagen = () => {
     if (producto?.fotos) {
       setImagenActual((prev) => (prev + 1) % producto.fotos.length);
@@ -145,7 +147,6 @@ const ProductoDetail = () => {
 
         <div className="producto-content">
           <div className="producto-image-section">
-            {/* Carrusel de imágenes del producto */}
             <div className="imagen-carrusel-container">
               <img
                 src={fotos[imagenActual]}
@@ -170,7 +171,7 @@ const ProductoDetail = () => {
                     ▶
                   </button>
                   
-                  {/* Indicadores de imagen */}
+                  
                   <div className="imagen-indicadores">
                     {fotos.map((_, index) => (
                       <button
@@ -212,7 +213,7 @@ const ProductoDetail = () => {
         </div>
       </div>
 
-      {/* Productos sugeridos */}
+      
       {sugeridos.length > 0 && (
         <div className="carousel-container sugeridos-section"> 
           <h2 className="carousel-title">También te podría interesar</h2>
@@ -249,7 +250,7 @@ const ProductoDetail = () => {
         </div>
       )}
 
-      {/* Modal de éxito */}
+      
       {showSuccessModal && (
         <div className="modal-overlay" onClick={() => setShowSuccessModal(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
