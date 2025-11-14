@@ -65,7 +65,7 @@ export default function Register() {
     }
 
     try {
-    // cambiar cuando se haga el context
+      console.log("Enviando datos de registro:", form);
       const res = await  register(form);
       console.log("Respuesta del registro:", res);
       localStorage.removeItem("userToken");

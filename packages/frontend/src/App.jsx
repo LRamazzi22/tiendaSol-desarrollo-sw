@@ -15,6 +15,7 @@ import Login from './components/login/login.jsx';
 import Register from './components/login/register.jsx';
 import React from 'react';
 import { SessionContextProvider } from './components/context/SesionContext.jsx';
+import { ProtectedRoute } from './components/protectedRoute.jsx'; 
 
 const theme = createTheme({
   palette: {
@@ -30,21 +31,60 @@ function App() {
         <SessionContextProvider>
           <CarritoProvider>
             <div className="App">
-              <head>
-                <title>TiendaSol</title>
-              </head>
               <Routes>
-                <Route index element={<Login />} />
+                {/* Públicas */}
                 <Route path="/login" element={<Login />} />
-                <Route path="register" element={<Register />} />
+                <Route path="/register" element={<Register />} />
+                
+                {/* Protegidas */}
                 <Route path="/" element={<Layout />}>
-                  <Route path="productos" element={<HomePage />} />
-                  <Route path="historial/:id" element={<Historial />} />
-                  <Route path="perfil/:userId" element={<MiPerfil />} />
-                  <Route path="productos/:id" element={<ProductoDetail />} />
-                  <Route path="/carrito" element={<Carrito />} />
-                  <Route path="/informacion/:seccion" element={<Informacion />} />
-                  <Route path="/notificaciones" element={<ListaNotificaciones />} />
+                  <Route index element={
+                    <ProtectedRoute>
+                      <HomePage />
+                    </ProtectedRoute>
+                  } />
+                  
+                  <Route path="productos" element={
+                    <ProtectedRoute>
+                      <HomePage />
+                    </ProtectedRoute>
+                  } />
+                  
+                  <Route path="historial/:id" element={
+                    <ProtectedRoute>
+                      <Historial />
+                    </ProtectedRoute>
+                  } />
+                  
+                  <Route path="perfil/:userId" element={
+                    <ProtectedRoute>
+                      <MiPerfil />
+                    </ProtectedRoute>
+                  } />
+                  
+                  <Route path="productos/:id" element={
+                    <ProtectedRoute>
+                      <ProductoDetail />
+                    </ProtectedRoute>
+                  } />
+                  
+                  <Route path="carrito" element={
+                    <ProtectedRoute>
+                      <Carrito />
+                    </ProtectedRoute>
+                  } />
+                  
+                  <Route path="informacion/:seccion" element={
+                    <ProtectedRoute>
+                      <Informacion />
+                    </ProtectedRoute>
+                  } />
+                  
+                  <Route path="notificaciones" element={
+                    <ProtectedRoute>
+                      <ListaNotificaciones />
+                    </ProtectedRoute>
+                  } />
                 </Route>
               </Routes>
             </div>

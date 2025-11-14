@@ -11,6 +11,8 @@ export class UsuarioController {
         try {
             const { email, password, nombre, tipo, telefono} = req.body;
 
+            console.log("Datos recibidos en el controlador:", req.body);
+
             if (!email || !password || !nombre || !tipo || !telefono) {
                 return res.status(400).json({ err: "Faltan datos obligatorios" });
             }
@@ -48,12 +50,11 @@ export class UsuarioController {
 
     async login(req, res){
 
-        //console.log(req.body);
         
         const { email, password, nombre, tipo, telefono} = req.body;
 
         const user = await this.usuarioService.findByEmail(email);
-        //console.log(user)
+
         if (!user) {
         return res.status(401).json({ message: 'Usuario no encontrado' });
         }
@@ -76,7 +77,7 @@ export class UsuarioController {
     res.status(200).json({ token });
     }
 
-
+    
     
     async deleteById(req, res, next) {
         try {

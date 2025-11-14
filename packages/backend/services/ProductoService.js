@@ -48,30 +48,24 @@ export class ProductoService {
             }
         }
 
-    async guardarImagenes(archivos) {
-        const rutasGuardadas = [];
+async guardarImagenes(archivos) {
+    const rutasGuardadas = [];
 
-        for (const archivo of archivos) {
-            // Obtener extensión del archivo
-            const extension = path.extname(archivo.originalname);
-            const nombreBase = path.basename(archivo.originalname, extension);
-            
-            // Crear nombre único con timestamp
-            const timestamp = Date.now();
-            const nombreArchivo = `${nombreBase}_${timestamp}${extension}`;
-            
-            // Ruta completa donde se guardará
-            const rutaCompleta = path.join(this.mediaPath, nombreArchivo);
-            
-            // Guardar el archivo
-            await fs.writeFile(rutaCompleta, archivo.buffer);
-            
-            // Guardar la ruta relativa (más portable)
-            rutasGuardadas.push(`/media/${nombreArchivo}`);
-        }
-
-        return rutasGuardadas;
+    for (const archivo of archivos) {
+        const extension = path.extname(archivo.originalname);
+        const nombreBase = path.basename(archivo.originalname, extension);
+        const timestamp = Date.now();
+        const nombreArchivo = `${nombreBase}_${timestamp}${extension}`;
+        const rutaCompleta = path.join(this.mediaPath, nombreArchivo);
+        
+        await fs.writeFile(rutaCompleta, archivo.buffer);
+        
+        
+        rutasGuardadas.push(nombreArchivo);
     }
+
+    return rutasGuardadas;
+}
 
     async crearProducto(data) {
         const vendedor = await validarUsuarioEncontrado(data.idUsuario, this.usuarioRepository);
