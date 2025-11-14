@@ -46,7 +46,7 @@ export default function Login() {
             console.log("Token recibido:", resp.token);
             if (email && password) {
 
-                // Usar el contexto para iniciar sesión (solo pasamos el token)
+
                 const exito = iniciarSesion(resp.token);
                 console.log("Inicio de sesión exitoso:", exito);
                 if (exito) {

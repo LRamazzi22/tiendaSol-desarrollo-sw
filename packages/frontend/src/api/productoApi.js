@@ -42,3 +42,46 @@ export const getCategorias = async () => {
     throw error;
   }
 }
+
+export const crearCategoria = async (nombre) => {
+  try {
+    const response = await axios.post(`${API_BASE_URL}/categorias`, { nombre });
+    return response.data;
+  } catch (error) {
+    console.error("Error al crear la categoría", error);
+    throw error;
+  }
+}
+
+export const crearProducto = async (productoData, archivos) => {
+  try {
+    const formData = new FormData();
+    
+    // Agregar campos del producto
+    formData.append('idUsuario', productoData.idUsuario);
+    formData.append('titulo', productoData.titulo);
+    formData.append('descripcion', productoData.descripcion);
+    formData.append('precio', productoData.precio);
+    formData.append('monedaCodigo', productoData.monedaCodigo);
+    formData.append('stock', productoData.stock);
+    formData.append('categorias', JSON.stringify(productoData.categorias));
+    
+    // Agregar archivos (fotos)
+    if (archivos && archivos.length > 0) {
+      archivos.forEach((archivo) => {
+        formData.append('fotos', archivo);
+      });
+    }
+    
+    const response = await axios.post(`${API_BASE_URL}/productos`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    
+    return response.data;
+  } catch (error) {
+    console.error("Error al crear el producto", error);
+    throw error;
+  }
+}

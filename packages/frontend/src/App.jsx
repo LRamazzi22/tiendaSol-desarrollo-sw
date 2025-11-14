@@ -13,6 +13,7 @@ import Informacion from './components/footer_elements/Informacion.jsx';
 import ListaNotificaciones from './components/notificacion/ListaNotificaciones.jsx';
 import Login from './components/login/login.jsx';
 import Register from './components/login/register.jsx';
+import CrearProducto from './components/producto/CrearProducto.jsx';
 import React from 'react';
 import { SessionContextProvider } from './components/context/SesionContext.jsx';
 
@@ -45,6 +46,7 @@ function App() {
                   <Route path="/carrito" element={<Carrito />} />
                   <Route path="/informacion/:seccion" element={<Informacion />} />
                   <Route path="/notificaciones" element={<ListaNotificaciones />} />
+                  <Route path="/crear-producto" element={<CrearProducto />} />
                 </Route>
               </Routes>
             </div>

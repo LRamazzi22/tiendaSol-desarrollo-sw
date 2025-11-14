@@ -12,10 +12,11 @@ const Navbar = () => {
 
   // Información mockeada del usuario: después tenemos que obtenerla del contexto o estado global cuando implementemos la autenticación y sesiones
 
-const { usuario, cerrarSesion: cerrarSesionContexto } = useSesion();
+const { usuario, cerrarSesion: cerrarSesionContexto, tieneRol } = useSesion();
 console.log("Usuario en Navbar:", usuario);
 const userId = usuario?.id || usuario?.sub;
 const userName = usuario?.nombre || usuario?.name || "Usuario";
+const esVendedor = tieneRol("VENDEDOR");
 
  const [busqueda, setBusqueda] = useState('');
 
@@ -95,6 +96,12 @@ const { carrito } = useCart();
 
       <div className="navbar-right">
         <NotificacionNav/>
+
+        {esVendedor && (
+          <Link to="/crear-producto" className="navbar-icon" aria-label="Crear Producto">
+            <i className="fa-solid fa-plus"></i>
+          </Link>
+        )}
 
         <Link to="/carrito" className="navbar-icon" aria-label="Carrito">
           <i className="fa-solid fa-cart-shopping"></i>
