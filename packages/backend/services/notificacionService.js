@@ -37,6 +37,7 @@ export class NotificacionService {
         const payload = {
             usuarioDestino: notificacion.usuarioDestino?._id || notificacion.usuarioDestino,
             mensaje: notificacion.mensaje,
+            titulo: notificacion.titulo,
             fechaAlta: notificacion.fechaAlta || new Date(),
             leida: typeof notificacion.leida === 'boolean' ? notificacion.leida : false,
             fechaLeida: notificacion.fechaLeida

@@ -5,8 +5,8 @@ export class NotificacionController {
 
     async listar(req, res, next) {
         try {
-            const user = req.body.user;
-            const leidas = req.body.leidas;
+            const user = req.query.user;
+            const leidas = req.query.leidas;
             const result = await this.notificacionService.listar(user, leidas);
             res.status(200).json(result);
         } catch (err) {
@@ -22,6 +22,16 @@ export class NotificacionController {
         } catch (err) {
             next(err);
         }
+    }
+
+    async crear(req,res,next){
+        try {
+            const notificacion = req.body.notificacion;
+            const result = await this.notificacionService.crear(notificacion) 
+            res.status(200).json(result);
+        } catch (err) {
+            next(err)
+        }    
     }
 }
 

@@ -17,5 +17,9 @@ export default function notificacionesRoutes(getController) {
         getController(NotificacionController).leida(req, res, next);
     });
 
+    router.post(path, (req,res,next) =>  {
+        getController(NotificacionController).crear(req,res,next)
+    }); 
+
     return router;
 }
