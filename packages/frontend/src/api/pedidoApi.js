@@ -17,3 +17,65 @@ export const crearPedido = async (pedido) => {
         throw error;
     }
 };
+
+apiClient.interceptors.request.use(
+    (config) => {
+        const token = localStorage.getItem('userToken');
+        if (token) {
+            config.headers['Authorization'] = `Bearer ${token}`;
+        }
+        return config;
+    },
+    (error) => {
+        return Promise.reject(error);
+    }
+);
+
+
+apiClient.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        if (error.response && error.response.status === 401) {
+            localStorage.removeItem('userToken');
+            window.location.href = '/login';
+        }
+        return Promise.reject(error);
+    }
+);
+
+export const fetchPedidos = async(userId) => {
+        try {
+            const response = await apiClient.get('/usuario/pedidos', {
+                param: {
+                    idUsuario: userId
+                }
+            })
+            return response.data
+        } catch (error) {
+            console.error("No se pudo obtener el pedido")
+            throw error;
+        }
+    }
+    //confirmarPedido, marcarPedidoEnviado
+export const confirmarPedido = async(idPedido, motivo, usuarioId) => {
+    try {
+
+        const response = await apiClient.patch(`/estado/CONFIRMADO/${idPedido}`, { motivo, usuarioId })
+        return response.data
+    } catch (error) {
+        console.error("No se pudo actualizar el pedido")
+        throw error;
+    }
+
+}
+export const marcarPedidoEnviado = async(idPedido, motivo, usuarioId) => {
+    try {
+
+        const response = await apiClient.patch(`/estado/ENVIADO/${idPedido}`, { motivo, usuarioId })
+        return response.data
+    } catch (error) {
+        console.error("No se pudo actualizar el pedido")
+        throw error;
+    }
+
+}

@@ -25,9 +25,7 @@ const ProductoDetail = () => {
   useEffect(() => {
     const cargarProducto = async () => {
       const data = await fetchOneProducto(id); 
-      console.log("datos desde el back:", data)
       data.fotos = data.fotos.map(path => getImage(path)); 
-      console.log(data.fotos)
       setProducto(data);
       setImagenActual(0); 
 

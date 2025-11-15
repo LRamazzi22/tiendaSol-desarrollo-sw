@@ -3,13 +3,15 @@ import { useParams } from 'react-router-dom';
 import HistorialDePedidosVendedor from './HistorialDePedidosVendedor';
 import HistorialDePedidosComprador from './HistorialDePedidosComprador';
 import { pedidosMock } from './mockData/pedidosMocked.js'; // Ajusta la ruta
+import {useSesion} from "./context/SesionContext.jsx";
 
 function Historial() {
   const { id } = useParams();
+  const { usuario } = useSesion();
   
   // verificar el rolm(aca esta con los mocks)
-  const esComprador = pedidosMock.some(pedido => pedido.comprador.id === id);
-  const esVendedor = pedidosMock.some(pedido => pedido.vendedor.id === id);
+  const esComprador = usuario.tipo === 'COMPRADOR' && usuario.id === id;
+  const esVendedor = usuario.tipo === 'VENDEDOR' && usuario.id === id;
   
   // validacion de roles
   if (!esComprador && !esVendedor) {
@@ -21,7 +23,6 @@ function Historial() {
     );
   }
   
-  //renderizado condicional segun rol (dsps hay que cambiarlo con las sesiones)
   if (esVendedor) {
     return <HistorialDePedidosVendedor />;
   } else {

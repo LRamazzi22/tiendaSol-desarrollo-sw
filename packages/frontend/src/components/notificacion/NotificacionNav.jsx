@@ -1,24 +1,25 @@
 import React, { useState, useRef, useEffect } from "react";
 import "./NotificacionNav.css";
-import notificacionesMocked from "../mockData/notificacionesMocked";
 import {useNavigate} from "react-router-dom";
+import { marcarNotificacionLeida } from "../../api/notificacionesApi.js";
+import { useNotificaciones } from "../context/NotificacionesContext.jsx";
 
 const ANIM_MS = 260;
 
 const NotificacionNav = () => {
     const navigate = useNavigate();
+    
+    // ✅ Mover esto al principio, antes de usarlo
+    const { notificacionesLeidas, notificacionesNoLeidas, obtenerNotificaciones } = useNotificaciones();
+    
     const [notifsOpen, setNotifsOpen] = useState(false);
     const [bellActive, setBellActive] = useState(false);
-
-    // Se inicia el desplegable con las notificaciones no leidas
-    const [notifications, setNotifications] = useState(() =>
-        notificacionesMocked.map((n) => ({ ...n, read: n.leida ?? false }))
-    );
-
     const [viewRead, setViewRead] = useState(false);
     const [removingIds, setRemovingIds] = useState([]);
     const timersRef = useRef({});
-    const unreadCount = notifications.filter((n) => !n.read).length;
+    
+    // ✅ Cambiar .length() por .length (es una propiedad, no una función)
+    const unreadCount = notificacionesNoLeidas.length;
     const notifsRef = useRef(null);
 
     useEffect(() => {
@@ -47,23 +48,18 @@ const NotificacionNav = () => {
     const attentionClass =
         unreadCount > 0 && !notifsOpen && !bellActive ? "bell-attention" : "";
 
-    /*
-    Esto es para marcar una notificacion no leida como leida con animación:
-    primero aplica `.removing`, luego  actualiza `read: true` para que pase a la vista de leidas.
-    */
     const markAsRead = async (id) => {
         if (removingIds.includes(id)) return;
 
         setRemovingIds((prev) => [...prev, id]);
 
         const timer = setTimeout(async () => {
-            setNotifications((prev) =>
-                prev.map((n) => (n.id === id ? { ...n, read: true } : n))
-            );
             setRemovingIds((prev) => prev.filter((x) => x !== id));
 
             try {
-                // Aca hariamos la llamada al backend para marcar como leida una notificacion
+                await marcarNotificacionLeida(id);
+                // Refrescar notificaciones después de marcar como leída
+                obtenerNotificaciones();
             } catch (err) {
                 console.error("Error marcando notificación como leída", err);
             } finally {
@@ -73,15 +69,15 @@ const NotificacionNav = () => {
         timersRef.current[id] = timer;
     };
 
-    // lista a mostrar segun la vista
-    const displayed = notifications.filter((n) => (viewRead ? n.read : !n.read));
+ 
+    const notificacionesMostradas = viewRead ? notificacionesLeidas : notificacionesNoLeidas;
 
     return (
         <div className="notifs-container" ref={notifsRef}>
             {unreadCount > 0 && (
                 <span className="notif-badge" aria-hidden="true">
-          {unreadCount}
-        </span>
+                    {unreadCount}
+                </span>
             )}
             <button
                 className={`navbar-icon btn-bell ${bellActive ? "bell-anim" : ""} ${attentionClass}`}
@@ -116,20 +112,19 @@ const NotificacionNav = () => {
                     </div>
 
                     <div className="notifs-list" aria-live="polite">
-                        {displayed.map((n) => {
+                        {notificacionesMostradas.map((n) => {
                             const isRemoving = removingIds.includes(n.id);
                             return (
                                 <div
                                     key={n.id}
-                                    className={`notifs-item ${n.read ? "read" : ""} ${isRemoving ? "removing" : ""}`}
+                                    className={`notifs-item ${isRemoving ? "removing" : ""}`}
                                 >
                                     <div className="notifs-item-left">
-                                        <div className="notif-title">{n.title}</div>
-                                        <div className="notif-message">{n.message}</div>
+                                        <div className="notif-title">{n.titulo}</div>
                                     </div>
 
                                     <div className="notifs-right">
-                                        <div className="notifs-time">{n.time}</div>
+                                        <div className="notifs-time">{n.tiempo}</div>
 
                                         {/* Mostrar botón de ojo solo en la vista de sin leer */}
                                         {!viewRead && (
@@ -137,14 +132,13 @@ const NotificacionNav = () => {
                                                 className="mark-read-btn"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
-                                                    if (!n.read) markAsRead(n.id).then(r => {
-                                                    });
+                                                    markAsRead(n.id);
                                                 }}
-                                                aria-label={n.read ? "Leída" : "Marcar como leída"}
-                                                title={n.read ? "Leída" : "Marcar como leída"}
-                                                disabled={n.read || isRemoving}
+                                                aria-label="Marcar como leída"
+                                                title="Marcar como leída"
+                                                disabled={isRemoving}
                                             >
-                                                <i className={`fa-solid ${n.read ? "fa-check" : "fa-eye"}`}></i>
+                                                <i className="fa-solid fa-eye"></i>
                                             </button>
                                         )}
                                     </div>
@@ -152,7 +146,7 @@ const NotificacionNav = () => {
                             );
                         })}
 
-                        {displayed.length === 0 && (
+                        {notificacionesMostradas.length === 0 && (
                             <div className="notifs-empty">
                                 {viewRead ? "No hay notificaciones leídas" : "No tienes notificaciones sin leer"}
                             </div>
