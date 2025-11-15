@@ -47,7 +47,7 @@ export class ProductoRepository {
         }
     }
 
-    async findByIdVendedor(idVendedor, page = 1, limit = 10, filtros) {
+    async findByFilter(idVendedor, page = 1, limit = 10, filtros) {
         const query = {};
 
         // 2. Solo si idVendedor existe, lo convierte y lo agrega al query
