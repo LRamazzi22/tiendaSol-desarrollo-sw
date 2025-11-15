@@ -24,7 +24,6 @@ export const CarritoProvider = ({ children }) => {
         {
             const productosPorVendedor = agruparPorVendedor();
             const toRet = productosPorVendedor.filter(p => p.vendedorId === vendedorCheckout )
-            setVendedorCheckout(null);
             return toRet;
         }
         else

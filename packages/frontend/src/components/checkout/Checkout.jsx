@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react"
-import { Navigate, useLocation } from "react-router-dom"
+import { Navigate, useLocation, useNavigate } from "react-router-dom"
 import { useCart } from "../context/CarritoContext";
 import { Button } from "@mui/material";
 import "./Checkout.css";
 
 const Checkout = () => {
+  const navigate = useNavigate();
 
   // Estado para el formulario
   const [direccion, setDireccion] = useState("");
@@ -26,23 +27,26 @@ const Checkout = () => {
 
   const [productosFinal, setProductosFinal] = useState([]);
 
-  useEffect(() => { 
-      setProductosFinal(carritoFiltrado()) 
-    },  
-  []);
-
   // Verificamos que haya entrado desde el carrito
-  const location = useLocation();
-  const puedeAcceder = location.state?.desdeCarrito;
-  if( !puedeAcceder )
-  {
-    return <Navigate to="/carrito" replace />
-  }
-
   const calcularTotalCheckout = () => {
     const precios = productosFinal.map(p => p.subtotal);
     return precios.reduce((acumulador, valorActual) => { return acumulador + valorActual}, 0);
   }
+
+  const location = useLocation();
+  const valorIngreso = location.state?.desdeCarrito;
+
+  useEffect(() => { 
+      const productosCalculados = carritoFiltrado(); // Seteamo
+      setProductosFinal(productosCalculados);
+
+      const puedeAcceder = valorIngreso && (productosCalculados.length > 0);
+      if( !puedeAcceder )
+      {
+        navigate("/carrito");
+      }
+    },  
+  []);
 
   const realizarPedido = () => {
     return null; // a definir
@@ -91,7 +95,7 @@ const Checkout = () => {
                                 ))}
                               <div className="subtotal_vendedor">
                                <div className="precio_vendedor">
-                                   Subtotal de {grupo.vendedorNombre}: ${grupo.subtotal.toLocaleString('es-AR')}
+                                   Subtotal de {grupo.vendedorNombre}:${grupo.subtotal.toLocaleString('es-AR')}
                                </div> 
                               </div> 
                             </div>

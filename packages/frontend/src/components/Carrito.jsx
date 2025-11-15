@@ -37,37 +37,21 @@ const Carrito = () => {
     };
 
     const finalizarCompra = () => {
-        /*
-        const confirmar = window.confirm('¿Confirmar compra de todos los productos?');
-        if (confirmar) {
-            alert('Compra realizada con éxito!'); 
-            limpiarCarrito();
-        } */
-       navigate(`/checkout`, {
-                state: {
-                    desdeCarrito: true,
-                }
-            }
-        );
+        setVendedor(null);
+        irACheckout();
     };
 
     const finalizarCompraPorVendedor = (vendedorId) => {
-       /* 
-        const confirmar = window.confirm(
-            `¿Confirmar compra de productos de ${vendedorNombre}?\nTotal: $${subtotal.toLocaleString('es-AR')}`
-        );
-        if (confirmar) {
-            alert(`Compra a ${vendedorNombre} realizada con éxito!`);
-            limpiarCarritoPorVendedor(vendedorId);
-        }
-            */
         setVendedor(vendedorId);
-        navigate(`/checkout`, {
-                state: {
-                    desdeCarrito: true,
-                }
-            }
-        );
+        irACheckout();
+    };
+
+    const irACheckout = () => {
+        navigate('/checkout', {  
+        state: { 
+            desdeCarrito: true 
+            } 
+        });
     };
 
     return (
