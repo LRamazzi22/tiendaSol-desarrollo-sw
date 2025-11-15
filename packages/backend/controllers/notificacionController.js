@@ -24,14 +24,13 @@ export class NotificacionController {
         }
     }
 
-    async crear(req,res,next){
+    async crear(req, res, next) {
         try {
             const notificacion = req.body.notificacion;
-            const result = await this.notificacionService.crear(notificacion) 
+            const result = await this.notificacionService.crear(notificacion)
             res.status(200).json(result);
         } catch (err) {
             next(err)
-        }    
+        }
     }
 }
-

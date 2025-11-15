@@ -35,7 +35,7 @@ export class NotificacionService {
             throw new ServicesValidationException("Notificación inválida.");
         }
         const payload = {
-            usuarioDestino: notificacion.usuarioDestino?._id || notificacion.usuarioDestino,
+            usuarioDestino: notificacion.usuarioDestino ?._id || notificacion.usuarioDestino,
             mensaje: notificacion.mensaje,
             titulo: notificacion.titulo,
             fechaAlta: notificacion.fechaAlta || new Date(),
@@ -45,4 +45,3 @@ export class NotificacionService {
         return await this.repo.save(payload);
     }
 }
-

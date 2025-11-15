@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from "react";
 import "./NotificacionNav.css";
-import notificacionesMocked from "../mockData/notificacionesMocked";
 import {useNavigate} from "react-router-dom";
+import { fetchNotificaciones, marcarNotificacionLeida } from "../../api/notificacionesApi.js";
+import { useSesion } from '../context/SesionContext';
 
 const ANIM_MS = 260;
 
@@ -9,11 +10,29 @@ const NotificacionNav = () => {
     const navigate = useNavigate();
     const [notifsOpen, setNotifsOpen] = useState(false);
     const [bellActive, setBellActive] = useState(false);
+    const [notifications, setNotifications] = useState([]);
 
-    // Se inicia el desplegable con las notificaciones no leidas
-    const [notifications, setNotifications] = useState(() =>
-        notificacionesMocked.map((n) => ({ ...n, read: n.leida ?? false }))
-    );
+    const {usuario} = useSesion()
+    const userId = usuario?.id || usuario?.sub;
+    
+    useEffect(() => {
+        const cargarNotificaciones = async () => {
+            try {
+                const notificaciones = await fetchNotificaciones(userId, "false");
+                console.log("userid", userId);
+                console.log("Notificaciones cargadas:", notificaciones);
+                
+                
+                setNotifications(notificaciones);
+            } catch (error) {
+                console.error("Error cargando notificaciones:", error);
+            }
+        };
+        
+        cargarNotificaciones();
+    }, []);
+
+    console.log("notificaciones",notifications);
 
     const [viewRead, setViewRead] = useState(false);
     const [removingIds, setRemovingIds] = useState([]);
@@ -64,6 +83,7 @@ const NotificacionNav = () => {
 
             try {
                 // Aca hariamos la llamada al backend para marcar como leida una notificacion
+                await marcarNotificacionLeida(id);
             } catch (err) {
                 console.error("Error marcando notificación como leída", err);
             } finally {
@@ -124,12 +144,11 @@ const NotificacionNav = () => {
                                     className={`notifs-item ${n.read ? "read" : ""} ${isRemoving ? "removing" : ""}`}
                                 >
                                     <div className="notifs-item-left">
-                                        <div className="notif-title">{n.title}</div>
-                                        <div className="notif-message">{n.message}</div>
+                                        <div className="notif-title">{n.titulo}</div>
                                     </div>
 
                                     <div className="notifs-right">
-                                        <div className="notifs-time">{n.time}</div>
+                                        <div className="notifs-time">{n.tiempo}</div>
 
                                         {/* Mostrar botón de ojo solo en la vista de sin leer */}
                                         {!viewRead && (
