@@ -28,9 +28,12 @@ export class ProductoRepository {
     }
 
     async update(id, productoModificado) {
-        this.validarIdIngresado(id);
-        const productoModified = new this.model(productoModificado);
-        return await this.model.findByIdAndUpdate(id, productoModified, { new: true });
+            this.validarIdIngresado(id);
+            return await this.model.findByIdAndUpdate(
+                id, 
+                { $set: productoModificado },
+                { new: true }
+        );
     }
 
     async delete(id) {
@@ -44,7 +47,7 @@ export class ProductoRepository {
         }
     }
 
-    async findByIdVendedor(idVendedor, page = 1, limit = 10, filtros) {
+    async findByFilter(idVendedor, page = 1, limit = 10, filtros) {
         const query = {};
 
         // 2. Solo si idVendedor existe, lo convierte y lo agrega al query
