@@ -1,4 +1,4 @@
-import { ProductoService } from "../../services/productoService.js";
+import { ProductoService } from "../../services/ProductoService.js";
 import { Usuario } from "../../models/domain/usuarios/usuario.js";
 import { Producto } from "../../models/domain/productos/producto.js";
 import { jest } from "@jest/globals";

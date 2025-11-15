@@ -1,4 +1,4 @@
-import { ProductoService } from "../services/productoService.js";
+import { ProductoService } from "../services/ProductoService.js";
 import { NotFoundError } from "../errors/NotFoundError.js";
 import { Producto } from "../models/domain/productos/producto.js";
 
