@@ -1,38 +1,67 @@
 .App {
-  text-align: center;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+}
+
+.main-content {
+    flex-grow: 1;
+}
+
+:root {
+    --font-family-helvetica: 'Helvetica', sans-serif;
+    --font-family-helvetica-light: 'Helvetica Light', sans-serif;
+    --font-family-inter: 'Inter', sans-serif;
+    --font-family-work-sans: 'Work Sans', sans-serif;
+    --ColorPrimario: rgba(33, 233, 255, 0.6);
+    --ColorSecundario: #fb3232b0;
+    --ColorTerciario: rgba(66, 56, 109, 1);
+    --ColorFeli1: #6798c0;
+    --ColorFeli2: rgba(17, 138, 178, 1);
+    --ColorFeliNavBar: rgba(217, 217, 217, 1);
+    --ColorPreguntas: rgb(247, 247, 247);
+    --ColorPreguntas2: rgb(238, 238, 238);
+    --ColorSeparador: rgb(167, 167, 167);
+    --Blanco: #FFFDF7;
+    --BotonEditar: rgba(0, 121, 107, 1);
+    --text-white: #FFFDF7;
+    --text-rgb-75-75-75: rgba(75, 75, 75, 1);
 }
 
 .App-logo {
-  height: 40vmin;
-  pointer-events: none;
+    height: 40vmin;
+    pointer-events: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
+    .App-logo {
+        animation: App-logo-spin infinite 20s linear;
+    }
 }
 
 .App-header {
-  background-color: #282c34;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+    background-color: #282c34;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(10px + 2vmin);
+    color: white;
 }
 
 .App-link {
-  color: #61dafb;
+    color: #61dafb;
 }
 
 @keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
 }

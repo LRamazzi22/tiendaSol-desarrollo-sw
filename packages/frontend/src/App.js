@@ -1,22 +1,22 @@
-import React, { useState, useEffect } from "react";
-import "./App.css";
+
+import './App.css';
+import Footer from './components/Footer';
+import Navbar from './components/Navbar';
 
 function App() {
-  const [message, setMessage] = useState("");
+  const [carrito, setCarrito] = useState([]);
 
-  useEffect(() => {
-    fetch("http://localhost:8000/hello")
-      .then((response) => response.json())
-      .then((data) => setMessage(data.message))
-      .catch((error) => console.error("Error cargando mensaje.", error));
-  }, []);
+  const actualizarCarrito = (producto) => {
+    setCarrito([...carrito, producto]);
+  };
 
+  const limpiarCarrito = () => {
+    setCarrito([]);
+  };
   return (
     <div className="App">
-      <header className="App-header">
-        <h1>Monorepo Demo</h1>
-        <p>{message ? message : "Cargando mensaje del backend..."}</p>
-      </header>
+      <Navbar />
+      <Footer />
     </div>
   );
 }

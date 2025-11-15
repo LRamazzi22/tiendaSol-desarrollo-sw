@@ -10,4 +10,10 @@ export class DireccionEntrega
         this.provincia = provincia;
         this.pais = pais;
     }
+
+    toString() {
+        return `${this.calle} ${this.altura}${this.departamento ? ', ' + this.departamento : ''}, 
+        ${this.codigoPostal} ${this.ciudad}, ${this.provincia}, ${this.pais}`;
+    }
+
 }
