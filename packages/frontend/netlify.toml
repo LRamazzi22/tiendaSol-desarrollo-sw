@@ -1,0 +1,9 @@
+[build]
+  base = "packages/frontend"
+  command = "npm run build --workspace=frontend"
+  publish = "packages/frontend/build"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

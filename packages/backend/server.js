@@ -13,7 +13,7 @@ export class Server {
         this.#routes = []
         this.#app.use(express.json())
         this.#app.use(cors({
-            origin: 'http://localhost:3000', 
+            origin: ['https://grupo2-tiendasol.netlify.app','http://localhost:3000'], 
             methods: ['GET', 'POST', 'PUT', 'DELETE'],
             credentials: true})
         );
