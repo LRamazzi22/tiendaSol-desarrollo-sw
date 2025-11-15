@@ -8,16 +8,6 @@ const apiClient = axios.create({
 });
 
 
-export const crearPedido = async (pedido) => {
-    try{
-        const response = await apiClient.post('/pedidos', pedido);
-        return response.data;
-    } catch(error){
-        console.error("No se ha podido crear el pedido");
-        throw error;
-    }
-};
-
 apiClient.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem('userToken');
@@ -31,7 +21,6 @@ apiClient.interceptors.request.use(
     }
 );
 
-
 apiClient.interceptors.response.use(
     (response) => response,
     (error) => {
@@ -42,6 +31,16 @@ apiClient.interceptors.response.use(
         return Promise.reject(error);
     }
 );
+
+export const crearPedido = async(pedido) => {
+    try {
+        const response = await apiClient.post('/pedidos', pedido);
+        return response.data;
+    } catch (error) {
+        console.error("No se ha podido crear el pedido");
+        throw error;
+    }
+};
 
 export const fetchPedidos = async(userId) => {
         try {
