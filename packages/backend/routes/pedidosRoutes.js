@@ -12,19 +12,14 @@ export default function pedidosRoutes(getController) {
         getController(PedidoController).crearPedido(req, res, next)
     });
 
-    // cancelar pedido
-    router.patch(path + "/estado/:id", (req, res, next) => {
+    // modificar estado
+    router.patch(path + "/estado/:estadoNuevo/:id", (req, res, next) => {
         getController(PedidoController).modificarEstadoPedido(req, res, next)
     });
 
     // consultar historial
     router.get("/usuario" + path, (req, res, next) => {
         getController(PedidoController).obtenerHistorialPedidos(req, res, next)
-    });
-
-    // marcar como enviado
-    router.patch(path + "/enviado/:id", (req, res, next) => {
-        getController(PedidoController).modificarEstadoPedido(req, res, next)
     });
 
     return router;

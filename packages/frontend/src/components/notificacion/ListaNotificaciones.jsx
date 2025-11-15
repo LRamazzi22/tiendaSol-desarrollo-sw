@@ -1,82 +1,90 @@
 import React, { useState } from "react";
-import "../mockData/notificacionesMocked";
-import notificacionesMocked from "../mockData/notificacionesMocked";
 import "./ListaNotificaciones.css";
+import { marcarNotificacionLeida } from "../../api/notificacionesApi.js";
+import { useNotificaciones } from "../context/NotificacionesContext.jsx";
 
 const ListaNotificaciones = () => {
-    const [notificaciones, setNotificaciones] = useState(notificacionesMocked);
-    const [showRead, setShowRead] = useState(true);
-
-    const toggleRead = (id) => {
-        setNotificaciones((prev) =>
-            prev.map((n) => (n.id === id ? { ...n, read: true } : n))
-        );
-    };
+    const [vistaActual, setVistaActual] = useState("noLeidas"); // "noLeidas" o "leidas"
+    const { notificacionesLeidas, notificacionesNoLeidas, obtenerNotificaciones } = useNotificaciones();
 
     const eliminar = (id) => {
         // modal de confirmacion antes de eliminar una notificacion
         if (!window.confirm("¿Eliminar esta notificación?")) return;
-        setNotificaciones((prev) => prev.filter((n) => n.id !== id));
+        // TODO: Implementar llamada al backend para eliminar
+        console.log("Eliminar notificación:", id);
     };
 
-    const marcarNoLeida = (id) => {
-        setNotificaciones((prev) => prev.map((n) => (n.id === id ? { ...n, read: false } : n)));
-    }
+    const marcarLeida = async (id) => {
+        try {
+            await marcarNotificacionLeida(id);
+            // Refrescar notificaciones después de marcar como leída
+            obtenerNotificaciones();
+        } catch (error) {
+            console.error("Error al marcar notificación:", error);
+        }
+    };
 
-    const visibles = notificaciones.filter((n) => (showRead ? true : !n.read));
+    // Determinar qué notificaciones mostrar según la vista actual
+    const notificacionesMostradas = vistaActual === "noLeidas" 
+        ? notificacionesNoLeidas 
+        : notificacionesLeidas;
 
     return (
         <div className="mis-notificaciones-page">
             <div className="page-header">
                 <h2>Mis Notificaciones</h2>
-                <div className="controls">
-                    <label className="toggle-read">
-                        <input
-                            type="checkbox"
-                            checked={showRead}
-                            onChange={() => setShowRead((v) => !v)}
-                        />
-                        Mostrar leídas
-                    </label>
-                </div>
+            </div>
+
+            {/* Tabs para cambiar entre vistas */}
+            <div className="tabs-container">
+                <button
+                    className={`tab-btn ${vistaActual === "noLeidas" ? "active" : ""}`}
+                    onClick={() => setVistaActual("noLeidas")}
+                >
+                    Sin leer ({notificacionesNoLeidas.length})
+                </button>
+                <button
+                    className={`tab-btn ${vistaActual === "leidas" ? "active" : ""}`}
+                    onClick={() => setVistaActual("leidas")}
+                >
+                    Leídas ({notificacionesLeidas.length})
+                </button>
             </div>
 
             <div className="notif-list-wrapper">
-                {visibles.length === 0 && (
-                    <div className="no-items">No hay notificaciones para mostrar.</div>
+                {notificacionesMostradas.length === 0 && (
+                    <div className="no-items">
+                        {vistaActual === "noLeidas" 
+                            ? "No tienes notificaciones sin leer." 
+                            : "No tienes notificaciones leídas."}
+                    </div>
                 )}
 
-                {visibles.map((n) => (
-                    <div key={n.id} className={`notif-card ${n.read ? "read" : "unread"}`}>
+                {notificacionesMostradas.map((n) => (
+                    <div key={n.id} className={`notif-card ${vistaActual === "noLeidas" ? "unread" : "read"}`}>
                         <div className="notif-content">
                             <div className="notif-title-row">
-                                <div className="notif-title">{n.title}</div>
-                                {!n.read && <span className="badge-unread">SIN LEER</span>}
+                                <div className="notif-title">{n.titulo}</div>
+                                {vistaActual === "noLeidas" && (
+                                    <span className="badge-unread">SIN LEER</span>
+                                )}
                             </div>
 
-                            <div className="notif-time">{n.time}</div>
-                            <div className="notif-message">{n.message}</div>
+                            <div className="notif-time">{n.tiempo}</div>
+                            <div className="notif-message">{n.mensaje}</div>
                         </div>
 
                         <div className="notif-actions">
-                            {!n.read ? (
+                            {/* Solo mostrar botón de marcar como leída en vista de no leídas */}
+                            {vistaActual === "noLeidas" && (
                                 <button
                                     className="btn btn-outline"
-                                    onClick={() => toggleRead(n.id)}
+                                    onClick={() => marcarLeida(n.id)}
                                 >
                                     <i className="fa-regular fa-eye" style={{marginRight: 6}}></i>
                                     Marcar como leído
                                 </button>
-                            ) : (
-                                <button
-                                    className="btn btn-outline"
-                                    onClick={() => marcarNoLeida(n.id)}
-                                >
-                                    <i className="fa-regular fa-eye-slash" style={{marginRight: 6}}></i>
-                                    Marcar como no leído
-                                </button>
                             )}
-
                             <button className="btn btn-link" onClick={() => eliminar(n.id)}>
                                 Eliminar
                             </button>

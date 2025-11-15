@@ -22,28 +22,53 @@
     color: #333;
 }
 
-.controls {
+
+/* Tabs */
+
+.tabs-container {
     display: flex;
-    align-items: center;
-    gap: 12px;
+    gap: 8px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #e2e6ea;
 }
 
-.toggle-read {
-    font-size: 13px;
-    color: #444;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
+.tab-btn {
+    background: transparent;
+    border: none;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #666;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s ease;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
 }
+
+.tab-btn:hover {
+    color: var(--color-principal);
+    background: rgba(42, 159, 214, 0.05);
+}
+
+.tab-btn.active {
+    color: var(--color-principal);
+    border-bottom-color: var(--color-principal);
+    font-weight: 600;
+}
+
 
 /* Lista de notificaciones */
+
 .notif-list-wrapper {
     display: flex;
     flex-direction: column;
     gap: 18px;
 }
 
+
 /* Card */
+
 .notif-card {
     background: #fff;
     border: 1px solid #e2e6ea;
@@ -52,11 +77,12 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    box-shadow: 0 1px 0 rgba(0,0,0,0.02);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
 }
 
 .notif-card.unread {
-    border-left: 4px solid #2fa84f; /* indicador de no leido */
+    border-left: 4px solid #2fa84f;
+    /* indicador de no leido */
 }
 
 .notif-content {
@@ -87,20 +113,26 @@
     font-weight: 700;
 }
 
+
 /* fecha */
+
 .notif-time {
     font-size: 12px;
     color: #9aa3ab;
     margin-bottom: 8px;
 }
 
+
 /* mensaje secundario */
+
 .notif-message {
     font-size: 13px;
     color: #666;
 }
 
+
 /* acciones a la derecha */
+
 .notif-actions {
     display: flex;
     flex-direction: column;
@@ -139,7 +171,9 @@
     color: #777;
 }
 
+
 /* respuesta si no hay items */
+
 .no-items {
     padding: 20px;
     color: #777;

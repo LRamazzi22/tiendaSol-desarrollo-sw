@@ -9,7 +9,7 @@ export class NotificacionRepository {
 
     async find(filter) {
         // filter expected to be an object
-        return (await this.model.find(filter));
+        return (await this.model.find(filter).sort({ fechaAlta: -1 }));
     }
 
     async save(notificacion) {

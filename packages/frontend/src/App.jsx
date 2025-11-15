@@ -17,6 +17,7 @@ import CrearProducto from './components/producto/CrearProducto.jsx';
 import React from 'react';
 import { SessionContextProvider } from './components/context/SesionContext.jsx';
 import { ProtectedRoute } from './components/protectedRoute.jsx'; 
+import { NotificacionesProvider } from './components/context/NotificacionesContext.jsx';
 
 const theme = createTheme({
   palette: {
@@ -30,6 +31,7 @@ function App() {
       <CssBaseline />
       <BrowserRouter>
         <SessionContextProvider>
+          <NotificacionesProvider>
           <CarritoProvider>
             <div className="App">
               <Routes>
@@ -94,7 +96,8 @@ function App() {
               </Routes>
             </div>
           </CarritoProvider>
-        </SessionContextProvider>
+          </NotificacionesProvider>
+        </SessionContextProvider>  
       </BrowserRouter>
     </ThemeProvider>
   );

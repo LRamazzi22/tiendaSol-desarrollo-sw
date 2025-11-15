@@ -1,20 +1,51 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./HistorialDePedidosVendedor.css";
-import { pedidosMock, EstadoPedido, Moneda } from "./mockData/pedidosMocked.js";
+import { EstadoPedido, Moneda } from "./mockData/pedidosMocked.js";
+import { fetchPedidos, confirmarPedido, marcarPedidoEnviado } from "../api/pedidoApi.js";
+import { useSesion } from "./context/SesionContext.jsx";
 
-const HistorialDePedidosVendedor  = ({ vendedorId = "u-1003" }) => { //id mockeado
+const HistorialDePedidosVendedor = () => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showShipModal, setShowShipModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState(null);
   const [successMessage, setSuccessMessage] = useState("");
+  const [pedidos, setPedidos] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState(null);
+  
+  // Estados para el motivo
+  const [motivo, setMotivo] = useState("");
+  const [errorMotivo, setErrorMotivo] = useState("");
+  
+  const { usuario } = useSesion();
+  const userId = usuario?.id || usuario?.sub;
 
-  // filtra los pedidos del vendedor actual
-  const vendorOrders = pedidosMock.filter(order => order.vendedor?.id === vendedorId);
+  // Cargar pedidos del vendedor
+  useEffect(() => {
+    const cargarPedidos = async () => {
+      if (!userId) return;
+      
+      try {
+        setCargando(true);
+        setError(null);
+        const historial = await fetchPedidos(userId);
+        setPedidos(sortPedidos(historial || []));
+      } catch (error) {
+        console.error("Error cargando pedidos:", error);
+        setError("No se pudieron cargar los pedidos. Intenta nuevamente.");
+        setPedidos([]);
+      } finally {
+        setCargando(false);
+      }
+    };
+    
+    cargarPedidos();
+  }, [userId]);
 
-  // ordena los pedidos segun el estado y la fecha de creación
-  const sortOrders = (ordersList) => {
-    return [...ordersList].sort((a, b) => {
+  // Ordena los pedidos según el estado y la fecha de creación
+  const sortPedidos = (pedidos) => {
+    return [...pedidos].sort((a, b) => {
       const aInactive = a.estado === EstadoPedido.ENTREGADO || a.estado === EstadoPedido.CANCELADO;
       const bInactive = b.estado === EstadoPedido.ENTREGADO || b.estado === EstadoPedido.CANCELADO;
       
@@ -25,8 +56,6 @@ const HistorialDePedidosVendedor  = ({ vendedorId = "u-1003" }) => { //id mockea
     });
   };
 
-  const [orders, setOrders] = useState(sortOrders(vendorOrders));
-
   const getStatusInfo = (status) => {
     const statusMap = {
       [EstadoPedido.PENDIENTE]: { label: "Pendiente", progress: 0, color: "#f39c12" },
@@ -36,7 +65,7 @@ const HistorialDePedidosVendedor  = ({ vendedorId = "u-1003" }) => { //id mockea
       [EstadoPedido.ENTREGADO]: { label: "Entregado", progress: 100, color: "#27ae60" },
       [EstadoPedido.CANCELADO]: { label: "Cancelado", progress: 0, color: "#95a5a6" }
     };
-    return statusMap[status];
+    return statusMap[status] || { label: status, progress: 0, color: "#95a5a6" };
   };
 
   const formatCurrency = (amount, moneda) => {
@@ -55,50 +84,105 @@ const HistorialDePedidosVendedor  = ({ vendedorId = "u-1003" }) => { //id mockea
 
   const openConfirmModal = (orderId) => {
     setSelectedOrderId(orderId);
+    setMotivo("");
+    setErrorMotivo("");
     setShowConfirmModal(true);
   };
 
   const openShipModal = (orderId) => {
     setSelectedOrderId(orderId);
+    setMotivo("");
+    setErrorMotivo("");
     setShowShipModal(true);
   };
 
-  const confirmOrder = () => {
-    const updatedOrders = orders.map(order => 
-      order.id === selectedOrderId 
-        ? { 
-            ...order, 
-            estado: EstadoPedido.CONFIRMADO,
-            historialEstados: [
-              ...order.historialEstados,
-              { estado: EstadoPedido.CONFIRMADO, fecha: new Date().toISOString() }
-            ]
-          } 
-        : order
-    );
-    setOrders(sortOrders(updatedOrders));
-    setShowConfirmModal(false);
-    setSuccessMessage("El pedido ha sido confirmado exitosamente.");
-    setShowSuccessModal(true);
+  const validateMotivo = () => {
+    if (!motivo.trim()) {
+      setErrorMotivo("El motivo es obligatorio");
+      return false;
+    }
+    if (motivo.trim().length < 10) {
+      setErrorMotivo("El motivo debe tener al menos 10 caracteres");
+      return false;
+    }
+    if (motivo.trim().length > 500) {
+      setErrorMotivo("El motivo no puede exceder 500 caracteres");
+      return false;
+    }
+    setErrorMotivo("");
+    return true;
   };
 
-  const shipOrder = () => {
-    const updatedOrders = orders.map(order => 
-      order.id === selectedOrderId 
-        ? { 
-            ...order, 
-            estado: EstadoPedido.ENVIADO,
-            historialEstados: [
-              ...order.historialEstados,
-              { estado: EstadoPedido.ENVIADO, fecha: new Date().toISOString() }
-            ]
-          } 
-        : order
-    );
-    setOrders(sortOrders(updatedOrders));
-    setShowShipModal(false);
-    setSuccessMessage("El pedido ha sido marcado como enviado exitosamente.");
-    setShowSuccessModal(true);
+  const confirmOrder = async () => {
+    if (!validateMotivo()) return;
+
+    try {
+      await confirmarPedido(selectedOrderId, motivo.trim(), userId);
+      
+      const updatedPedidos = pedidos.map(pedido => 
+        pedido.id === selectedOrderId 
+          ? { 
+              ...pedido, 
+              estado: EstadoPedido.CONFIRMADO,
+              historialEstados: [
+                ...(pedido.historialEstados || []),
+                { 
+                  estado: EstadoPedido.CONFIRMADO, 
+                  fecha: new Date().toISOString(),
+                  motivo: motivo.trim()
+                }
+              ]
+            } 
+          : pedido
+      );
+      
+      setPedidos(sortPedidos(updatedPedidos));
+      setShowConfirmModal(false);
+      setMotivo("");
+      setSuccessMessage("El pedido ha sido confirmado exitosamente.");
+      setShowSuccessModal(true);
+    } catch (error) {
+      console.error("Error confirmando pedido:", error);
+      setShowConfirmModal(false);
+      setMotivo("");
+      alert("Error al confirmar el pedido. Intenta nuevamente.");
+    }
+  };
+
+  const shipOrder = async () => {
+    if (!validateMotivo()) return;
+
+    try {
+      await marcarPedidoEnviado(selectedOrderId, motivo.trim(), userId);
+      
+      const updatedPedidos = pedidos.map(pedido => 
+        pedido.id === selectedOrderId 
+          ? { 
+              ...pedido, 
+              estado: EstadoPedido.ENVIADO,
+              historialEstados: [
+                ...(pedido.historialEstados || []),
+                { 
+                  estado: EstadoPedido.ENVIADO, 
+                  fecha: new Date().toISOString(),
+                  motivo: motivo.trim()
+                }
+              ]
+            } 
+          : pedido
+      );
+      
+      setPedidos(sortPedidos(updatedPedidos));
+      setShowShipModal(false);
+      setMotivo("");
+      setSuccessMessage("El pedido ha sido marcado como enviado exitosamente.");
+      setShowSuccessModal(true);
+    } catch (error) {
+      console.error("Error marcando pedido como enviado:", error);
+      setShowShipModal(false);
+      setMotivo("");
+      alert("Error al marcar el pedido como enviado. Intenta nuevamente.");
+    }
   };
 
   const isInactive = (status) => 
@@ -107,18 +191,48 @@ const HistorialDePedidosVendedor  = ({ vendedorId = "u-1003" }) => { //id mockea
   const canConfirm = (status) => status === EstadoPedido.PENDIENTE;
   const canShip = (status) => status === EstadoPedido.CONFIRMADO;
 
+  if (cargando) {
+    return (
+      <div className="vendor-orders-container">
+        <h1 className="vendor-orders-title">Gestión de Pedidos</h1>
+        <div className="loading-state">
+          <i className="fa-solid fa-spinner fa-spin"></i>
+          <p>Cargando pedidos...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="vendor-orders-container">
+        <h1 className="vendor-orders-title">Gestión de Pedidos</h1>
+        <div className="error-state">
+          <i className="fa-solid fa-circle-exclamation"></i>
+          <p>{error}</p>
+          <button 
+            className="action-button"
+            onClick={() => window.location.reload()}
+          >
+            Reintentar
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="vendor-orders-container">
       <h1 className="vendor-orders-title">Gestión de Pedidos</h1>
       
-      {orders.length === 0 ? (
+      {pedidos.length === 0 ? (
         <div className="no-orders">
           <i className="fa-solid fa-box-open"></i>
           <p>No tienes pedidos por el momento</p>
         </div>
       ) : (
         <div className="orders-grid">
-          {orders.map((order) => {
+          {pedidos.map((order) => {
             const statusInfo = getStatusInfo(order.estado);
             const inactive = isInactive(order.estado);
             
@@ -149,7 +263,7 @@ const HistorialDePedidosVendedor  = ({ vendedorId = "u-1003" }) => { //id mockea
 
                 <div className="order-items">
                   <h4 className="items-title">Resumen de productos:</h4>
-                  {order.items.map((item, index) => (
+                  {order.items?.map((item, index) => (
                     <div key={index} className="order-item">
                       <span className="item-name">{item.nombre} x{item.cantidad}</span>
                       <span className="item-price">
@@ -162,8 +276,8 @@ const HistorialDePedidosVendedor  = ({ vendedorId = "u-1003" }) => { //id mockea
                 <div className="order-address">
                   <p className="address-title">Dirección de entrega:</p>
                   <p className="address-text">
-                    {order.direccionEntrega.calle}, {order.direccionEntrega.ciudad}, 
-                    {order.direccionEntrega.provincia} ({order.direccionEntrega.cp})
+                    {order.direccionEntrega?.calle}, {order.direccionEntrega?.ciudad}, 
+                    {order.direccionEntrega?.provincia} ({order.direccionEntrega?.cp})
                   </p>
                 </div>
 
@@ -199,18 +313,49 @@ const HistorialDePedidosVendedor  = ({ vendedorId = "u-1003" }) => { //id mockea
       {/* Modal de confirmación de pedido */}
       {showConfirmModal && (
         <div className="modal-overlay" onClick={() => setShowConfirmModal(false)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+          <div className="modal-content modal-with-form" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <i className="fa-solid fa-circle-check modal-icon-confirm"></i>
               <h2>Confirmar Pedido</h2>
             </div>
             <p className="modal-text">
-              ¿Deseas confirmar este pedido? El cliente será notificado.
+              ¿Deseas confirmar este pedido? El cliente será notificado y el stock se reducirá.
             </p>
+            
+            <div className="modal-form">
+              <label htmlFor="motivo-confirmar" className="form-label">
+                Motivo de confirmación <span className="required">*</span>
+              </label>
+              <textarea
+                id="motivo-confirmar"
+                className={`form-textarea ${errorMotivo ? 'error' : ''}`}
+                placeholder="Ej: Stock disponible, pedido verificado y listo para preparar..."
+                value={motivo}
+                onChange={(e) => {
+                  setMotivo(e.target.value);
+                  setErrorMotivo("");
+                }}
+                rows={4}
+                maxLength={500}
+              />
+              {errorMotivo && (
+                <span className="error-message">
+                  <i className="fa-solid fa-circle-exclamation"></i> {errorMotivo}
+                </span>
+              )}
+              <div className="char-counter">
+                {motivo.length}/500 caracteres
+              </div>
+            </div>
+
             <div className="modal-actions">
               <button 
                 className="modal-button modal-button-secondary"
-                onClick={() => setShowConfirmModal(false)}
+                onClick={() => {
+                  setShowConfirmModal(false);
+                  setMotivo("");
+                  setErrorMotivo("");
+                }}
               >
                 Cancelar
               </button>
@@ -225,10 +370,10 @@ const HistorialDePedidosVendedor  = ({ vendedorId = "u-1003" }) => { //id mockea
         </div>
       )}
 
-      {/* modal para marcar como enviado*/}
+      {/* Modal para marcar como enviado */}
       {showShipModal && (
         <div className="modal-overlay" onClick={() => setShowShipModal(false)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+          <div className="modal-content modal-with-form" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <i className="fa-solid fa-truck modal-icon-ship"></i>
               <h2>Marcar como Enviado</h2>
@@ -236,10 +381,41 @@ const HistorialDePedidosVendedor  = ({ vendedorId = "u-1003" }) => { //id mockea
             <p className="modal-text">
               ¿Confirmas que este pedido ha sido enviado? El cliente recibirá una notificación.
             </p>
+            
+            <div className="modal-form">
+              <label htmlFor="motivo-enviar" className="form-label">
+                Detalles del envío <span className="required">*</span>
+              </label>
+              <textarea
+                id="motivo-enviar"
+                className={`form-textarea ${errorMotivo ? 'error' : ''}`}
+                placeholder="Ej: Enviado por Correo Argentino, número de seguimiento: AR123456789..."
+                value={motivo}
+                onChange={(e) => {
+                  setMotivo(e.target.value);
+                  setErrorMotivo("");
+                }}
+                rows={4}
+                maxLength={500}
+              />
+              {errorMotivo && (
+                <span className="error-message">
+                  <i className="fa-solid fa-circle-exclamation"></i> {errorMotivo}
+                </span>
+              )}
+              <div className="char-counter">
+                {motivo.length}/500 caracteres
+              </div>
+            </div>
+
             <div className="modal-actions">
               <button 
                 className="modal-button modal-button-secondary"
-                onClick={() => setShowShipModal(false)}
+                onClick={() => {
+                  setShowShipModal(false);
+                  setMotivo("");
+                  setErrorMotivo("");
+                }}
               >
                 Cancelar
               </button>
@@ -254,7 +430,7 @@ const HistorialDePedidosVendedor  = ({ vendedorId = "u-1003" }) => { //id mockea
         </div>
       )}
 
-      {/* modal de éxito */}
+      {/* Modal de éxito */}
       {showSuccessModal && (
         <div className="modal-overlay" onClick={() => setShowSuccessModal(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
