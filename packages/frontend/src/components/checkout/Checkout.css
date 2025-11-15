@@ -134,9 +134,24 @@
     gap: 1rem;
 }
 
-.campo_direccion,
+.campos_pequenios {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem; 
+}
+
+.campos_pequenios > .campo_altura,
+.campos_pequenios > .campo_departamento {
+    flex: 1;
+}
+
+
+.campo_calle,
 .campo_codigo_postal,
-.campo_provincia {
+.campo_provincia,
+.campo_altura,
+.campo_departamento,
+.campo_ciudad {
     display: flex;
     flex-direction: column;
 }
@@ -148,9 +163,15 @@
     color: #555;
 }
 
-.input_direccion,
+.input_calle,
 .input_codigo_postal,
-.input_provincia {
+.input_provincia,
+.input_altura,
+.input_departamento,
+.input_ciudad {
+
+    width: 100%;                  
+    box-sizing: border-box;
     padding: 0.8rem;
     border: 1px solid #ccc;
     border-radius: 6px;
@@ -159,16 +180,23 @@
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.input_direccion:focus,
+.input_calle:focus,
 .input_codigo_postal:focus,
-.input_provincia:focus {
+.input_provincia:focus,
+.input_altura:focus,
+.input_departamento:focus,
+.input_ciudad:focus {
     outline: none;
     border-color: #28af60;
     box-shadow: 0 0 0 2px rgba(40, 175, 96, 0.2);
 }
 
 .input_codigo_postal::-webkit-outer-spin-button,
-.input_codigo_postal::-webkit-inner-spin-button {
+.input_codigo_postal::-webkit-inner-spin-button,
+.input_altura::-webkit-outer-spin-button,        
+.input_altura::-webkit-inner-spin-button,         
+.input_departamento::-webkit-outer-spin-button,   
+.input_departamento::-webkit-inner-spin-button {  
     -webkit-appearance: none;
     margin: 0;
 }
@@ -200,10 +228,6 @@
     .pantalla_general {
         /* Ya tiene flex-wrap, así que se apilarán naturalmente */
         gap: 1.5rem;
-    }
-
-    .producto_contenido {
-        /* order: 2; */
     }
 
     .formulario_final {

@@ -92,13 +92,15 @@ export class PedidoService {
                 if (!producto.estaDisponible(cantidad)) {
                     throw new ServicesValidationException(`El producto ${producto.titulo} no tiene stock suficiente.`);
                 }
+                producto.reducirStock(cantidad);
+                await this.productoRepository.update(producto._id, producto);
                 return new ItemPedido(producto, cantidad, producto.precio);
             }));
 
         const pedidoNuevo = new Pedido(comprador, Moneda[data.monedaCodigo], direccionEntrega, itemsPedidos);
         pedidoNuevo.nuevoPedido() // se completan atributos para la creación de un nuevo pedido.
         pedidoNuevo.calcularTotal(); // calculamos el pedido antes de guardarlo
-        producto.reducirStock(i.cantidad);
+        
 
         const pedidoMapeado = PedidoMapper.toPersitance(pedidoNuevo); // antes de persistirlo, lo mapeamos a un formato persistente
 

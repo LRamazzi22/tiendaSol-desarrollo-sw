@@ -1,17 +1,23 @@
 import React, { useEffect, useState } from "react"
 import { Navigate, useLocation, useNavigate } from "react-router-dom"
 import { useCart } from "../context/CarritoContext";
-import { Button } from "@mui/material";
+import { Alert, Button, CircularProgress } from "@mui/material";
 import "./Checkout.css";
+import { useSesion } from "../context/SesionContext";
+import { crearPedido } from "../../api/pedidoApi";
 
 const Checkout = () => {
   const navigate = useNavigate();
 
   // Estado para el formulario
-  const [direccion, setDireccion] = useState("");
+  const [calle, setcalle] = useState("");
   const [codigoPostal, setCodigoPostal] = useState("");
   const [provincia, setProvincia] = useState("");
+  const [altura, setAltura] = useState("");
+  const [departamento, setDepartamento] = useState("");
+  const [ciudad, setCiudad] = useState("");
 
+  // Constantes de las provincias
   const provincias = [
     "Buenos Aires", "Catamarca", "Chaco", "Chubut", "Córdoba", "Corrientes",
     "Entre Ríos", "Formosa", "Jujuy", "La Pampa", "La Rioja", "Mendoza",
@@ -20,9 +26,21 @@ const Checkout = () => {
     "Tucumán", "Ciudad Autónoma de Buenos Aires"
   ];
 
+  // Datos de feedback
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null)
+
+  // datos del usuario
+  const { usuario } = useSesion();
+
+  console.log("usuario tiene ahora mismo esto");
+  console.log(usuario);
+
   // datos del carrito
   const { 
-          carritoFiltrado
+          carritoFiltrado,
+          limpiarCarritoPorVendedor,
+          vendedorCheckout
   } = useCart();
 
   const [productosFinal, setProductosFinal] = useState([]);
@@ -45,10 +63,60 @@ const Checkout = () => {
       {
         navigate("/carrito");
       }
-    },  
-  []);
+    }, []);
 
-  const realizarPedido = () => {
+  const enviarPedido = async () => {
+    if( !calle || !codigoPostal || !provincia || !altura || !ciudad)
+    {
+      setError("¡Por favor, completa todos los datos de envío!");
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+
+    try{
+        // Tenemos dos casos posibles
+        // Crear un único pedido
+        // Empecemos probando un único pedido, luego lo extendemos a n
+        for( const productosPorVendedor of productosFinal)
+        {
+          const items = productosPorVendedor.productos.map(p => ({
+            idProducto: p._id,
+            cantidad: p.cantidad
+          }) );
+
+          const pedido = {
+            compradorId: usuario.id,
+            calle: calle,
+            altura: altura,
+            departamento: departamento || 0,
+            codigoPostal: codigoPostal,
+            ciudad: ciudad,
+            provincia: provincia,
+            pais: "argentina", //De momento es un valor fijo y hardcodeado, ya que solo consideremos Argentina
+            monedaCodigo: "PESO_ARG", //Harcodeado de momento también
+            items: items 
+          }
+          console.log(pedido);
+
+          const response = await crearPedido(pedido);
+          limpiarCarritoPorVendedor(productosPorVendedor.vendedorId)
+        }
+        setLoading(false);
+        navigate("/");
+    } catch(err){
+      setLoading(false);
+      console.error("Ha ocurrido un error al crear el pedido", err);
+
+      if (err.response && err.response.data && err.response.data.message) {
+          setError(err.response.data.message); 
+      } else {
+          setError("Lo sentimos, ha ocurrido un error al crear tu pedido. Intentalo de nuevo más tarde.");
+      }
+    }
+
+
     return null; // a definir
   }
 
@@ -109,18 +177,51 @@ const Checkout = () => {
           </h2>
 
           <form className="formulario_posta">
-            <div className="campo_direccion">
+            <div className="campo_calle">
               <label>
-                Dirección
+                Calle
               </label>
-              <input className="input_direccion"
+              <input className="input_calle"
                 type="text"
-                id="direccion"
-                value={direccion}
-                onChange={(e) => setDireccion(e.target.value)}
+                id="calle"
+                value={calle}
+                onChange={(e) => setcalle(e.target.value)}
                 required
-                placeholder="Calle XXXXXX, altura YYYY"
+                placeholder="Avenida Siempreviva"
               />
+            </div>
+
+            <div className="campos_pequenios">
+
+              <div className="campo_altura">
+                <label>
+                  Altura
+                </label>
+                <input className="input_altura"
+                  type="number"
+                  min="0"
+                  id="altura"
+                  value={altura}
+                  onChange={(e) => setAltura(e.target.value)}
+                  required
+                  placeholder="742"
+                />
+              </div>
+
+              <div className="campo_departamento">
+                <label>
+                  Departamento
+                </label>
+                <input className="input_departamento"
+                  type="number"
+                  min="0"
+                  id="departamento"
+                  value={departamento}
+                  onChange={(e) => setDepartamento(e.target.value)}
+                  placeholder="1"
+                />
+              </div>
+
             </div>
 
             <div className="campo_codigo_postal">
@@ -137,6 +238,20 @@ const Checkout = () => {
                 onChange={(e) => setCodigoPostal(e.target.value)}
                 required
                 placeholder="1234"
+              />
+            </div>
+
+            <div className="campo_ciudad">
+              <label>
+                Ciudad
+              </label>
+              <input className="input_ciudad"
+                type="text"
+                id="ciudad"
+                value={ciudad}
+                onChange={(e) => setCiudad(e.target.value)}
+                required
+                placeholder="Springfield"
               />
             </div>
 
@@ -171,9 +286,15 @@ const Checkout = () => {
               </div>
             </div>
 
+            {error && (
+                <Alert severity="error" sx={{ mb: 2 }}>
+                    {error}
+                </Alert>
+            )}
+
             <Button
-              type="submit"
-              onClick={() => realizarPedido()}
+              type="button"
+              onClick={() => enviarPedido()}
               variant='contained'
               sx={{
                   backgroundColor: '#28af60',
@@ -186,7 +307,7 @@ const Checkout = () => {
                   }
               }}
             >
-                Confirmar pedido
+                {loading ? <CircularProgress size={24} color="inherit" /> : 'Confirmar pedido'}
             </Button>        
           </form>
         </div> 
