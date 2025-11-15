@@ -13,9 +13,10 @@ export default function notificacionesRoutes(getController) {
     });
 
     // Marcar como leida una notificacion
-    router.patch(path + "/leida", (req, res, next) => {
+    router.patch(path + "/leida/:id", (req, res, next) => {
         getController(NotificacionController).leida(req, res, next);
     });
+
 
     router.post(path, (req, res, next) => {
         getController(NotificacionController).crear(req, res, next)

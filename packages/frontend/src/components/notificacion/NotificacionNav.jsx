@@ -30,7 +30,7 @@ const NotificacionNav = () => {
         };
         
         cargarNotificaciones();
-    }, []);
+    }, [userId]);
 
     console.log("notificaciones",notifications);
 
