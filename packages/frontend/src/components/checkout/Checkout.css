@@ -1,0 +1,239 @@
+/* --- Título Principal --- */
+.finalizar_compra {
+    text-align: center;
+    color: #333;
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+}
+
+/* --- Layout General (Contenedor de 2 columnas) --- */
+.pantalla_general {
+    display: flex;
+    flex-wrap: wrap; /* Para que en mobile se pongan uno abajo del otro */
+    justify-content: center;
+    gap: 2rem; /* Espacio entre la lista de productos y el formulario */
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+/* --- Columna Izquierda: Productos --- */
+.producto_contenido {
+    flex: 2; /* Ocupa 2/3 del espacio */
+    min-width: 320px; /* Ancho mínimo antes de reajustarse */
+}
+
+/* --- Columna Derecha: Formulario --- */
+.formulario_final {
+    flex: 1; /* Ocupa 1/3 del espacio */
+    min-width: 320px;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    background-color: #fdfdfd;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    height: fit-content; /* Para que no se estire si la lista de productos es larga */
+}
+
+/* --- Estilos de la Lista de Productos --- */
+.grupo_vendedor {
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    overflow: hidden; /* Para que los bordes redondeados funcionen bien */
+}
+
+.nombre_vendedor {
+    background-color: #f9f9f9;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.texto_nombreVendedor {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #444;
+}
+
+.productos_en_carrito {
+    padding: 0.5rem 1.5rem;
+}
+
+.producto_carrito {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1rem;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.producto_carrito:last-child {
+    border-bottom: none;
+}
+
+.imagen_producto {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #eee;
+}
+
+.detalles_producto {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1; /* Ocupa el espacio disponible */
+}
+
+.nombre_producto {
+    font-weight: 600;
+    color: #333;
+}
+
+.cantidad_producto {
+    font-size: 0.9rem;
+    color: #777;
+}
+
+.precio {
+    text-align: right;
+    min-width: 100px;
+}
+
+.precio_final {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.precio_unitario {
+    font-size: 0.85rem;
+    color: #888;
+    margin: 0;
+}
+
+.subtotal_vendedor {
+    padding: 1rem 1.5rem;
+    background-color: #f9f9f9;
+    text-align: right;
+    border-top: 1px solid #e0e0e0;
+}
+
+.precio_vendedor {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #28af60; /* Verde del botón */
+}
+
+/* --- Estilos del Formulario --- */
+.texto_envio {
+    margin-top: 0;
+    text-align: center;
+    color: #333;
+}
+
+.formulario_posta {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem; /* Espacio entre cada campo del formulario */
+}
+
+/* Estilo para los contenedores de campo (label + input) */
+.campo_direccion,
+.campo_codigo_postal,
+.campo_provincia {
+    display: flex;
+    flex-direction: column;
+}
+
+.formulario_posta label {
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #555;
+}
+
+/* Estilo general para todos los inputs y select */
+.input_direccion,
+.input_codigo_postal,
+.input_provincia {
+    padding: 0.8rem;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1rem;
+    background-color: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input_direccion:focus,
+.input_codigo_postal:focus,
+.input_provincia:focus {
+    outline: none;
+    border-color: #28af60;
+    box-shadow: 0 0 0 2px rgba(40, 175, 96, 0.2);
+}
+
+/* Quitar flechas de input numérico */
+.input_codigo_postal::-webkit-outer-spin-button,
+.input_codigo_postal::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+.input_codigo_postal[type=number] {
+    -moz-appearance: textfield;
+}
+
+/* --- Total del Pedido --- */
+.total {
+    border-top: 2px solid #e0e0e0;
+    padding-top: 1rem;
+    margin-top: 1rem;
+}
+
+.total_text {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.total_text span:first-child {
+    color: #444;
+}
+
+.total_text span:last-child {
+    color: #28af60;
+}
+
+/* --- Media Query para Mobile --- */
+@media (max-width: 768px) {
+    .pantalla_general {
+        /* Ya tiene flex-wrap, así que se apilarán naturalmente */
+        gap: 1.5rem;
+    }
+
+    .producto_contenido {
+        /* order: 2; */
+    }
+
+    .formulario_final {
+        /* order: 1; */
+        padding: 1.5rem;
+    }
+
+    .producto_carrito {
+        gap: 0.75rem;
+        padding: 0.75rem 0;
+    }
+
+    .imagen_producto {
+        width: 60px;
+        height: 60px;
+    }
+
+    .precio_final {
+        font-size: 1rem;
+    }
+}

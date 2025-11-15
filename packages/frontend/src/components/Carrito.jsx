@@ -3,6 +3,7 @@ import { useCart } from './context/CarritoContext.jsx';
 import Button from '@mui/material/Button';
 import { ButtonGroup } from '@mui/material';
 import './Carrito.css'
+import { useNavigate } from 'react-router-dom';
 
 const Carrito = () => {
     const { 
@@ -12,8 +13,11 @@ const Carrito = () => {
         limpiarCarrito,
         limpiarCarritoPorVendedor,
         agruparPorVendedor,
-        obtenerTotal
+        obtenerTotal,
+        setVendedor
     } = useCart();
+
+    const navigate = useNavigate();
     
     const { carrito: productos_carrito } = useCart();
     const gruposVendedor = agruparPorVendedor();
@@ -33,14 +37,22 @@ const Carrito = () => {
     };
 
     const finalizarCompra = () => {
+        /*
         const confirmar = window.confirm('¿Confirmar compra de todos los productos?');
         if (confirmar) {
             alert('Compra realizada con éxito!'); 
             limpiarCarrito();
-        }
+        } */
+       navigate(`/checkout`, {
+                state: {
+                    desdeCarrito: true,
+                }
+            }
+        );
     };
 
-    const finalizarCompraPorVendedor = (vendedorId, vendedorNombre, subtotal) => {
+    const finalizarCompraPorVendedor = (vendedorId) => {
+       /* 
         const confirmar = window.confirm(
             `¿Confirmar compra de productos de ${vendedorNombre}?\nTotal: $${subtotal.toLocaleString('es-AR')}`
         );
@@ -48,6 +60,14 @@ const Carrito = () => {
             alert(`Compra a ${vendedorNombre} realizada con éxito!`);
             limpiarCarritoPorVendedor(vendedorId);
         }
+            */
+        setVendedor(vendedorId);
+        navigate(`/checkout`, {
+                state: {
+                    desdeCarrito: true,
+                }
+            }
+        );
     };
 
     return (
@@ -79,7 +99,7 @@ const Carrito = () => {
                                         }
                                     }}
                                 >
-                                    Limpiar vendedor
+                                    Eliminar vendedor
                                 </Button>
                             </div>
 
@@ -142,8 +162,6 @@ const Carrito = () => {
                                 <Button
                                     onClick={() => finalizarCompraPorVendedor(
                                         grupo.vendedorId, 
-                                        grupo.vendedorNombre, 
-                                        grupo.subtotal
                                     )}
                                     variant='contained'
                                     sx={{
