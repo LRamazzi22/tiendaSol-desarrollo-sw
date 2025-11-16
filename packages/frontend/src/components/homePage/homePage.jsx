@@ -6,6 +6,7 @@ import { getProductos } from '../../api/productoApi';
 import Filters from '../filtros/filtros';
 import Paginacion from '../paginacion/paginacion';
 import './homePage.css';
+import ModalReutilizable from '../modalReutilizable/ModalReutilizable';
 
 export default function HomePage() {
   const [productos, setProductos] = useState([]);
@@ -16,6 +17,14 @@ export default function HomePage() {
 
   const location = useLocation();
   const navigate = useNavigate();
+
+  const [showModal, setShowModal] = useState(false);
+  const [modalConfig, setModalConfig] = useState({type: "success",
+        title: "",
+        message:"",
+        actions: [],
+        extraMessage: null
+  });
 
   const buildParamsFromQuery = () => {
     const query = new URLSearchParams(location.search);
@@ -51,6 +60,27 @@ export default function HomePage() {
           })
           .finally(() => setTimeout(() => setCargando(false), 300));
     }, [location.search]);
+
+    useEffect(() => {
+        if( location.state?.pedidoExitoso )
+        {
+          setModalConfig({
+            title: location.state.mensaje,
+            message: "Recibirás una notificación cuando el vendedor confirme el envío.",
+            actions: [
+                {
+                  label: "Entendido",
+                  onClick: () => { 
+                      setShowModal(false);
+                  },
+                  variant: "success"
+                }
+            ]
+          })
+          setShowModal(true);
+        }
+        
+    }, [location.state])
 
   return (
     <div className="home-container">
@@ -88,6 +118,15 @@ export default function HomePage() {
         </div>
         </section>
       </div>
+
+      <ModalReutilizable
+        show={showModal}
+        onClose={() => setShowModal(false)}
+        type={modalConfig.type}
+        title={modalConfig.title}
+        message = {modalConfig.message}
+        actions={modalConfig.actions}
+      />
     </div>
   );
 }

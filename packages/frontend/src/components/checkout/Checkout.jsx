@@ -5,6 +5,7 @@ import { Alert, Button, CircularProgress } from "@mui/material";
 import "./Checkout.css";
 import { useSesion } from "../context/SesionContext";
 import { crearPedido } from "../../api/pedidoApi";
+import ModalReutilizable from "../modalReutilizable/ModalReutilizable";
 
 const Checkout = () => {
   const navigate = useNavigate();
@@ -33,8 +34,15 @@ const Checkout = () => {
   // datos del usuario
   const { usuario } = useSesion();
 
-  console.log("usuario tiene ahora mismo esto");
-  console.log(usuario);
+  // datos asociados al modal
+  const [showModal, setShowModal] = useState(false);
+  const [modalConfig, setModalConfig] = useState({
+    type: "warning",
+        title: "",
+        message:"",
+        actions: [],
+        extraMessage: null
+  });
 
   // datos del carrito
   const { 
@@ -65,12 +73,50 @@ const Checkout = () => {
       }
     }, []);
 
-  const enviarPedido = async () => {
+
+  const enviarMensajeConfirmacion = () => {
     if( !calle || !codigoPostal || !provincia || !altura || !ciudad)
     {
       setError("¡Por favor, completa todos los datos de envío!");
       return;
     }
+    
+    setModalConfig({
+            type: "info",
+            title: "Por favor, confirma tus datos",
+            message: `Tu dirección es esta:`,
+            actions: [
+                {
+                    label: "Confirmar",
+                    onClick: () => {
+                        enviarPedido()
+                        setShowModal(false);
+                    },
+                    variant:"success"
+                },
+                {
+                    label: "Cancelar",
+                    onClick: () => setShowModal(false),
+                    variant:"danger"
+                }    
+            ],
+            extraMessage: (
+              <div>
+                  <ul>
+                  <li><strong>Calle:</strong> {calle}</li>
+                  <li><strong>Altura:</strong> {altura}</li>
+                  <li><strong>Departamento:</strong> {departamento || "—"}</li>
+                  <li><strong>Código Postal:</strong> {codigoPostal}</li>
+                  <li><strong>Ciudad:</strong> {ciudad}</li>
+                  <li><strong>Provincia:</strong> {provincia}</li>
+                </ul>
+              </div>
+              )
+        });
+        setShowModal(true);
+  }
+
+  const enviarPedido = async () => {
 
     setLoading(true);
     setError(null);
@@ -104,7 +150,13 @@ const Checkout = () => {
           limpiarCarritoPorVendedor(productosPorVendedor.vendedorId)
         }
         setLoading(false);
-        navigate("/");
+        navigate("/", {
+          replace: true,
+          state: {
+            pedidoExitoso: true,
+            mensaje: "¡Tu pedido fue generado con éxito!"
+          }
+        })
     } catch(err){
       setLoading(false);
       console.error("Ha ocurrido un error al crear el pedido", err);
@@ -115,13 +167,12 @@ const Checkout = () => {
           setError("Lo sentimos, ha ocurrido un error al crear tu pedido. Intentalo de nuevo más tarde.");
       }
     }
-
-
-    return null; // a definir
   }
 
-  console.log("A continuación mostramos los productos finales");
-  console.log(productosFinal);
+  const handleSubmit = (e) => {
+      e.preventDefault(); 
+      enviarMensajeConfirmacion(); 
+  };
 
   return (
     <>
@@ -163,7 +214,7 @@ const Checkout = () => {
                                 ))}
                               <div className="subtotal_vendedor">
                                <div className="precio_vendedor">
-                                   Subtotal de {grupo.vendedorNombre}:${grupo.subtotal.toLocaleString('es-AR')}
+                                   Subtotal de {grupo.vendedorNombre}: ${grupo.subtotal.toLocaleString('es-AR')}
                                </div> 
                               </div> 
                             </div>
@@ -176,7 +227,7 @@ const Checkout = () => {
             Datos de Envío
           </h2>
 
-          <form className="formulario_posta">
+          <form className="formulario_posta" onSubmit={handleSubmit}>
             <div className="campo_calle">
               <label>
                 Calle
@@ -293,8 +344,7 @@ const Checkout = () => {
             )}
 
             <Button
-              type="button"
-              onClick={() => enviarPedido()}
+              type="submit"
               variant='contained'
               sx={{
                   backgroundColor: '#28af60',
@@ -312,6 +362,17 @@ const Checkout = () => {
           </form>
         </div> 
       </div>
+
+      <ModalReutilizable
+        show={showModal}
+        onClose={() => setShowModal(false)}
+        type={modalConfig.type}
+        title={modalConfig.title}
+        message = {modalConfig.message}
+        actions={modalConfig.actions}
+        extraMessage={modalConfig.extraMessage}
+      />
+
     </>
   )
 }
