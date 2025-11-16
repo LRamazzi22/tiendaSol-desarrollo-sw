@@ -1,6 +1,5 @@
 import { useParams } from "react-router-dom";
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from "react-router-dom";
 import { ButtonGroup, Button } from '@mui/material';
 import "./ProductoDetail.css";
 import { fetchOneProducto, getProductos } from "../api/productoApi";
@@ -8,7 +7,8 @@ import { useCart } from "../components/context/CarritoContext.jsx";
 import ProductoCard from "../components/productoCard/productoCard.jsx";
 import { Typography } from "@mui/material";
 import { getImage } from '../api/mediaApi';
-
+import ProductoCardSkeleton  from "../components/productoCard/productoCardSkeleton.jsx";
+import ProductoDetailSkeleton from "./productoDetailSkeleton.jsx";
 const ProductoDetail = () => {
  
   const { id } = useParams();
@@ -18,37 +18,73 @@ const ProductoDetail = () => {
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [totalSugeridos, setTotalSugeridos] = useState(0);
+  const [loadingProducto, setLoadingProducto] = useState(true);
+  const [loadingSugeridos, setLoadingSugeridos] = useState(true);
+  const [error, setError] = useState(null);
   
  
   const [imagenActual, setImagenActual] = useState(0);
+useEffect(() => {
+    setLoadingProducto(true);
+    setLoadingSugeridos(true);
+    setError(null);
+    setProducto(null);
+    setSugeridos([]);
+    setPagina(1);
+
+    const cargarProductoPrincipal = async () => {
+      try {
+        const data = await fetchOneProducto(id);
+        if (!data) {
+          setError("Producto no encontrado");
+          return;
+        }     
+        data.fotos = data.fotos.map(path => getImage(path));
+        setProducto(data); 
+        setImagenActual(0);
+
+      } catch (err) {
+        console.error("Error cargando producto:", err);
+        setError("No se pudo cargar el producto.");
+      } finally {
+        setLoadingProducto(false); 
+      }
+    };
+    
+    cargarProductoPrincipal();
+  }, [id]); 
 
   useEffect(() => {
-    const cargarProducto = async () => {
-      const data = await fetchOneProducto(id); 
-      data.fotos = data.fotos.map(path => getImage(path)); 
-      setProducto(data);
-      setImagenActual(0); 
+    if (!producto) return; 
+    const cargarSugeridos = async () => {
+      setLoadingSugeridos(true); 
 
-      if (data && data.categorias?.length > 0) {
-        const categoriaNombre = data.categorias[0].nombre;
-        const productoActualId = data._id;
+      try {
+        const categoriaNombre = producto.categorias[0].nombre;
+        const productoActualId = producto._id;
 
         const params = {
-          page: pagina,
+          page: pagina, 
           limit: 4,
           total: 0,
           categoria: categoriaNombre,
           excluirId: productoActualId,
           activo: true
         };
-      
+        
         const resultadoSugeridos = await getProductos(params);
         setSugeridos(resultadoSugeridos.data);
         setTotalSugeridos(resultadoSugeridos.total);
+
+      } catch (err) {
+        console.error("Error cargando sugeridos:", err);
+      } finally {
+        setLoadingSugeridos(false); 
       }
     };
-    cargarProducto();
-  }, [id, pagina]);
+
+    cargarSugeridos();
+  }, [producto, pagina]);
 
   const [items, setItems] = useState(1);
   
@@ -101,16 +137,20 @@ const ProductoDetail = () => {
     setShowSuccessModal(true);
   };
   
-  if (!producto) {
+  if (error) {
     return (
       <div className="producto-detail-container">
         <div className="producto-header">
-          <h1>Producto no encontrado</h1>
-          <p>Lo sentimos, el producto que buscas no está disponible</p>
+          <h1>{error}</h1>
+          <p>Lo sentimos, no pudimos cargar la información. Inténtalo de nuevo.</p>
         </div>
       </div>
     );
-  } 
+  }
+
+  if (loadingProducto) {
+    return <ProductoDetailSkeleton />;
+  }
 
   const fotos = producto.fotos || ['/images/tiendaSolLogo.png'];
 
@@ -219,11 +259,19 @@ const ProductoDetail = () => {
           <div className="carousel-wrapper">
             <div className="carousel-viewport">
               <div className="carousel-track"> 
-                {sugeridos.map((prod) => (
+                {loadingSugeridos ? (
+                [...Array(4)].map((_, i) => (
+                  <div className="carousel-card" key={i}>
+                    <ProductoCardSkeleton /> 
+                  </div>
+                ))
+              ) : (
+                sugeridos.map((prod) => (
                   <div className="carousel-card" key={prod._id}>
                     <ProductoCard producto={prod} />
                   </div>
-                ))}
+                ))
+              )}
               </div>
             </div>
             {cantPagsProdsSug > 1 && (
