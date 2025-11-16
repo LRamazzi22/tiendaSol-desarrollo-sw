@@ -9,44 +9,9 @@ export class UsuarioRepository {
 
     constructor() {
         this.model = UsuarioModel;
-        this.initializeData();
     }
 
-    async initializeData() {
 
-        const cantUsuarios = await this.model.countDocuments();
-
-        if (cantUsuarios === 0) {
-
-            await this.save(new Usuario(
-                "Juan Pérez",
-                "juan.perez@mail.com",
-                "1123456789",
-                TipoUsuario.VENDEDOR
-            ));
-
-            await this.save(new Usuario(
-                "María Gómez",
-                "maria.gomez@mail.com",
-                "1134567890",
-                TipoUsuario.COMPRADOR
-            ));
-
-            await this.save(new Usuario(
-                "Carlos Díaz",
-                "carlos.diaz@mail.com",
-                "1145678901",
-                TipoUsuario.VENDEDOR
-            ));
-
-            await this.save(new Usuario(
-                "Dua Lipa",
-                "dualipa@gmail.com",
-                "1143218901",
-                TipoUsuario.COMPRADOR
-            ));
-        }
-    }
 
     // Nuevos métodos usando MongoDB
 
@@ -67,19 +32,19 @@ export class UsuarioRepository {
     } */
 
     async findByEmail(email) {
-  try {
-    const usuario = await this.model.find({ email: email });
+        try {
+            const usuario = await this.model.find({ email: email });
 
-    if (!usuario) {
-      throw new Error("Usuario no encontrado");
+            if (!usuario) {
+                throw new Error("Usuario no encontrado");
+            }
+
+            return usuario;
+        } catch (err) {
+            // Podés manejar los errores aquí o volver a lanzarlos
+            throw err;
+        }
     }
-
-    return usuario;
-  } catch (err) {
-    // Podés manejar los errores aquí o volver a lanzarlos
-    throw err;
-  }
-}
 
     async getVendedores() {
         return await this.model.find({ tipo: "VENDEDOR" });

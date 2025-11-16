@@ -44,11 +44,7 @@ export const crearPedido = async(pedido) => {
 
 export const fetchPedidos = async(userId) => {
         try {
-            const response = await apiClient.get('/usuario/pedidos', {
-                param: {
-                    idUsuario: userId
-                }
-            })
+            const response = await apiClient.get(`usuario/${userId}/pedidos`)
             return response.data
         } catch (error) {
             console.error("No se pudo obtener el pedido")

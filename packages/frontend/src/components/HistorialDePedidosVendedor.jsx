@@ -30,6 +30,7 @@ const HistorialDePedidosVendedor = () => {
         setCargando(true);
         setError(null);
         const historial = await fetchPedidos(userId);
+        console.log("Historial de pedidos cargado:", historial);
         setPedidos(sortPedidos(historial || []));
       } catch (error) {
         console.error("Error cargando pedidos:", error);
@@ -41,7 +42,7 @@ const HistorialDePedidosVendedor = () => {
     };
     
     cargarPedidos();
-  }, [userId]);
+  }, []);
 
   // Ordena los pedidos según el estado y la fecha de creación
   const sortPedidos = (pedidos) => {
@@ -68,13 +69,25 @@ const HistorialDePedidosVendedor = () => {
     return statusMap[status] || { label: status, progress: 0, color: "#95a5a6" };
   };
 
-  const formatCurrency = (amount, moneda) => {
+ const formatCurrency = (amount, moneda) => {
+    
+    // 1. Convierte 'amount' a un número.
+    //    (Number(undefined * 1) se convierte en NaN)
+    const numericAmount = Number(amount);
+
+    // 2. Si el resultado es NaN (Not-a-Number) o null,
+    //    lo convertimos a 0.
+    const finalAmount = isNaN(numericAmount) || numericAmount === null ? 0 : numericAmount;
+
     const symbol = {
       [Moneda.PESO_ARG]: "$",
       [Moneda.DOLAR_USA]: "USD $",
       [Moneda.REAL]: "R$"
     };
-    return `${symbol[moneda] || "$"} ${amount.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    
+    // 3. Ahora llamamos .toLocaleString() sobre 'finalAmount',
+    //    que está garantizado que es un número (ej. 0).
+    return `${symbol[moneda] || "$"} ${finalAmount.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
 
   const formatDate = (isoDate) => {
@@ -265,7 +278,7 @@ const HistorialDePedidosVendedor = () => {
                   <h4 className="items-title">Resumen de productos:</h4>
                   {order.items?.map((item, index) => (
                     <div key={index} className="order-item">
-                      <span className="item-name">{item.nombre} x{item.cantidad}</span>
+                      <span className="item-name">{item.producto.titulo} x{item.cantidad}</span>
                       <span className="item-price">
                         {formatCurrency(item.precioUnitario * item.cantidad, order.moneda)}
                       </span>
@@ -276,8 +289,7 @@ const HistorialDePedidosVendedor = () => {
                 <div className="order-address">
                   <p className="address-title">Dirección de entrega:</p>
                   <p className="address-text">
-                    {order.direccionEntrega?.calle}, {order.direccionEntrega?.ciudad}, 
-                    {order.direccionEntrega?.provincia} ({order.direccionEntrega?.cp})
+                    {order.direccionEntrega?.calle} {order.direccionEntrega?.altura}, {order.direccionEntrega?.departamento && `depto:  ${order.direccionEntrega.departamento}, `} {order.direccionEntrega?.ciudad}, {order.direccionEntrega?.provincia} ({order.direccionEntrega?.codigoPostal})
                   </p>
                 </div>
 

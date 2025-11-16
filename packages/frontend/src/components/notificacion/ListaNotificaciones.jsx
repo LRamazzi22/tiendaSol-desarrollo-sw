@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import "./ListaNotificaciones.css";
 import { marcarNotificacionLeida } from "../../api/notificacionesApi.js";
 import { useNotificaciones } from "../context/NotificacionesContext.jsx";
+import { generarTituloDesdeMensaje } from "./TituloFactory.js"
 
 const ListaNotificaciones = () => {
     const [vistaActual, setVistaActual] = useState("noLeidas"); // "noLeidas" o "leidas"
@@ -64,7 +65,7 @@ const ListaNotificaciones = () => {
                     <div key={n.id} className={`notif-card ${vistaActual === "noLeidas" ? "unread" : "read"}`}>
                         <div className="notif-content">
                             <div className="notif-title-row">
-                                <div className="notif-title">{n.titulo}</div>
+                                <div className="notif-title">{generarTituloDesdeMensaje(n.mensaje)}</div>
                                 {vistaActual === "noLeidas" && (
                                     <span className="badge-unread">SIN LEER</span>
                                 )}

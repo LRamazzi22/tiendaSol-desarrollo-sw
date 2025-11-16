@@ -11,13 +11,13 @@ export class PedidoRepository {
     }
 
     async findAll() {
-        const pedidos = await this.model.find().populate("comprador").populate("items.producto").populate("historialEstados.usuario");
+        const pedidos = await this.model.find().populate("comprador").populate("vendedor").populate("items.producto").populate("historialEstados.usuario");
         return pedidos.map(p => this.reconstruirPedido(p));
     }
 
     async findById(id) {
         this.validarIdIngresado(id);
-        const pedidoRet = await this.model.findById(id).populate("comprador").populate("items.producto").populate("direccionEntrega");
+        const pedidoRet = await this.model.findById(id).populate("comprador").populate("vendedor").populate("items.producto").populate("direccionEntrega");
         return this.reconstruirPedido(pedidoRet);
     }
 
@@ -39,21 +39,30 @@ export class PedidoRepository {
 
     async obtenerHistorialPedidos(rol, id) {
         this.validarIdIngresado(id);
-        if (rol == "comprador"){
-            const filtro = {
-            comprador: id,
-        }; }   
-        if (rol == "vendedor"){
-            const filtro = {
-            vendedor: id,
-        };}
+        let filtro = {};
+        if (rol == "COMPRADOR") {
+            filtro = {
+                comprador: id,
+            };
+        }
+        if (rol == "VENDEDOR") {
+            filtro = {
+                vendedor: id,
+            };
+        }
         const orden = {
             fechaCreacion: -1
         };
 
-        const pedidos = await this.model.find(filtro).sort(orden);
+        const pedidos = await this.model.find(filtro)
+            .sort(orden)
+            .populate("comprador")
+            .populate("vendedor")
+            .populate("items.producto")
+            .populate("historialEstados.usuario")
+            .populate("direccionEntrega");
 
-        return pedidos;
+        return pedidos.map(p => this.reconstruirPedido(p));
     }
 
     validarIdIngresado(id) {
@@ -70,6 +79,8 @@ export class PedidoRepository {
         if (!pedidoData) {
             return null;
         }
+
+        console.log(pedidoData);
 
         // Construimos la dirección.
         const direccionEntrega = new DireccionEntrega(
@@ -93,6 +104,7 @@ export class PedidoRepository {
 
         // Construimos pedido
         const pedido = new Pedido(
+            pedidoData.vendedor,
             pedidoData.comprador,
             pedidoData.moneda,
             direccionEntrega,

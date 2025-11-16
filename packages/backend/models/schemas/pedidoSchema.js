@@ -1,46 +1,46 @@
 import mongoose from "mongoose";
 import { Pedido } from "../domain/pedidos/pedido.js";
 import { Moneda } from "../domain/productos/moneda.js";
-import { DireccionEntregaSchema  } from "./direccionEntregaSchema.js"
+import { DireccionEntregaSchema } from "./direccionEntregaSchema.js"
 import { ItemSchema } from "./itemSchema.js"
 import { EstadoPedido } from "../domain/pedidos/estadoPedido.js";
 import { cambioEstadoSchema } from "./cambioEstadoSchema.js"
 
 // TODO:
 const pedidoSchema = new mongoose.Schema({
-    comprador:{
+    comprador: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Usuario",
         required: true
     },
-    venderor:{
+    vendedor: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Usuario",
         required: true
     },
-    moneda:{
+    moneda: {
         type: String,
         enum: Object.values(Moneda),
         required: true
     },
-    direccionEntrega:{
-        type: DireccionEntregaSchema ,
+    direccionEntrega: {
+        type: DireccionEntregaSchema,
         required: true
     },
-    items:{
+    items: {
         type: [ItemSchema],
         required: true,
     },
-    estado:{
+    estado: {
         type: String,
         enum: Object.values(EstadoPedido),
         required: true,
     },
-    fechaCreacion:{
+    fechaCreacion: {
         type: Date,
         required: true
     },
-    historialEstados:{
+    historialEstados: {
         type: [cambioEstadoSchema],
     },
     total: {
@@ -48,6 +48,7 @@ const pedidoSchema = new mongoose.Schema({
         required: true
     }
 })
+
 
 pedidoSchema.loadClass(Pedido);
 

@@ -3,6 +3,7 @@ import "./NotificacionNav.css";
 import {useNavigate} from "react-router-dom";
 import { marcarNotificacionLeida } from "../../api/notificacionesApi.js";
 import { useNotificaciones } from "../context/NotificacionesContext.jsx";
+import { generarTituloDesdeMensaje } from "./TituloFactory.js";
 
 const ANIM_MS = 260;
 
@@ -112,46 +113,50 @@ const NotificacionNav = () => {
                     </div>
 
                     <div className="notifs-list" aria-live="polite">
-                        {notificacionesMostradas.map((n) => {
-                            const isRemoving = removingIds.includes(n.id);
-                            return (
-                                <div
-                                    key={n.id}
-                                    className={`notifs-item ${isRemoving ? "removing" : ""}`}
-                                >
-                                    <div className="notifs-item-left">
-                                        <div className="notif-title">{n.titulo}</div>
-                                    </div>
-
-                                    <div className="notifs-right">
-                                        <div className="notifs-time">{n.tiempo}</div>
-
-                                        {/* Mostrar botón de ojo solo en la vista de sin leer */}
-                                        {!viewRead && (
-                                            <button
-                                                className="mark-read-btn"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    markAsRead(n.id);
-                                                }}
-                                                aria-label="Marcar como leída"
-                                                title="Marcar como leída"
-                                                disabled={isRemoving}
-                                            >
-                                                <i className="fa-solid fa-eye"></i>
-                                            </button>
-                                        )}
-                                    </div>
-                                </div>
-                            );
-                        })}
-
-                        {notificacionesMostradas.length === 0 && (
-                            <div className="notifs-empty">
-                                {viewRead ? "No hay notificaciones leídas" : "No tienes notificaciones sin leer"}
-                            </div>
-                        )}
+    {notificacionesMostradas.map((n) => {
+        const isRemoving = removingIds.includes(n.id);
+        return (
+            <div
+                key={n.id}
+                className={`notifs-item ${isRemoving ? "removing" : ""} ${n.leido ? "read" : ""}`}
+            >
+                {/* ✅ IZQUIERDA: Título */}
+                <div className="notifs-item-left">
+                    <div className="notif-title">
+                        {generarTituloDesdeMensaje(n.mensaje)}
                     </div>
+                </div>
+
+                {/* ✅ DERECHA: Tiempo y botón */}
+                <div className="notifs-right">
+                    <div className="notifs-time">{n.tiempo}</div>
+                    
+                    {/* Mostrar botón de ojo solo en la vista de sin leer */}
+                    {!viewRead && (
+                        <button
+                            className="mark-read-btn"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                markAsRead(n.id);
+                            }}
+                            aria-label="Marcar como leída"
+                            title="Marcar como leída"
+                            disabled={isRemoving}
+                        >
+                            <i className="fa-solid fa-eye"></i>
+                        </button>
+                    )}
+                </div>
+            </div>
+        );
+    })}
+
+                    {notificacionesMostradas.length === 0 && (
+                        <div className="notifs-empty">
+                            {viewRead ? "No hay notificaciones leídas" : "No tienes notificaciones sin leer"}
+                        </div>
+                    )}
+                </div>
 
                     <div className="notifs-footer">
                         <button

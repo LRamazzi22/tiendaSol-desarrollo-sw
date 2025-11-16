@@ -19,13 +19,14 @@ export class PedidoService {
         this.productoRepository = productoRepository;
         this.factoryNotificacion = new FactoryNotificacion("es");
         this.notificacionService = notificacionService;
-        
+
     }
 
     pedidoToDTO(pedido) {
         return {
             id: pedido.id,
-            comprador: pedido.comprador._id,
+            comprador: pedido.comprador,
+            vendedor: pedido.vendedor,
             moneda: pedido.moneda,
             direccionEntrega: pedido.direccionEntrega,
             items: pedido.items,
@@ -36,12 +37,13 @@ export class PedidoService {
                 usuario: h.usuario,
                 motivo: h.motivo,
                 fecha: h.fecha
-            }))
+            })),
+            total: pedido.calcularTotal()
         }
     }
 
     generarMensajeNotificacion(producto) {
-    producto.calcularTotal();
+        producto.calcularTotal();
         const comprador = producto.comprador;
         const vendedor = producto.vendedor;
         const productos = producto.items
@@ -67,10 +69,23 @@ export class PedidoService {
 
     // Creación de pedido -> Completado -> falta persisitir notificacion
     async crearPedido(data) {
+        console.log("id producto: ", data.items[0].idProducto);
+
         const comprador = await validarUsuarioEncontrado(data.compradorId, this.usuarioRepository);
+        console.log("Comprador encontrado: ", comprador);
+        const producto = await this.productoRepository.findById(data.items[0].idProducto);
+        const vendedorId = producto.vendedor;
+        const vendedor = await this.usuarioRepository.findById(vendedorId)
+        console.log("Id del vende:or ", vendedorId);
+        console.log("Vendedor encontrado: ", vendedor);
+        console.log("Tipo de comprador: ", comprador.tipo);
 
         if (comprador.tipo !== TipoUsuario.COMPRADOR) {
+
             throw new ServicesValidationException("El usuario debe ser de tipo 'COMPRADOR' para crear un pedido.");
+        }
+        if (vendedor.tipo != TipoUsuario.VENDEDOR) {
+            throw new ServicesValidationException("El usuario debe ser de tipo 'VENDEDOR' para hacer esta accion.");
         }
         if (!data.items || data.items.length === 0) {
             throw new ServicesValidationException("El pedido debe contener al menos un item.");
@@ -97,10 +112,10 @@ export class PedidoService {
                 return new ItemPedido(producto, cantidad, producto.precio);
             }));
 
-        const pedidoNuevo = new Pedido(comprador, Moneda[data.monedaCodigo], direccionEntrega, itemsPedidos);
+        const pedidoNuevo = new Pedido(vendedor, comprador, Moneda[data.monedaCodigo], direccionEntrega, itemsPedidos);
         pedidoNuevo.nuevoPedido() // se completan atributos para la creación de un nuevo pedido.
         pedidoNuevo.calcularTotal(); // calculamos el pedido antes de guardarlo
-        
+
 
         const pedidoMapeado = PedidoMapper.toPersitance(pedidoNuevo); // antes de persistirlo, lo mapeamos a un formato persistente
 
@@ -162,7 +177,7 @@ export class PedidoService {
                 if (nuevoEstado === EstadoPedido.CONFIRMADO && pedido.estado === EstadoPedido.PENDIENTE) {
                     pedido.items = await Promise.all(pedido.items.map(async(i) => {
                         const producto = i.producto
-                        
+
                         // Aumento la cantidad de ventas para realizar filtrado
                         producto.cantidadVentas = (producto.cantidadVentas || 0) + i.cantidad;
 
@@ -190,9 +205,11 @@ export class PedidoService {
 
 
     // Obtener historial -> Completado
-    async obtenerHistorialPedidos(rol, usuarioId) {
+    async obtenerHistorialPedidos(usuarioId) {
         await validarUsuarioEncontrado(usuarioId, this.usuarioRepository); // validamos usuario antes de siquiera buscarlo
-
+        const usuario = await this.usuarioRepository.findById(usuarioId);
+        const rol = usuario.tipo;
+        console.log("rol", rol)
         const historialPedidos = await this.pedidoRepository.obtenerHistorialPedidos(rol, usuarioId);
 
         if (historialPedidos.length === 0) {
@@ -213,10 +230,8 @@ export class PedidoService {
         return pedido;
     }
 
-    comprobarUsuario(idUsuario1, idUsuario2)
-    {
-        if( idUsuario1 != idUsuario2 )
-        {
+    comprobarUsuario(idUsuario1, idUsuario2) {
+        if (idUsuario1 != idUsuario2) {
             throw new ServicesValidationException("Este pedido no es suyo.");
         }
     }
