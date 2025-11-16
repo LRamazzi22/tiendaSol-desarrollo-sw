@@ -20,7 +20,7 @@ export default function ProductoCard({ producto }) {
   
  
   const handleEdit = () => {
-    navigate(`/crear-producto`)
+    navigate(`/productos/${producto._id}/editar`);
   }
 
   const simbolosMoneda = { PESO_ARG: '$', DOLAR_USA: 'US$', REAL: 'R$' };

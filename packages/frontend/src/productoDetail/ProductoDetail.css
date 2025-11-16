@@ -251,6 +251,7 @@ body {
     margin-bottom: 8px;
 }
 
+.editar,
 .comprar,
 .en_carrito {
     background-color: #5a87ad;
@@ -261,14 +262,16 @@ body {
     font-weight: 700;
     margin-bottom: 4px;
     min-width: 50px;
-    margin-right: 1rem;
-    margin-left: 3px;
     border: none;
     cursor: pointer;
 }
 
 .comprar:hover {
     background-color: #4a7090;
+}
+
+.editar{
+    background-color: #D32F2F;
 }
 
 .en_carrito {
@@ -292,6 +295,7 @@ body {
     display: flex;
     justify-content: right;
     align-items: center;
+    gap: 0.2rem;
     padding: 0 24px 20px;
 }
 

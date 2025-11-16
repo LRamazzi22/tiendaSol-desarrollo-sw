@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import React, { useState, useEffect } from 'react';
 import { ButtonGroup, Button } from '@mui/material';
 import "./ProductoDetail.css";
@@ -9,6 +9,7 @@ import { Typography } from "@mui/material";
 import { getImage } from '../api/mediaApi';
 import ProductoCardSkeleton  from "../components/productoCard/productoCardSkeleton.jsx";
 import ProductoDetailSkeleton from "./productoDetailSkeleton.jsx";
+import { useSesion } from "../components/context/SesionContext.jsx";
 const ProductoDetail = () => {
  
   const { id } = useParams();
@@ -21,38 +22,44 @@ const ProductoDetail = () => {
   const [loadingProducto, setLoadingProducto] = useState(true);
   const [loadingSugeridos, setLoadingSugeridos] = useState(true);
   const [error, setError] = useState(null);
-  
+  const [productoPropio, setProductoPropio] = useState(false);
+
+  // verificamos que el usuario sea dueño del producto
+  const { usuario } = useSesion();
+  const userId = usuario?.id || usuario?.sub;
+
+  const navigate = useNavigate();
  
   const [imagenActual, setImagenActual] = useState(0);
-useEffect(() => {
-    setLoadingProducto(true);
-    setLoadingSugeridos(true);
-    setError(null);
-    setProducto(null);
-    setSugeridos([]);
-    setPagina(1);
+  useEffect(() => {
+      setLoadingProducto(true);
+      setLoadingSugeridos(true);
+      setError(null);
+      setProducto(null);
+      setSugeridos([]);
+      setPagina(1);
 
-    const cargarProductoPrincipal = async () => {
-      try {
-        const data = await fetchOneProducto(id);
-        if (!data) {
-          setError("Producto no encontrado");
-          return;
-        }     
-        data.fotos = data.fotos.map(path => getImage(path));
-        setProducto(data); 
-        setImagenActual(0);
+      const cargarProductoPrincipal = async () => {
+        try {
+          const data = await fetchOneProducto(id);
+          if (!data) {
+            setError("Producto no encontrado");
+            return;
+          }     
+          data.fotos = data.fotos.map(path => getImage(path));
+          setProducto(data); 
+          setImagenActual(0);
 
-      } catch (err) {
-        console.error("Error cargando producto:", err);
-        setError("No se pudo cargar el producto.");
-      } finally {
-        setLoadingProducto(false); 
-      }
-    };
-    
-    cargarProductoPrincipal();
-  }, [id]); 
+        } catch (err) {
+          console.error("Error cargando producto:", err);
+          setError("No se pudo cargar el producto.");
+        } finally {
+          setLoadingProducto(false); 
+        }
+      };
+      
+      cargarProductoPrincipal();
+    }, [id]); 
 
   useEffect(() => {
     if (!producto) return; 
@@ -82,7 +89,8 @@ useEffect(() => {
         setLoadingSugeridos(false); 
       }
     };
-
+    const productoPropioValue = producto.vendedor === userId;
+    setProductoPropio(productoPropioValue);
     cargarSugeridos();
   }, [producto, pagina]);
 
@@ -153,6 +161,10 @@ useEffect(() => {
   }
 
   const fotos = producto.fotos || ['/images/tiendaSolLogo.png'];
+
+  const handleEdit = () => {
+    navigate(`/productos/${producto._id}/editar`);
+  }
 
   return (
     <>
@@ -243,6 +255,11 @@ useEffect(() => {
             <Button disabled>{items}</Button>
             <Button onClick={incrementarItems}>+</Button>
           </ButtonGroup>
+          {productoPropio && (
+            <button className="editar" onClick={handleEdit}> 
+              Editar Producto 
+            </button>
+          )}
           {carrito.some(item => item._id === producto._id) ? (
             <button className="en_carrito">En carrito.</button>
           ) : (
