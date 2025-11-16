@@ -47,7 +47,7 @@ export class PedidoRepository {
             fechaCreacion: -1
         };
 
-        const pedidos = await this.repo.find(filtro).sort(orden);
+        const pedidos = await this.model.find(filtro).sort(orden);
 
         return pedidos;
     }

@@ -38,7 +38,7 @@ export class PedidoController {
     async obtenerHistorialPedidos(req, res, next) {
         try {
 
-            const idUsuario = req.param.idUsuario;
+            const idUsuario = req.query.idUsuario;
 
             const historialPedidos = await this.pedidoService.obtenerHistorialPedidos(idUsuario);
 
