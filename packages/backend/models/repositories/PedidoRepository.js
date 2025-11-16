@@ -80,8 +80,6 @@ export class PedidoRepository {
             return null;
         }
 
-        console.log(pedidoData);
-
         // Construimos la dirección.
         const direccionEntrega = new DireccionEntrega(
             pedidoData.direccionEntrega.calle,

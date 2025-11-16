@@ -76,9 +76,6 @@ export class PedidoService {
         const producto = await this.productoRepository.findById(data.items[0].idProducto);
         const vendedorId = producto.vendedor;
         const vendedor = await this.usuarioRepository.findById(vendedorId)
-        console.log("Id del vende:or ", vendedorId);
-        console.log("Vendedor encontrado: ", vendedor);
-        console.log("Tipo de comprador: ", comprador.tipo);
 
         if (comprador.tipo !== TipoUsuario.COMPRADOR) {
 
@@ -141,7 +138,9 @@ export class PedidoService {
 
     async modificarEstadoPedido(pedidoId, motivo, nuevoEstado, usuarioId) {
         const usuario = await validarUsuarioEncontrado(usuarioId, this.usuarioRepository);
+        console.log("Usuario que modifica el estado del pedido: ", usuario);
         const pedido = await this.validarPedidoEncontrado(pedidoId);
+        console.log("Pedido encontrado: ", pedido);
 
         if (pedido.estado === nuevoEstado) {
             throw new ServicesValidationException(`El pedido ya está en estado ${nuevoEstado}.`);
@@ -156,8 +155,13 @@ export class PedidoService {
 
             // Enviar notificación cuando corresponda
             if (this.notificacionService && typeof this.notificacionService.crear === 'function') {
-                if (nuevoEstado === EstadoPedido.ENVIADO || nuevoEstado === EstadoPedido.CANCELADO) {
-                    const notificacion = this.factoryNotificacion.crearSegunPedido(pedido);
+                if (nuevoEstado === EstadoPedido.ENVIADO || nuevoEstado === EstadoPedido.CANCELADO || nuevoEstado === EstadoPedido.CONFIRMADO) {
+
+                    const pedidoActualizado = await this.pedidoRepository.findById(pedido.id);
+                    console.log("Pedido actualizado para notificacion: ", pedidoActualizado);
+                    const notificacion = this.factoryNotificacion.crearSegunPedido(pedidoActualizado);
+                    console.log("Notificacion creada: ", notificacion);
+
                     try {
                         await this.notificacionService.crear(notificacion);
                     } catch (err) {
@@ -171,21 +175,38 @@ export class PedidoService {
 
         switch (usuario.tipo) {
             case TipoUsuario.VENDEDOR:
-                if (nuevoEstado === EstadoPedido.ENVIADO) {
-                    return await aplicar();
-                }
-                if (nuevoEstado === EstadoPedido.CONFIRMADO && pedido.estado === EstadoPedido.PENDIENTE) {
-                    pedido.items = await Promise.all(pedido.items.map(async(i) => {
-                        const producto = i.producto
+                                 // 1. CAMBIO DE ESTADO A ENVIADO (VENDEDOR)
+                        if (nuevoEstado === EstadoPedido.ENVIADO && pedido.estado === EstadoPedido.CONFIRMADO) {           return await aplicar();         }
 
-                        // Aumento la cantidad de ventas para realizar filtrado
+                         // 2. CAMBIO DE ESTADO A CONFIRMADO (VENDEDOR)
+                        
+                if (nuevoEstado === EstadoPedido.CONFIRMADO && pedido.estado === EstadoPedido.PENDIENTE) {           // Tu lógica existente para aumentar cantidadVentas, etc.
+                              
+                    pedido.items = await Promise.all(pedido.items.map(async(i) => {             // 1. OBTENER EL PRODUCTO REAL SI SOLO ES UNA REFERENCIA/ID
+                                    
+                        const producto = await validarProductoEncontrado(i.producto._id || i.producto, this.productoRepository);
+
+                                     // Aumento la cantidad de ventas para realizar filtrado
+                                    
                         producto.cantidadVentas = (producto.cantidadVentas || 0) + i.cantidad;
 
+
+                                    
                         await this.productoRepository.update(producto._id, producto);
-                        return new ItemPedido(producto, i.cantidad, producto.precio);
-                    }));
+
+                                     // 2. RETORNAR UN NUEVO ItemPedido usando el objeto de dominio 'producto' completo
+                                    
+                        return new ItemPedido(producto, i.cantidad, producto.precio);          
+                    }));          
+                    return await aplicar();        
+                }
+
+                // 3. CAMBIO DE ESTADO A EN PREPARACION (Opcional, si tienes ese estado intermedio)
+                if (nuevoEstado === EstadoPedido.EN_PREPARACION && pedido.estado === EstadoPedido.CONFIRMADO) {
                     return await aplicar();
                 }
+
+                        
                 break;
 
             case TipoUsuario.COMPRADOR:
@@ -209,7 +230,6 @@ export class PedidoService {
         await validarUsuarioEncontrado(usuarioId, this.usuarioRepository); // validamos usuario antes de siquiera buscarlo
         const usuario = await this.usuarioRepository.findById(usuarioId);
         const rol = usuario.tipo;
-        console.log("rol", rol)
         const historialPedidos = await this.pedidoRepository.obtenerHistorialPedidos(rol, usuarioId);
 
         if (historialPedidos.length === 0) {
