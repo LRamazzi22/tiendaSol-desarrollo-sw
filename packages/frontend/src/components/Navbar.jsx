@@ -68,6 +68,11 @@ const { carrito } = useCart();
 
   const irAMiPerfil = () => { navigate(`/perfil/${userId}`); setMenuAbierto(false); };
 
+  const irACrearProducto = () => {
+    navigate("/crear-producto");
+    setMenuAbierto(false);
+  }
+
   const cerrarSesion = () => {
     //Ampliar despues con las sesiones implementadas.
     cerrarSesionContexto();
@@ -101,14 +106,6 @@ const { carrito } = useCart();
 
       <div className="navbar-right">
         <NotificacionNav/>
-
-
-
-        {esVendedor && (
-          <Link to="/crear-producto" className="navbar-icon" aria-label="Crear Producto">
-            <i className="fa-solid fa-plus"></i>
-          </Link>
-        )}
 
         <Link to="/carrito" className="navbar-icon" aria-label="Carrito">
           <i className="fa-solid fa-cart-shopping"></i>
@@ -154,6 +151,17 @@ const { carrito } = useCart();
                 <span>Mis Pedidos</span>
               </button>
               
+              <div className="dropdown-divider"></div>
+
+              {esVendedor && (
+                  <>
+                <button className="dropdown-item-ml" onClick={irACrearProducto}>
+                    <span>Crear Producto</span>
+                </button>
+                <div className="dropdown-divider"></div>
+                </>
+                  )}
+
               <div className="dropdown-divider"></div>
               
               <button className="dropdown-item-ml logout-item" onClick={cerrarSesion}>

@@ -42,7 +42,7 @@ export default function Filters({ initial = {}, onClose }) {
   }
 
   const applyFilters = () => {
-    const query = new URLSearchParams();
+    const query = new URLSearchParams(window.location.search);
 
     if(vendedor) {
       try{

@@ -57,6 +57,7 @@ export default function CrearProducto() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [cargandoCategorias, setCargandoCategorias] = useState(true);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   useEffect(() => {
     if (!cargandoCategorias && (!estaAutenticado() || !tieneRol("VENDEDOR"))) {
@@ -201,7 +202,9 @@ export default function CrearProducto() {
       };
 
       await crearProducto(productoData, archivos);
-      navigate("/productos");
+      setShowSuccessModal(true);
+      setLoading(false);
+
     } catch (err) {
       setError(err.response?.data?.error || "Error al crear el producto. Intente nuevamente.");
       console.error("Error al crear producto:", err);
@@ -331,7 +334,7 @@ export default function CrearProducto() {
 
           <div className="crear-producto-categorias-section">
             <FormControl fullWidth>
-              <InputLabel id="categoria-label">Categoría</InputLabel>
+              <InputLabel id="categoria-label">Categoría *</InputLabel>
               <Select
                 labelId="categoria-label"
                 value={categoriaSeleccionada}
@@ -436,6 +439,43 @@ export default function CrearProducto() {
           </Button>
         </form>
       </Paper>
+
+      {showSuccessModal && (
+      <div className="modal-overlay" onClick={() => {
+        setShowSuccessModal(false);
+        navigate("/productos");
+      }}>
+        <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+          <div className="modal-header">
+            <i className="fa-solid fa-circle-check modal-icon-success"></i>
+            <h2>¡Producto Creado!</h2>
+          </div>
+          <p className="modal-text">
+            El producto "{form.titulo}" se ha creado exitosamente.
+          </p>
+          <div className="modal-actions">
+            <button 
+              className="modal-button modal-button-primary"
+              onClick={() => {
+                setShowSuccessModal(false);
+                navigate("/productos");
+              }}
+            >
+              Ver Productos
+            </button>
+            <button 
+              className="modal-button modal-button-secondary"
+              onClick={() => {
+                setShowSuccessModal(false);
+                window.location.reload(); // Recargar para crear otro
+              }}
+            >
+              Crear Otro Producto
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
     </div>
   );
 }
