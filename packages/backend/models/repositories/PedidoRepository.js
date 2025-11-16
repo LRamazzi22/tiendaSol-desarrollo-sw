@@ -37,12 +37,16 @@ export class PedidoRepository {
         return await this.model.findByIdAndDelete(id);
     }
 
-    async obtenerHistorialPedidos(id) {
+    async obtenerHistorialPedidos(rol, id) {
         this.validarIdIngresado(id);
-        const filtro = {
+        if (rol == "comprador"){
+            const filtro = {
             comprador: id,
-        };
-
+        }; }   
+        if (rol == "vendedor"){
+            const filtro = {
+            vendedor: id,
+        };}
         const orden = {
             fechaCreacion: -1
         };

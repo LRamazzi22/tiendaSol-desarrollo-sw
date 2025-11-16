@@ -39,8 +39,9 @@ export class PedidoController {
         try {
 
             const idUsuario = req.query.idUsuario;
+            const rol = req.query.idUsuario;
 
-            const historialPedidos = await this.pedidoService.obtenerHistorialPedidos(idUsuario);
+            const historialPedidos = await this.pedidoService.obtenerHistorialPedidos(rol, idUsuario);
 
             if (historialPedidos === null) {
                 return res.status(400).json({ error: "El usuario no tiene pedidos en su historial" });

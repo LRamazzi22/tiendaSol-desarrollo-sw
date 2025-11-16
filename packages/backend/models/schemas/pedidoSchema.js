@@ -13,6 +13,11 @@ const pedidoSchema = new mongoose.Schema({
         ref: "Usuario",
         required: true
     },
+    venderor:{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Usuario",
+        required: true
+    },
     moneda:{
         type: String,
         enum: Object.values(Moneda),

@@ -190,10 +190,10 @@ export class PedidoService {
 
 
     // Obtener historial -> Completado
-    async obtenerHistorialPedidos(usuarioId) {
+    async obtenerHistorialPedidos(rol, usuarioId) {
         await validarUsuarioEncontrado(usuarioId, this.usuarioRepository); // validamos usuario antes de siquiera buscarlo
 
-        const historialPedidos = await this.pedidoRepository.obtenerHistorialPedidos(usuarioId);
+        const historialPedidos = await this.pedidoRepository.obtenerHistorialPedidos(rol, usuarioId);
 
         if (historialPedidos.length === 0) {
             throw new NotFoundError(`El usuario con id: ${usuarioId} no tiene pedidos en su historial.`);
