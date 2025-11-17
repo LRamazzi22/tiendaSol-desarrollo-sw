@@ -144,6 +144,7 @@ export default function Filters({ initial = {}, onClose }) {
         <label>Precio mínimo</label>
         <input 
           type="number" 
+          min="0"
           value={precioMin} 
           onChange={e => {
             setPrecioMin(e.target.value);
@@ -151,7 +152,16 @@ export default function Filters({ initial = {}, onClose }) {
             if (errores.precioMin) {
               setErrores(prev => ({ ...prev, precioMin: undefined }));
             }
+            
+    
           }}
+
+          onKeyDown={e => {
+              // Bloquear el signo menos
+              if (e.key === '-' || e.key === 'e') {
+                e.preventDefault();
+              }}}
+
           className={errores.precioMin ? 'error-input' : ''}
         />
         {errores.precioMin && <span className="error-message">{errores.precioMin}</span>}
@@ -160,6 +170,7 @@ export default function Filters({ initial = {}, onClose }) {
         <label>Precio máximo</label>
         <input 
           type="number" 
+          min="0"
           value={precioMax} 
           onChange={e => {
             setPrecioMax(e.target.value);
@@ -172,6 +183,12 @@ export default function Filters({ initial = {}, onClose }) {
               setErrores(prev => ({ ...prev, precioMin: undefined }));
             }
           }}
+          onKeyDown={e => {
+              // Bloquear el signo menos
+              if (e.key === '-' || e.key === 'e') {
+                e.preventDefault();
+              }}}
+              
           className={errores.precioMax ? 'error-input' : ''}
         />
         {errores.precioMax && <span className="error-message">{errores.precioMax}</span>}

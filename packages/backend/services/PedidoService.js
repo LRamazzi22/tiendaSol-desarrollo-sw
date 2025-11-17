@@ -232,9 +232,7 @@ export class PedidoService {
         const rol = usuario.tipo;
         const historialPedidos = await this.pedidoRepository.obtenerHistorialPedidos(rol, usuarioId);
 
-        if (historialPedidos.length === 0) {
-            throw new NotFoundError(`El usuario con id: ${usuarioId} no tiene pedidos en su historial.`);
-        }
+
 
         return historialPedidos.map(p => this.pedidoToDTO(p));
     }
