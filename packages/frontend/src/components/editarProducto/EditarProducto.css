@@ -1,0 +1,236 @@
+body {
+  background-color: #f8f9fa;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color: #333;
+}
+
+.editar_producto {
+  max-width: 800px;
+  margin: 2rem auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.editar_producto_text {
+  text-align: center;
+}
+
+.sector_informacion_general,
+.sector_categoria,
+.sector_imagenes {
+  background-color: #ffffff;
+  border-radius: 10px;
+  padding: 1.5rem 2rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e9ecef;
+}
+
+.sector_informacion_general h3,
+.sector_categoria label,
+.sector_imagenes label {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #212529;
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #f1f3f5;
+}
+
+.editar_producto label {
+  display: block;
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: #555;
+  margin-bottom: 0.5rem;
+}
+
+.campo_titulo label:first-of-type {
+  margin-top: 0;
+}
+
+.input_nuevoTitulo,
+.input_nuevaDescripcion,
+.input_nuevoPrecio {
+  width: 100%;
+  padding: 0.75rem;
+  font-size: 1rem;
+  font-family: inherit;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  box-sizing: border-box;
+  background-color: #f9fafb;
+}
+
+.input_nuevoTitulo:focus,
+.input_nuevaDescripcion:focus,
+.input_nuevoPrecio:focus {
+  outline: none;
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+  background-color: #fff;
+}
+
+.botones_cantidad {
+  margin-top: 0.5rem;
+}
+
+.lista_categorias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.text_categoria {
+  display: inline-flex;
+  align-items: center;
+  background-color: #e9ecef;
+  color: #333;
+  padding: 0.4rem 0.8rem;
+  border-radius: 16px;
+  font-size: 0.9rem;
+}
+
+.text_categoria .btn_borrar_categoria {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #555;
+  margin-left: 0.5rem;
+  padding: 0;
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+.text_categoria .btn_borrar_categoria:hover {
+  color: #dc3545;
+}
+
+.crear-producto-categorias-section {
+  margin-top: 1.5rem;
+}
+
+.crear-producto-nueva-categoria {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.imagenes_actuales,
+.crear-producto-imagenes-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.crear-producto-imagenes-grid {
+  margin-top: 1.5rem;
+}
+
+.imagen,
+.crear-producto-imagen-preview {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #d1d5db;
+}
+
+.crear-producto-imagen-preview {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.imagen_producto_carrito,
+.crear-producto-imagen-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.imagen .btn_borrar_categoria,
+.crear-producto-imagen-delete {
+  position: absolute !important;
+  top: -5px !important;
+  right: -5px !important;
+  background-color: #dc3545 !important;
+  color: white !important;
+  border: 2px solid white !important;
+  border-radius: 50% !important;
+  width: 24px !important;
+  height: 24px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 0.8rem !important;
+  cursor: pointer !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2) !important;
+  padding: 0 !important;
+}
+
+.sector_acciones_finales {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.boton_guardar_cambios {
+  background-color: #0d6efd;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 0.85rem 1.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: background-color 0.2s ease;
+}
+
+.boton_guardar_cambios:hover {
+  background-color: #0b5ed7;
+}
+
+.boton_eliminar_producto {
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 0.85rem 1.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: background-color 0.2s ease;
+}
+
+.boton_eliminar_producto:hover {
+  background-color: #bb2d3b;
+}
+
+.actualizar_info_general {
+  background-color: #0d6efd;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 1.5rem;
+  transition: background-color 0.2s ease;
+  display: block;
+  width: fit-content;
+}
+
+.actualizar_info_general:hover {
+  background-color: #0b5ed7;
+}
