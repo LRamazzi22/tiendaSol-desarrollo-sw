@@ -169,3 +169,40 @@ export const agregarCategoria = async (idProducto, categoriaNombre) => {
         throw error;
     }
 }
+
+
+export const agregarImagenProducto = async (idProducto, archivo) => {
+    try{ 
+        const formData = new FormData();
+        formData.append('foto', archivo);
+        const response = await apiClient.patch(`/productos/${idProducto}/imagen`, formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data'
+            }
+        });
+        return response.data;
+    } catch(error) {
+        console.error("Error al subir la imagen.", error);
+        throw error;
+    }
+};
+
+export const eliminarImagenProducto = async (idProducto, urlImagen) => {
+    try {
+        const response = await apiClient.put(`/productos/${idProducto}/imagen`, { urlImagen });
+        return response.data;
+    } catch(error) {
+        console.error("Error al eliminar la imagen.", error);
+        throw error;
+    }
+};
+
+export const eliminarProductoBack = async (idProducto) => {
+    try {
+        const response = await apiClient.delete(`/productos/${idProducto}`);
+        return response.data;
+    } catch(error) {
+        console.error("Error al eliminar la imagen.", error);
+        throw error;
+    }
+};

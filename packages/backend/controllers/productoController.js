@@ -20,7 +20,7 @@ export class ProductoController {
         }
     }
 
-        async crearProducto(req, res) {
+    async crearProducto(req, res) {
         try {
             const data = {
                 idUsuario: req.body.idUsuario,
@@ -38,7 +38,7 @@ export class ProductoController {
         } catch (error) {
             res.status(400).json({ error: error.message });
         }
-        }
+    }
 
 
     async agregarStock(req, res, next) {
@@ -149,6 +149,32 @@ export class ProductoController {
                 return res.status(204).send();
             }
             res.status(200).json(productosPaginados);
+        } catch (err) {
+            next(err);
+        }
+    }
+
+    async agregarImagen(req, res, next) {
+        try {
+            if (!req.file) {
+                return res.status(400).json({ error: "No se ha enviado ninguna imagen" });
+            }
+            const producto = await this.productoService.agregarImagenUnica(req.params.id, req.file);
+            return res.status(200).json(producto);
+        } catch (err) {
+            next(err);
+        }
+    }
+
+    async eliminarImagen(req, res, next) {
+        try {
+            const { urlImagen } = req.body; 
+            if (!urlImagen) {
+                return res.status(400).json({ error: "Falta la url o nombre de la imagen" });
+            }
+            
+            const producto = await this.productoService.eliminarImagenUnica(req.params.id, urlImagen);
+            return res.status(200).json(producto);
         } catch (err) {
             next(err);
         }

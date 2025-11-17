@@ -54,5 +54,13 @@ const path = "/productos";
             getController(ProductoController).findById(req, res, next);
         });
 
+        router.patch(path + "/:id/imagen", verifyToken, upload.single('foto'), (req, res, next) => {
+            getController(ProductoController).agregarImagen(req, res, next);
+        });
+        
+        router.put(path + "/:id/imagen", verifyToken, (req, res, next) => {
+            getController(ProductoController).eliminarImagen(req, res, next);
+        });
+
     return router;
 }

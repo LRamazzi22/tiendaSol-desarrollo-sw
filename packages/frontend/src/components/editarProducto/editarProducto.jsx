@@ -11,7 +11,7 @@ import { faX } from '@fortawesome/free-solid-svg-icons';
 import { getImage } from '../../api/mediaApi'; // (Ajustá la ruta si es necesario)
 import "./EditarProducto.css";
 import ModalReutilizable from "../modalReutilizable/ModalReutilizable.jsx";
-import { modificarStockProducto, modificarDatosProducto, eliminarCategoria, agregarCategoria } from "../../api/productoApi.js"
+import { modificarStockProducto, modificarDatosProducto, eliminarCategoria, agregarCategoria, eliminarImagenProducto, agregarImagenProducto, eliminarProductoBack } from "../../api/productoApi.js"
 
 const EditarProducto = () => {
     // Variables relacionadas con las gestión del producto
@@ -48,18 +48,21 @@ const EditarProducto = () => {
     const { usuario, tieneRol, estaAutenticado } = useSesion();
     const userId = usuario?.id || usuario?.sub;
 
-    useEffect(() => {
-        const cargarCategorias = async () => {
-          try {
+
+    const cargarCategorias = async () => {
+        try {
             const categorias = await getCategorias();
             setCategoriasDisponibles(categorias);
-          } catch (err) {
+            } catch (err) {
             console.error("Error al cargar categorías:", err);
             setError("Error al cargar las categorías disponibles.");
-          } finally {
+        } finally {
             setCargandoCategorias(false);
-          }
-        };
+        }
+    };
+
+    useEffect(() => {
+        
         cargarCategorias();
     }, []);
     
@@ -134,6 +137,7 @@ const EditarProducto = () => {
                 categorias: [...(form.categorias || []), categoria.nombre]
             });
             setNuevaCategoria("");
+            await cargarCategorias();
             setError("");
         } catch (err) {
             setError("Error al crear la categoría. Puede que ya exista.");
@@ -203,6 +207,7 @@ const EditarProducto = () => {
             })
             setShowModal(true);
             await cargarProductoPrincipal();
+            await cargarCategorias()
         } catch(err) {
             setLoading(false);
             console.error("Ha ocurrido un error al agregar la categoría", err);
@@ -282,7 +287,11 @@ const EditarProducto = () => {
         setError(null);
 
         try{
+            console.log("Categorías ANTES:", producto.categorias);
+            console.log("Eliminando categoría:", nombreCategoria);
             const response = await eliminarCategoria(id, nombreCategoria);
+            await cargarProductoPrincipal();
+            console.log("Categorías DESPUÉS:", producto.categorias);
             setLoading(false);
             setModalConfig({
                 type: "success",
@@ -298,10 +307,8 @@ const EditarProducto = () => {
                     },
                 ]
             })
-            let categorias = categoriasDisponibles;
-            categorias = categorias.filter(c => c === nombreCategoria);
-            setCategoriasDisponibles(categorias);
             await cargarProductoPrincipal();
+            await cargarCategorias();
             setShowModal(true);
         } catch(err) {
             setLoading(false);
@@ -314,9 +321,122 @@ const EditarProducto = () => {
         }
     }
 
-    const eliminarImagen = () => {
+    const eliminarImagenExistente = async (urlImagen) => {
+        setModalConfig({
+            type: "info",
+            title: "¿Estás seguro que quieres modicar la imagen existente?",
+            actions: [
+                {
+                    label: "Confirmar",
+                    onClick: () => {
+                        console.log(urlImagen);
+                        eliminacionImagenExistente(urlImagen);
+                        setShowModal(false);
+                    },
+                    variant:"success"
+                },
+                {
+                    label: "Cancelar",
+                    onClick: () => setShowModal(false),
+                    variant:"danger"
+                }    
+            ],
+        })
+        setShowModal(true);
+    };
 
+    const eliminacionImagenExistente = async (urlImagen) => {
+        setLoading(true);
+        setError(null);
+        try {
+            await eliminarImagenProducto(id, urlImagen);
+            await cargarProductoPrincipal();
+        } catch (err) {
+            console.error("Ha ocurrido un error al eliminar la imagen del producto", err);
+            if (err.response && err.response.data && err.response.data.message) {
+                setError(err.response.data.message); 
+            } else {
+                setError("Lo sentimos, ha ocurrido un error al eliminar la imagen de su producto. Intentalo de nuevo más tarde.");
+            }
+        } finally {
+            setLoading(false);
+        }
     }
+
+    // Función para confirmar la subida de imágenes nuevas
+    const subirImagenesNuevas = () => {
+        if (archivos.length === 0) {
+            setError("No hay imágenes nuevas para subir.");
+            return;
+        }
+
+        setModalConfig({
+            type: "info",
+            title: "¿Estás seguro que quieres subir las nuevas imágenes?",
+            message: `Se subirán ${archivos.length} imagen(es) nueva(s) al producto.`,
+            actions: [
+                {
+                    label: "Confirmar",
+                    onClick: () => {
+                        confirmarSubidaImagenes();
+                        setShowModal(false);
+                    },
+                    variant: "success"
+                },
+                {
+                    label: "Cancelar",
+                    onClick: () => setShowModal(false),
+                    variant: "danger"
+                }
+            ]
+        });
+        setShowModal(true);
+    };
+
+    // Función para ejecutar la subida de imágenes
+    const confirmarSubidaImagenes = async () => {
+        setLoading(true);
+        setError(null);
+
+        try {
+            // Subir cada imagen individualmente
+            for (const archivo of archivos) {
+                await agregarImagenProducto(id, archivo);
+            }
+
+            setLoading(false);
+            setModalConfig({
+                type: "success",
+                title: "Las imágenes han sido subidas correctamente.",
+                message: `Las imágenes han sido agregadas exitosamente. ¡Ya puedes verlas en tu producto!`,
+                actions: [
+                    {
+                        label: "Entendido",
+                        onClick: () => {
+                            setShowModal(false);
+                        },
+                        variant: "success"
+                    }
+                ]
+            });
+            
+            // Limpiar los archivos y previews después de subir
+            setArchivos([]);
+            setPreviewImagenes([]);
+            
+            await cargarProductoPrincipal();
+            setShowModal(true);
+        } catch (err) {
+            setLoading(false);
+            console.error("Ha ocurrido un error al subir las imágenes", err);
+            if (err.response && err.response.data && err.response.data.message) {
+                setError(err.response.data.message);
+            } else {
+                setError("Lo sentimos, ha ocurrido un error al subir las imágenes de su producto. Inténtalo de nuevo más tarde.");
+            }
+        }
+    };
+
 
     const sumarStock = () => {
         setStock(prevStock => prevStock + 1);
@@ -334,7 +454,7 @@ const EditarProducto = () => {
     const actualizarInformacionGeneral = () => {
         setModalConfig({
             type: "info",
-            title: "¨¿Estás seguro que quieres modicar los datos?",
+            title: "¿Estás seguro que quieres modicar los datos?",
             message: `Los datos modificados son:`,
             actions: [
                 {
@@ -422,7 +542,63 @@ const EditarProducto = () => {
     }
 
     const eliminarProducto = () => {
-    }
+        setModalConfig({
+            type: "warning",
+            title: "¿Estás seguro que quieres eliminar el producto?",
+            message: `Esta acción eliminará permanentemente el producto: ${producto.titulo}. Esta acción no se puede deshacer.`,
+            actions: [
+                {
+                    label: "Confirmar",
+                    onClick: () => {
+                        confirmarEliminacionProducto();
+                        setShowModal(false);
+                    },
+                    variant: "success"
+                },
+                {
+                    label: "Cancelar",
+                    onClick: () => setShowModal(false),
+                    variant: "danger"
+                }
+            ]
+        });
+        setShowModal(true);
+    };
+
+    const confirmarEliminacionProducto = async () => {
+        setLoading(true);
+        setError(null);
+
+        try {
+            await eliminarProductoBack(id);
+            setLoading(false);
+            setModalConfig({
+                type: "success",
+                title: "El producto ha sido eliminado correctamente.",
+                message: `El producto "${producto.titulo}" fue eliminado exitosamente.`,
+                actions: [
+                    {
+                        label: "Entendido",
+                        onClick: () => {
+                            setShowModal(false);
+                            navigate('/'); // O la ruta donde quieras redirigir después de eliminar
+                        },
+                        variant: "success"
+                    }
+                ]
+            });
+            setShowModal(true);
+            navigate("/");
+        } catch (err) {
+            setLoading(false);
+            console.error("Ha ocurrido un error al eliminar el producto", err);
+            if (err.response && err.response.data && err.response.data.message) {
+                setError(err.response.data.message);
+            } else {
+                setError("Lo sentimos, ha ocurrido un error al eliminar el producto. Inténtalo de nuevo más tarde.");
+            }
+        }
+    };
 
     return (
         <div className="editar_producto">
@@ -591,7 +767,7 @@ const EditarProducto = () => {
                                     />
                                     <button
                                         className="btn_borrar_categoria"
-                                        onClick={() => eliminarImagen(index)}
+                                        onClick={() => eliminarImagenExistente(foto)}
                                     >
                                         <FontAwesomeIcon icon={faX} />
                                     </button>
@@ -630,6 +806,17 @@ const EditarProducto = () => {
                                         </button>
                                     </div>
                                 ))}
+                                <button 
+                                    className="actualizar_info_general" 
+                                    onClick={subirImagenesNuevas}
+                                    disabled={loading}
+                                >
+                                    {loading ? (
+                                        <CircularProgress size={20} color="inherit" />
+                                    ) : (
+                                        "Subir Imágenes"
+                                    )}
+                                </button>
                             </div>
                         )}
                     </div>

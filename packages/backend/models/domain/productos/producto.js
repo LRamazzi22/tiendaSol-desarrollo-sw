@@ -30,6 +30,10 @@ export class Producto {
         return this.fotos.push(rutaImagen);
     }
 
+    eliminarImagen(imagen) {
+        this.fotos = this.fotos.filter(f => f !== imagen);
+    }   
+
     sumarStock(stockAdicional) {
         this.stock += stockAdicional;
     }
@@ -38,9 +42,14 @@ export class Producto {
         this.activo = false;
     }
     
-    eliminarCategoria(categoria) {
-        return this.categorias = this.categorias.filter(c => c !== categoria);
+    eliminarCategoriaProduct(categoriaNombre) {
+        console.log("////////////")
+        console.log(categoriaNombre);
+        console.log(this.categorias);
+      this.categorias = this.categorias.filter(c => c.nombre !== categoriaNombre);
+      console.log(this.categorias);
     }
+
 
     confirmarVenta() {
         //this.stock -= 1

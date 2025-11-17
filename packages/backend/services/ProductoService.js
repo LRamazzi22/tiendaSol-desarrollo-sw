@@ -163,16 +163,23 @@ export class ProductoService {
 
     async eliminarCategoria(idProducto, categoriaNombre)
     {
+        console.log("HOLA ESTAMOS EN SERVICE")
+        console.log(categoriaNombre)
+
         const producto = await validarProductoEncontrado(idProducto, this.productoRepository);
+        console.log(producto.categorias);
 
         const categoria = await this.categoriaRepository.findByNombre(categoriaNombre);
 
+        console.log(categoria);
         if( !categoria )
         {
             throw new NotFoundError("No se ha encontrado la categoría.")
         }
 
-        producto.eliminarCategoria(categoria);
+        producto.eliminarCategoriaProduct(categoria.nombre);
+
+        console.log(producto.categorias);
 
         await this.productoRepository.update(producto._id, producto);
 
@@ -212,6 +219,42 @@ export class ProductoService {
             limit: productosPaginados.limit,
             data: await Promise.all(productosPaginados.data.map( p => this.productoToDTO(p)))
         }
+    }
+
+    async agregarImagenUnica(idProducto, archivo) {
+        const producto = await validarProductoEncontrado(idProducto, this.productoRepository);
+        const rutasGuardadas = await this.guardarImagenes([archivo]);
+        const nuevaRuta = rutasGuardadas[0];
+        producto.agregarImagen(nuevaRuta); 
+        await this.productoRepository.update(producto._id, producto);
+        return await this.productoToDTO(producto);
+    }
+
+    async eliminarImagenUnica(idProducto, nombreImagenRecibida) {
+        const producto = await validarProductoEncontrado(idProducto, this.productoRepository);
+
+        const nombreImagen = nombreImagenRecibida.split('/').pop(); 
+
+        console.log(`Intentando borrar: ${nombreImagen}`);
+
+        const existe = producto.fotos.includes(nombreImagen)
+
+        if (!existe) {
+            throw new NotFoundError("La imagen no pertenece a este producto.");
+        }
+
+        producto.eliminarImagen(nombreImagen)
+
+        try {
+            const rutaFisica = path.join(this.mediaPath, nombreImagen);
+            await fs.unlink(rutaFisica);
+            console.log(`Archivo eliminado del disco: ${nombreImagen}`);
+        } catch (error) {
+            console.warn(`No se pudo borrar el archivo físico ${nombreImagen}:`, error.message);
+        }
+        await this.productoRepository.update(producto._id, producto);
+
+        return await this.productoToDTO(producto);
     }
 
     // Lucas: Hice modificaciones en el findByIdVendeor acá y en el repository para que, en caso de no mandar id, se mande todo
