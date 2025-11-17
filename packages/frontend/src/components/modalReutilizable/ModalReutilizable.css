@@ -1,0 +1,59 @@
+.modal-content .modal-button-primary {
+  background-color: #007bff;
+  color: white;
+}
+
+.modal-content .modal-button-secondary {
+  background-color: #6c757d;
+  color: white;
+}
+
+.modal-content .modal-button-danger {
+  background-color: #FC7272;
+  color: white;
+}
+
+.modal-content .modal-button-success {
+  background-color: #28AF60;
+  color: white;
+}
+
+.modal-content .modal-button-success:hover{
+    background-color: #1D7542;
+}
+
+.modal-content .modal-button-danger:hover {
+  background-color: #C92A2A;
+}
+
+
+.modal-button {
+  padding: 0.6em 1.2em;
+  border: none;
+  border-radius: 4px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.modal-button:hover {
+  transform: scale(1.05);
+}
+
+.modal-extra {
+  margin-top: -1rem;
+  padding: 0.5rem;
+  margin-bottom: 1rem;
+  background-color: #f8f9fa;
+  border-radius: 4px;
+  font-size: 0.95rem;
+  color: #333;
+  text-align: left;
+}
+
+.modal-extra ul {
+  list-style-position: inside;
+  padding-left: 0.25rem; 
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}

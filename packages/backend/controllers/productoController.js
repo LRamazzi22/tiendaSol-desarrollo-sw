@@ -20,7 +20,7 @@ export class ProductoController {
         }
     }
 
-        async crearProducto(req, res) {
+    async crearProducto(req, res) {
         try {
             const data = {
                 idUsuario: req.body.idUsuario,
@@ -38,7 +38,7 @@ export class ProductoController {
         } catch (error) {
             res.status(400).json({ error: error.message });
         }
-        }
+    }
 
 
     async agregarStock(req, res, next) {
@@ -47,6 +47,34 @@ export class ProductoController {
 
             if (productoModificado === null) {
                 return res.status(400).json({ error: "No se pudo agregar stock" });
+            }
+            return res.status(201).json(productoModificado);
+        } catch (err) {
+            next(err); // propaga el error al middleware
+        }
+    }
+
+    async modificarStock(req, res, next) {
+        try {
+                        console.log("Estoy en el controller");
+            console.log(req.body.nuevoStock);
+            const productoModificado = await this.productoService.modificarStock(req.params.id, req.body.nuevoStock);
+
+            if (productoModificado === null) {
+                return res.status(400).json({ error: "Lo sentimos, el stock no se ha podido modificar" });
+            }
+            return res.status(201).json(productoModificado);
+        } catch (err) {
+            next(err); // propaga el error al middleware
+        }
+    }
+
+    async modificarDatos(req, res, next) {
+        try {
+            const productoModificado = await this.productoService.modificarDatos(req.params.id, req.body.nuevoTitulo, 
+                                                                                req.body.nuevaDescripcion, req.body.nuevoPrecio);
+            if (productoModificado === null) {
+                return res.status(400).json({ error: "Lo sentimos, el producto no ha podido ser modificado" });
             }
             return res.status(201).json(productoModificado);
         } catch (err) {
@@ -69,7 +97,20 @@ export class ProductoController {
     async agregarCategoria(req, res, next)
     {
         try {
-            const producto = await this.productoService.agregarCategoria(req.body.idProducto, req.body.idCategoria);
+            const producto = await this.productoService.agregarCategoria(req.params.id, req.body.categoriaNombre);
+            if (producto === null) {
+                return res.status(404).json({ error: "Producto no encontrado" });
+            }
+            return res.status(200).json(producto);
+        } catch(err) {
+            next(err);
+        }
+    }
+
+    async eliminarCategoria(req, res, next)
+    {
+        try {
+            const producto = await this.productoService.eliminarCategoria(req.params.id, req.body.categoriaNombre);
             if (producto === null) {
                 return res.status(404).json({ error: "Producto no encontrado" });
             }
@@ -108,6 +149,32 @@ export class ProductoController {
                 return res.status(204).send();
             }
             res.status(200).json(productosPaginados);
+        } catch (err) {
+            next(err);
+        }
+    }
+
+    async agregarImagen(req, res, next) {
+        try {
+            if (!req.file) {
+                return res.status(400).json({ error: "No se ha enviado ninguna imagen" });
+            }
+            const producto = await this.productoService.agregarImagenUnica(req.params.id, req.file);
+            return res.status(200).json(producto);
+        } catch (err) {
+            next(err);
+        }
+    }
+
+    async eliminarImagen(req, res, next) {
+        try {
+            const { urlImagen } = req.body; 
+            if (!urlImagen) {
+                return res.status(400).json({ error: "Falta la url o nombre de la imagen" });
+            }
+            
+            const producto = await this.productoService.eliminarImagenUnica(req.params.id, urlImagen);
+            return res.status(200).json(producto);
         } catch (err) {
             next(err);
         }

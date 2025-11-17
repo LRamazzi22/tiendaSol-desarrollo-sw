@@ -20,6 +20,7 @@ import { ProtectedRoute } from './components/protectedRoute.jsx';
 import Checkout from './components/checkout/Checkout.jsx';
 import NotFoundPage from './components/NotFoundPage/NotFoundPage.jsx';
 import { NotificacionesProvider } from './components/context/NotificacionesContext.jsx';
+import EditarProducto from "./components/editarProducto/editarProducto.jsx";
 
 const theme = createTheme({
   palette: {
@@ -92,6 +93,12 @@ function App() {
                   <Route path="checkout" element={
                     <ProtectedRoute>
                       <Checkout/>
+                    </ProtectedRoute>} 
+                    />
+
+                  <Route path="productos/:id/editar" element={
+                    <ProtectedRoute>
+                      <EditarProducto/>
                     </ProtectedRoute>} 
                     />
 

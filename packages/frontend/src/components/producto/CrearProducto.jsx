@@ -14,7 +14,6 @@ import {
   InputLabel,
   Select,
   OutlinedInput,
-  IconButton,
 } from "@mui/material";
 import {
   Title,
@@ -24,8 +23,9 @@ import {
   Category,
   Image,
   Add,
-  Delete,
 } from "@mui/icons-material";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faX } from '@fortawesome/free-solid-svg-icons';
 import { crearProducto, getCategorias, crearCategoria } from "../../api/productoApi";
 import { useSesion } from "../context/SesionContext";
 import "./CrearProducto.css";
@@ -174,7 +174,6 @@ export default function CrearProducto() {
     }
 
     try {
-      // Obtener el ID del usuario desde el token decodificado o localStorage
       console.log("Usuario del contexto:", usuario);
       console.log("userId de localStorage:", localStorage.getItem("userId"));
       
@@ -405,15 +404,18 @@ export default function CrearProducto() {
             {previewImagenes.length > 0 && (
               <div className="crear-producto-imagenes-grid">
                 {previewImagenes.map((preview, index) => (
-                  <div key={index} className="crear-producto-imagen-preview">
-                    <img src={preview} alt={`Preview ${index + 1}`} />
-                    <IconButton
-                      size="small"
+                  <div key={`preview-${index}`} className="imagen">
+                    <img 
+                      src={preview} 
+                      alt={`Preview ${index + 1}`}
+                      className="imagen_producto_carrito"
+                    />
+                    <button
+                      className="btn_borrar_categoria"
                       onClick={() => handleEliminarImagen(index)}
-                      className="crear-producto-imagen-delete"
                     >
-                      <Delete fontSize="small" />
-                    </IconButton>
+                      <FontAwesomeIcon icon={faX} />
+                    </button>
                   </div>
                 ))}
               </div>
@@ -467,7 +469,7 @@ export default function CrearProducto() {
               className="modal-button modal-button-secondary"
               onClick={() => {
                 setShowSuccessModal(false);
-                window.location.reload(); // Recargar para crear otro
+                window.location.reload();
               }}
             >
               Crear Otro Producto

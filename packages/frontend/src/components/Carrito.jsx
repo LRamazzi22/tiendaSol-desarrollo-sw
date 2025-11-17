@@ -1,9 +1,10 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { useCart } from './context/CarritoContext.jsx';
 import Button from '@mui/material/Button';
 import { ButtonGroup } from '@mui/material';
 import './Carrito.css'
 import { useNavigate } from 'react-router-dom';
+import ModalReutilizable from './modalReutilizable/ModalReutilizable.jsx';
 
 const Carrito = () => {
     const { 
@@ -17,23 +18,68 @@ const Carrito = () => {
         setVendedor
     } = useCart();
 
+    const [showWarning, setShowWarning] = useState(false);
+    const [modalConfig, setModalConfig] = useState({
+        type: "warning",
+        title: "",
+        message:"",
+        actions: [],
+        extraMessage: null
+    }) 
+
     const navigate = useNavigate();
     
     const { carrito: productos_carrito } = useCart();
     const gruposVendedor = agruparPorVendedor();
-    
+
     const confirmarLimpiarCarrito = () => {
-        const confirmar = window.confirm('¿Estás seguro de que querés vaciar todo el carrito?');
-        if (confirmar) {
-            limpiarCarrito();
-        }
-    };
+        setModalConfig({
+            type: "warning",
+            title: "¿Estás seguro?",
+            message: `¿Querés eliminar todos los productos del carrito`,
+            actions: [
+                {
+                    label: "Confirmar",
+                    onClick: () => {
+                        limpiarCarrito();
+                        setShowWarning(false);
+                    },
+                    variant:"success"
+                },
+                {
+                    label: "Cancelar",
+                    onClick: () => setShowWarning(false),
+                    variant:"danger"
+                }    
+            ],
+            extraMessage: null
+        });
+        setShowWarning(true);
+    }
 
     const confirmarLimpiarVendedor = (vendedorId, vendedorNombre) => {
-        const confirmar = window.confirm(`¿Querés eliminar todos los productos de ${vendedorNombre}?`);
-        if (confirmar) {
-            limpiarCarritoPorVendedor(vendedorId);
-        }
+        setModalConfig({
+            type: "warning",
+            title: "¿Estás seguro?",
+            message: `¿Estás seguro que quieres eliminar los productos de ${vendedorNombre}?`,
+            actions: [
+                {
+                    label: "Confirmar",
+                    onClick: () => {
+                        limpiarCarritoPorVendedor(vendedorId);
+                        setShowWarning(false);
+                    },
+                    variant:"success"
+                },
+                {
+                    label: "Cancelar",
+                    onClick: () => setShowWarning(false),
+                    variant:"danger"
+                }    
+            ],
+            extraMessage: null
+        });
+        setShowWarning(true);  
     };
 
     const finalizarCompra = () => {
@@ -207,6 +253,14 @@ const Carrito = () => {
                     </div>
                 </div>
             )}
+            <ModalReutilizable
+                show={showWarning}
+                onClose={() => setShowWarning(false)}
+                type={modalConfig.type}
+                title={modalConfig.title}
+                message = {modalConfig.message}
+                actions={modalConfig.actions}
+            />
         </div>
     );
 };

@@ -16,8 +16,8 @@ export class ProductoRepository {
     }
 
     async findById(id) {
-        this.validarIdIngresado(id)
-        const producto = await this.model.findById(id);
+        this.validarIdIngresado(id);
+        const producto = await this.model.findById(id).populate('categorias');
         return producto;
     }
 
@@ -107,7 +107,13 @@ export class ProductoRepository {
         // Paginación
         const offset = (page - 1) * limit;
         const total = await this.model.countDocuments(query);
-        const data = await this.model.find(query).populate('categorias').sort(sort).skip(offset).limit(limit);
+        const data = await this.model // Lucas att: Lo modifiqué para que solo retornemos productos activos, así el botón de elimina
+        .find({ ...query, activo: true })
+        .populate('categorias')
+        .sort(sort)
+        .skip(offset)
+        .limit(limit);
+
         return {
             total,
             page: Number(page),

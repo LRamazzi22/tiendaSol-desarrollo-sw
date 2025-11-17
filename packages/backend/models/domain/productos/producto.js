@@ -30,6 +30,10 @@ export class Producto {
         return this.fotos.push(rutaImagen);
     }
 
+    eliminarImagen(imagen) {
+        this.fotos = this.fotos.filter(f => f !== imagen);
+    }   
+
     sumarStock(stockAdicional) {
         this.stock += stockAdicional;
     }
@@ -37,10 +41,37 @@ export class Producto {
     eliminarProducto() {
         this.activo = false;
     }
+    
+    eliminarCategoriaProduct(categoriaNombre) {
+        console.log("////////////")
+        console.log(categoriaNombre);
+        console.log(this.categorias);
+      this.categorias = this.categorias.filter(c => c.nombre !== categoriaNombre);
+      console.log(this.categorias);
+    }
+
 
     confirmarVenta() {
-        this.stock -= 1
+        //this.stock -= 1
         this.ventas += 1
+    }
+
+    definirStock(stockNuevo)
+    {
+        if( stockNuevo < 0 )
+        {
+            throw new DomainValidationException("¡No puedes tener stock negativo!");
+        }
+        this.stock = stockNuevo;
+    }
+
+    definirNuevoPrecio(nuevoPrecio)
+    {
+        if( nuevoPrecio < 0 )
+        {
+            throw new DomainValidationException("El precio no puede ser una cantidad negativa");
+        }
+        this.precio = nuevoPrecio;
     }
 
     estaDisponible(cantidad) {

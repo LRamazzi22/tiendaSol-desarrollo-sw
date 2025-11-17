@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import React, { useState, useEffect } from 'react';
 import { ButtonGroup, Button } from '@mui/material';
 import "./ProductoDetail.css";
@@ -22,6 +22,44 @@ const ProductoDetail = () => {
   const [loadingProducto, setLoadingProducto] = useState(true);
   const [loadingSugeridos, setLoadingSugeridos] = useState(true);
   const [error, setError] = useState(null);
+  const [productoPropio, setProductoPropio] = useState(false);
+
+  // verificamos que el usuario sea dueño del producto
+  const { usuario } = useSesion();
+  const userId = usuario?.id || usuario?.sub;
+
+  const navigate = useNavigate();
+ 
+  const [imagenActual, setImagenActual] = useState(0);
+  useEffect(() => {
+      setLoadingProducto(true);
+      setLoadingSugeridos(true);
+      setError(null);
+      setProducto(null);
+      setSugeridos([]);
+      setPagina(1);
+
+      const cargarProductoPrincipal = async () => {
+        try {
+          const data = await fetchOneProducto(id);
+          if (!data) {
+            setError("Producto no encontrado");
+            return;
+          }     
+          data.fotos = data.fotos.map(path => getImage(path));
+          setProducto(data); 
+          setImagenActual(0);
+
+        } catch (err) {
+          console.error("Error cargando producto:", err);
+          setError("No se pudo cargar el producto.");
+        } finally {
+          setLoadingProducto(false); 
+        }
+      };
+      
+      cargarProductoPrincipal();
+    }, [id]); 
   const [imagenActual, setImagenActual] = useState(0);
   const [items, setItems] = useState(1);
 
@@ -87,7 +125,8 @@ const ProductoDetail = () => {
         setLoadingSugeridos(false);
       }
     };
-
+    const productoPropioValue = producto.vendedor === userId;
+    setProductoPropio(productoPropioValue);
     cargarSugeridos();
   }, [producto, pagina]);
 
@@ -149,6 +188,10 @@ const ProductoDetail = () => {
   }
 
   const fotos = producto.fotos || ['/images/tiendaSolLogo.png'];
+
+  const handleEdit = () => {
+    navigate(`/productos/${producto._id}/editar`);
+  }
 
   return (
     <>
@@ -230,6 +273,23 @@ const ProductoDetail = () => {
           </div>
         </div>
 
+        <div className="comprar-container">
+          <ButtonGroup variant="outlined" aria-label="outlined button group">
+            <Button onClick={decrementarItems} disabled={items === 1}>-</Button>
+            <Button disabled>{items}</Button>
+            <Button onClick={incrementarItems}>+</Button>
+          </ButtonGroup>
+          {productoPropio && (
+            <button className="editar" onClick={handleEdit}> 
+              Editar Producto 
+            </button>
+          )}
+          {carrito.some(item => item._id === producto._id) ? (
+            <button className="en_carrito">En carrito.</button>
+          ) : (
+            <button className="comprar" onClick={comprar}>Añadir al carrito</button>
+          )}
+        </div>
         {!esVendedor && (
           <div className="comprar-container">
             <ButtonGroup variant="outlined" aria-label="outlined button group">
