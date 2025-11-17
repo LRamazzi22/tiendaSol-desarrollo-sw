@@ -48,24 +48,24 @@ export class ProductoService {
             }
         }
 
-async guardarImagenes(archivos) {
-    const rutasGuardadas = [];
+    async guardarImagenes(archivos) {
+        const rutasGuardadas = [];
 
-    for (const archivo of archivos) {
-        const extension = path.extname(archivo.originalname);
-        const nombreBase = path.basename(archivo.originalname, extension);
-        const timestamp = Date.now();
-        const nombreArchivo = `${nombreBase}_${timestamp}${extension}`;
-        const rutaCompleta = path.join(this.mediaPath, nombreArchivo);
-        
-        await fs.writeFile(rutaCompleta, archivo.buffer);
-        
-        
-        rutasGuardadas.push(nombreArchivo);
+        for (const archivo of archivos) {
+            const extension = path.extname(archivo.originalname);
+            const nombreBase = path.basename(archivo.originalname, extension);
+            const timestamp = Date.now();
+            const nombreArchivo = `${nombreBase}_${timestamp}${extension}`;
+            const rutaCompleta = path.join(this.mediaPath, nombreArchivo);
+            
+            await fs.writeFile(rutaCompleta, archivo.buffer);
+            
+            
+            rutasGuardadas.push(nombreArchivo);
+        }
+
+        return rutasGuardadas;
     }
-
-    return rutasGuardadas;
-}
 
     async crearProducto(data) {
         const vendedor = await validarUsuarioEncontrado(data.idUsuario, this.usuarioRepository);
@@ -109,11 +109,50 @@ async guardarImagenes(archivos) {
         return producto;
     }
 
-    async agregarCategoria(idProducto, idCategoria)
+    async modificarStock(idProducto, nuevoStock){
+        const producto = await validarProductoEncontrado(idProducto, this.productoRepository);
+        producto.definirStock(nuevoStock);
+        await this.productoRepository.update(producto._id, producto);
+        return producto;
+    }
+
+    async modificarDatos(idProducto, nuevoTitulo, nuevaDescripcion, nuevoPrecio){ // Quizá a futuro sea conveniente agregar una validacion del usuario que lo hace
+        
+        console.log(idProducto);
+        const producto = await validarProductoEncontrado(idProducto, this.productoRepository);
+
+        if( nuevoTitulo )
+        {
+            producto.titulo = nuevoTitulo;
+        }
+
+        if( nuevaDescripcion )
+        {
+            producto.descripcion = nuevaDescripcion;
+        }
+
+        if( nuevoPrecio )
+        {
+            producto.definirNuevoPrecio(nuevoPrecio);
+        }
+        console.log("llegue hasta acá papi")
+        console.log(producto);
+        await this.productoRepository.update(producto._id, producto);
+        console.log("antes de devolver");
+        console.log(producto);
+        return producto;
+    }
+
+    async agregarCategoria(idProducto, categoriaNombre)
     {
         const producto = await validarProductoEncontrado(idProducto, this.productoRepository);
 
-        const categoria = await this.validarCategoriaEncontrada(idCategoria);
+        const categoria = await this.categoriaRepository.findByNombre(categoriaNombre);
+
+        if( !categoria )
+        {
+            throw new NotFoundError("No se ha encontrado la categoría.")
+        }
 
         producto.agregarCategoria(categoria);
 
@@ -121,6 +160,25 @@ async guardarImagenes(archivos) {
 
         return producto;
     }
+
+    async eliminarCategoria(idProducto, categoriaNombre)
+    {
+        const producto = await validarProductoEncontrado(idProducto, this.productoRepository);
+
+        const categoria = await this.categoriaRepository.findByNombre(categoriaNombre);
+
+        if( !categoria )
+        {
+            throw new NotFoundError("No se ha encontrado la categoría.")
+        }
+
+        producto.eliminarCategoria(categoria);
+
+        await this.productoRepository.update(producto._id, producto);
+
+        return producto;
+    }
+
 
     async eliminarProducto(idProducto) {
         const producto = await validarProductoEncontrado(idProducto, this.productoRepository);

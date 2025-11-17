@@ -32,11 +32,19 @@ const path = "/productos";
         });
 
         router.patch(path + "/:id/stock", verifyToken, (req, res, next) => {
-            getController(ProductoController).agregarStock(req, res, next)
+            getController(ProductoController).modificarStock(req, res, next)
         });
 
-        router.patch(path + "/categoria", verifyToken, (req, res, next) => {
+        router.patch(path + "/:id/categoria", verifyToken, (req, res, next) => {
             getController(ProductoController).agregarCategoria(req, res, next)
+        });
+
+        router.put(path + "/:id/categoria", verifyToken, (req, res, next) => {
+            getController(ProductoController).eliminarCategoria(req, res, next)
+        });
+
+        router.patch(path + "/:id", verifyToken, (req, res, next) => {
+            getController(ProductoController).modificarDatos(req, res, next)
         });
 
         router.get(path, verifyToken, (req, res, next) => {

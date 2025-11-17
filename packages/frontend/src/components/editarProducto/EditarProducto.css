@@ -26,6 +26,11 @@ body {
   border: 1px solid #e9ecef;
 }
 
+.informacion_general_texto{
+  margin-top: -1rem;
+  margin-bottom: 1rem;
+}
+
 .sector_informacion_general h3,
 .sector_categoria label,
 .sector_imagenes label {
@@ -64,6 +69,11 @@ body {
   background-color: #f9fafb;
 }
 
+.input_nuevaDescripcion {
+  overflow-y: hidden; 
+  resize: none; 
+}
+
 .input_nuevoTitulo:focus,
 .input_nuevaDescripcion:focus,
 .input_nuevoPrecio:focus {
@@ -87,8 +97,6 @@ body {
 .text_categoria {
   display: inline-flex;
   align-items: center;
-  background-color: #e9ecef;
-  color: #333;
   padding: 0.4rem 0.8rem;
   border-radius: 16px;
   font-size: 0.9rem;
@@ -233,4 +241,10 @@ body {
 
 .actualizar_info_general:hover {
   background-color: #0b5ed7;
+}
+
+.actualizar_info_general:disabled {
+  background-color: #ccc;
+  opacity: 0.6;
+  cursor: default;
 }

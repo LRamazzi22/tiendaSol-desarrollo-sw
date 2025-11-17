@@ -4,12 +4,14 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useSesion } from "../context/SesionContext";
 import ProductoDetailSkeleton from "../../productoDetail/productoDetailSkeleton";
 import { getCategorias, crearCategoria } from "../../api/productoApi";
-import { Button, ButtonGroup, FormControl, IconButton, InputAdornment, InputLabel, MenuItem, OutlinedInput, Select, TextField, Typography } from "@mui/material";
+import { Alert, Button, ButtonGroup, CircularProgress, FormControl, IconButton, InputAdornment, InputLabel, MenuItem, OutlinedInput, Select, TextField, Typography } from "@mui/material";
 import { Add, Category, Delete, Image } from "@mui/icons-material";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faX } from '@fortawesome/free-solid-svg-icons';
 import { getImage } from '../../api/mediaApi'; // (Ajustá la ruta si es necesario)
 import "./EditarProducto.css";
+import ModalReutilizable from "../modalReutilizable/ModalReutilizable.jsx";
+import { modificarStockProducto, modificarDatosProducto, eliminarCategoria, agregarCategoria } from "../../api/productoApi.js"
 
 const EditarProducto = () => {
     // Variables relacionadas con las gestión del producto
@@ -17,7 +19,7 @@ const EditarProducto = () => {
     const [descripcion, setDescripcion] = useState("");
     const [precio, setPrecio] = useState("");
     const [stock, setStock] = useState(0);
-    const [form, setForm] = useState([])
+    const [form, setForm] = useState({ categorias: [] })
     const [archivos, setArchivos] = useState([]);
     const [previewImagenes, setPreviewImagenes] = useState([])
 
@@ -26,11 +28,20 @@ const EditarProducto = () => {
     const [loadingProducto, setLoadingProducto] = useState(false);
     const [producto, setProducto] = useState({});
     const [error, setError] = useState(false);
+    const [errorCargaProducto, setErrorCargaProducto] = useState(false);
     const navigate = useNavigate();
     const [categoriasDisponibles, setCategoriasDisponibles] = useState([]);
     const [categoriaSeleccionada, setCategoriaSeleccionada] = useState("");
     const [nuevaCategoria, setNuevaCategoria] = useState("");
     const [cargandoCategorias, setCargandoCategorias] = useState(true);
+    const [showModal, setShowModal] = useState(false);
+    const [modalConfig, setModalConfig] = useState({type: "warning",
+        title: "",
+        message:"",
+        actions: [],
+        extraMessage: null}
+    )
+    const [loading, setLoading] = useState(false);
     
 
     // verificamos que el usuario sea dueño del producto
@@ -53,42 +64,41 @@ const EditarProducto = () => {
     }, []);
     
     useEffect(() => {
-        setLoadingProducto(true);
-        setError(null);
-    
-        const cargarProductoPrincipal = async () => {
-                try {
-                    const data = await fetchOneProducto(id);
-                    if (!data) {
-                        setError("Producto no encontrado");
-                        return;
-                    } 
-                    if (data.fotos && data.fotos.length > 0) {
-                        data.fotos = data.fotos.map(path => getImage(path));
-                    }
-                    console.log(data);
-                    setProducto(data);
-                    setTitulo(data.titulo);
-                    setPrecio(data.precio)
-                    setDescripcion(data.descripcion);
-                    setStock(data.stock);
-                    const productoPropioValue = data.vendedor === userId;
-                    if( !productoPropioValue )
-                    {
-                        navigate(`/productos/${id}`); // De no ser dueño, lo echamos al producto normal -> POR EL MOMENTO LO DEJAMOS ASÍ, MÁS ADELANTE PODEMOS DEJAR UN AVISO ESPECÍFICO
-                    }
-                } catch (err) {
-                    console.error("Error cargando producto:", err);
-                    setError("No se pudo cargar el producto.");
-                } finally {
-                    setLoadingProducto(false); 
-                }
-            };
-        console.log(producto);
         cargarProductoPrincipal();
     }, [id]); 
+
+    const cargarProductoPrincipal = async () => {
+            setLoadingProducto(true);
+            setErrorCargaProducto(null);
+            try {
+                const data = await fetchOneProducto(id);
+                if (!data) {
+                    setErrorCargaProducto("Producto no encontrado");
+                    return;
+                } 
+                if (data.fotos && data.fotos.length > 0) {
+                    data.fotos = data.fotos.map(path => getImage(path));
+                }
+                setProducto(data);
+                setTitulo(data.titulo);
+                setPrecio(data.precio)
+                setDescripcion(data.descripcion);
+                setStock(data.stock);
+                console.log(data);
+                const productoPropioValue = data.vendedor === userId;
+                if( !productoPropioValue )
+                {
+                    navigate(`/productos/${id}`); // De no ser dueño, lo echamos al producto normal -> POR EL MOMENTO LO DEJAMOS ASÍ, MÁS ADELANTE PODEMOS DEJAR UN AVISO ESPECÍFICO
+                }
+            } catch (err) {
+                console.error("Error cargando producto:", err);
+                setErrorCargaProducto("No se pudo cargar el producto.");
+            } finally {
+                setLoadingProducto(false); 
+            }
+    };
     
-    if (error) {
+    if (errorCargaProducto) {
         return (
             <div className="producto-detail-container">
                 <div className="producto-header">
@@ -103,26 +113,106 @@ const EditarProducto = () => {
         return <ProductoDetailSkeleton />;
     }
 
-        const handleCrearNuevaCategoria = async () => {
+    const handleCrearNuevaCategoria = async () => {
         if (!nuevaCategoria.trim()) return;
-        
-        try {
-          const categoria = await crearCategoria(nuevaCategoria.trim());
-          setCategoriasDisponibles([...categoriasDisponibles, categoria]);
-          setForm({ ...form, categorias: [...form.categorias, categoria.nombre] });
-          setNuevaCategoria("");
-        } catch (err) {
-          setError("Error al crear la categoría. Puede que ya exista.");
+
+        // Validación sin normalizar
+        const yaExiste = categoriasDisponibles.some(
+            cat => cat.nombre === nuevaCategoria
+        );
+        if (yaExiste) {
+            setError("La categoría ya existe.");
+            return;
         }
+
+        try {
+            console.log(nuevaCategoria);
+            const categoria = await crearCategoria(nuevaCategoria);
+            setCategoriasDisponibles([...categoriasDisponibles, categoria]);
+            setForm({
+                ...form,
+                categorias: [...(form.categorias || []), categoria.nombre]
+            });
+            setNuevaCategoria("");
+            setError("");
+        } catch (err) {
+            setError("Error al crear la categoría. Puede que ya exista.");
+        }
+    };  
+
+   const handleDescripcionChange = (e) => {
+        setDescripcion(e.target.value);
+        const textarea = e.target;
+        textarea.style.height = 'auto'; 
+        textarea.style.height = `${textarea.scrollHeight}px`; 
     };
 
-    const handleAgregarCategoria = () => {
-        if (categoriaSeleccionada && !form.categorias.includes(categoriaSeleccionada)) {
-            setForm({ ...form, categorias: [...form.categorias, categoriaSeleccionada] });
-            setCategoriaSeleccionada("");
+    const handleAgregarCategoria = (nombreCategoria) => {
+        if( producto.categorias.some(c => c.nombre === nombreCategoria) )
+        {
+            setError("¡El producto ya tiene esta categoria!");
+            return; 
+        }
+        
+        setModalConfig({
+            type: "info",
+            title: "¿Está seguro de agregar la categoría?",
+            message: `Se agregará la categoría: ${nombreCategoria} `,
+            actions: [
+                {
+                    label: "Confirmar",
+                    onClick: () => {
+                        confirmarAgregarCategoria(nombreCategoria);
+                        setShowModal(false);
+                    },
+                    variant:"success"
+                },
+                {
+                    label: "Cancelar",
+                    onClick: () => {
+                        setShowModal(false);
+                    },
+                    variant:"danger"
+                }
+            ]
+        })
+        setShowModal(true);
+    };
+
+
+    const confirmarAgregarCategoria = async (nombreCategoria) => {
+        setLoading(true);
+        setError(null);
+
+        try{
+            const response = await agregarCategoria(id, nombreCategoria);
+            setLoading(false);
+            setModalConfig({
+                type: "success",
+                title: "La categoría ha sido añadida exitosamente.",
+                message: `La categoría ha sido añadida exitosamente. ¡Ya puedes verlo reflejado en tu producto!`,
+                actions: [
+                    {
+                        label: "Entendido",
+                        onClick: () => {
+                            setShowModal(false);
+                        },
+                        variant:"success"
+                    },
+                ]
+            })
+            setShowModal(true);
+            await cargarProductoPrincipal();
+        } catch(err) {
+            setLoading(false);
+            console.error("Ha ocurrido un error al agregar la categoría", err);
+            if (err.response && err.response.data && err.response.data.message) {
+                setError(err.response.data.message); 
+            } else {
+                setError("Lo sentimos, ha ocurrido un a la hora de agregar la categoría. Intentelo más tarde.");
             }
-    };
-
+        }
+    }
 
     const handleArchivoChange = (e) => {
         const nuevosArchivos = Array.from(e.target.files);
@@ -154,8 +244,74 @@ const EditarProducto = () => {
         setPreviewImagenes(previewImagenes.filter((_, i) => i !== index));
     };
 
-    const eliminarCategoria = () => {
+    if (cargandoCategorias) {
+        return (
+          <div className="crear-producto-container">
+            <CircularProgress />
+          </div>
+        );
+      }
+    
 
+    const confirmarEliminacion = (nombreCategoria) => {
+        setModalConfig({
+            type: "warning",
+            title: "¿Estás seguro que quieres eliminar la categoría?",
+            message: `La categoría es: ${nombreCategoria} `,
+            actions: [
+                {
+                    label: "Confirmar",
+                    onClick: () => {
+                        eliminacionDeCategoria(nombreCategoria);
+                        setShowModal(false);
+                    },
+                    variant:"success"
+                },
+                {
+                    label: "Cancelar",
+                    onClick: () => setShowModal(false),
+                    variant:"danger"
+                }    
+            ]
+        });
+        setShowModal(true);
+    }
+
+    const eliminacionDeCategoria = async (nombreCategoria) => {
+        setLoading(true);
+        setError(null);
+
+        try{
+            const response = await eliminarCategoria(id, nombreCategoria);
+            setLoading(false);
+            setModalConfig({
+                type: "success",
+                title: "La categoría ha sido eliminada correctamente.",
+                message: `La categoría fue eliminada correctamente. ¡Ya puedes verlo reflejado en tu producto!`,
+                actions: [
+                    {
+                        label: "Entendido",
+                        onClick: () => {
+                            setShowModal(false);
+                        },
+                        variant:"success"
+                    },
+                ]
+            })
+            let categorias = categoriasDisponibles;
+            categorias = categorias.filter(c => c === nombreCategoria);
+            setCategoriasDisponibles(categorias);
+            await cargarProductoPrincipal();
+            setShowModal(true);
+        } catch(err) {
+            setLoading(false);
+            console.error("Ha ocurrido un error al eliminar la categoría", err);
+            if (err.response && err.response.data && err.response.data.message) {
+                setError(err.response.data.message); 
+            } else {
+                setError("Lo sentimos, ha ocurrido un error al eliminar la categoría de su producto. Intentelo más tarde.");
+            }
+        }
     }
 
     const eliminarImagen = () => {
@@ -176,7 +332,93 @@ const EditarProducto = () => {
     };
 
     const actualizarInformacionGeneral = () => {
+        setModalConfig({
+            type: "info",
+            title: "¨¿Estás seguro que quieres modicar los datos?",
+            message: `Los datos modificados son:`,
+            actions: [
+                {
+                    label: "Confirmar",
+                    onClick: () => {
+                        aplicarActualizacion();
+                        setShowModal(false);
+                    },
+                    variant:"success"
+                },
+                {
+                    label: "Cancelar",
+                    onClick: () => setShowModal(false),
+                    variant:"danger"
+                }    
+            ],
+            extraMessage: (
+              <div>
+                  <ul>
+                  {titulo !== producto.titulo && <li>Nuevo título: {titulo}</li>}
+                  {descripcion !== producto.descripcion && <li>Nueva descripción: {descripcion}</li>}
+                  {precio !== producto.precio && <li>Nuevo precio: {precio}</li>}
+                  {stock !== producto.stock && <li>Nuevos stock: {stock}</li>}
+                </ul>
+              </div>
+            )
+        })
+        setShowModal(true);
+    }
 
+    const actualizarEstaDeshabilitado = () => {
+        return titulo === producto.titulo && descripcion === producto.descripcion && precio === producto.precio && stock === producto.stock
+    }
+
+    const datosModificados = () => {
+        return titulo !== producto.titulo || descripcion !== producto.descripcion || precio !== producto.precio || stock !== producto.stock
+    }
+
+    const stockModificado = () => {
+        return stock !== producto.stock;
+    }
+
+    const aplicarActualizacion = async () => {
+        setLoading(true);
+        setError(null);
+        
+        try {
+            if( datosModificados() )
+            {
+                console.log("estamos a punto de mandar el id en editarproducto");
+                console.log(id);
+                const response = await modificarDatosProducto(id, titulo, descripcion, precio);
+            }
+            if( stockModificado() )
+            {
+                console.log(stock);
+                const response = await modificarStockProducto(id, stock);
+            }
+            setLoading(false);
+            setModalConfig({
+                type: "success",
+                title: "¨Los datos han sido modificados correctamente.",
+                message: `Los datos han sido modificados correctamente. ¡Ya puedes verlo en la pantalla de tu producto!:`,
+                actions: [
+                    {
+                        label: "Entendido",
+                        onClick: () => {
+                            setShowModal(false);
+                        },
+                        variant:"success"
+                    },
+                ]
+            })
+            await cargarProductoPrincipal();
+            setShowModal(true);
+        } catch(err) {
+            setLoading(false);
+            console.error("Ha ocurrido un error al modificar los datos del producto", err);
+            if (err.response && err.response.data && err.response.data.message) {
+                setError(err.response.data.message); 
+            } else {
+                setError("Lo sentimos, ha ocurrido un error al modificar los datos de su producto. Intentalo de nuevo más tarde.");
+            }
+        }
     }
 
     const eliminarProducto = () => {
@@ -186,10 +428,19 @@ const EditarProducto = () => {
         <div className="editar_producto">
             <h2 className="editar_producto_text"> Editar Producto </h2>
 
+            {error && (
+                <Alert severity="error" sx={{ mb: 2 }}>
+                    {error}
+                </Alert>
+            )}
+            
             <div className="sector_informacion_general">
                 <h3>Producto: {id}</h3>
                 <div className="detalles">
-                    <span>Información General</span>
+                    <div className="informacion_general_texto">
+                        <h4>Información General</h4>
+                    </div>
+                    
                     <div className="campo_titulo">
                         <label>
                             Titulo
@@ -204,11 +455,11 @@ const EditarProducto = () => {
                         <label>
                             Descripción
                         </label>
-                        <input className="input_nuevaDescripcion"
-                            type="text"
+                        <textarea className="input_nuevaDescripcion"
                             id="descripcion"
                             value={descripcion}
-                            onChange={(e) => setDescripcion(e.target.value)}
+                            onChange={handleDescripcionChange}
+                            rows={3}
                         />
 
                         <label>
@@ -238,9 +489,13 @@ const EditarProducto = () => {
                             <Button onClick={() => sumarStock(producto)}>+</Button>
                         </ButtonGroup>
 
-                        <button className="actualizar_info_general" onClick={() => actualizarInformacionGeneral()}>
-                            Actualizar
-                        </button>
+                        <button className="actualizar_info_general" onClick={() => actualizarInformacionGeneral()} disabled={actualizarEstaDeshabilitado()}>
+                            {loading ? (
+                            <CircularProgress size={20} color="inherit" />
+                            ) : (
+                                "Actualizar"
+                            )}
+                        </button>     
                     </div>
                 </div>
             </div>
@@ -256,7 +511,7 @@ const EditarProducto = () => {
                                 {cat.nombre}          
                                 <button
                                     className="btn_borrar_categoria"
-                                    onClick={() => eliminarCategoria()}
+                                    onClick={() => confirmarEliminacion(cat.nombre)}
                                 >
                                         <FontAwesomeIcon icon={faX} />
                                 </button>
@@ -293,7 +548,7 @@ const EditarProducto = () => {
                             <Button
                                 variant="outlined"
                                 startIcon={<Add />}
-                                onClick={handleAgregarCategoria}
+                                onClick={() => handleAgregarCategoria(categoriaSeleccionada)}
                                 disabled={!categoriaSeleccionada}
                                 sx={{ mt: 1 }}
                             >
@@ -386,6 +641,16 @@ const EditarProducto = () => {
                     Eliminar Producto
                 </button>
             </div>
+
+            <ModalReutilizable
+                show={showModal}
+                onClose={() => setShowModal(false)}
+                type={modalConfig.type}
+                title={modalConfig.title}
+                message = {modalConfig.message}
+                actions={modalConfig.actions}
+                extraMessage={modalConfig.extraMessage}
+            />
         </div>
     )
 }

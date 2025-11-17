@@ -117,3 +117,55 @@ export const crearProducto = async (productoData, archivos) => {
         throw error;
     }
 }
+
+export const modificarDatosProducto = async (idProducto, nuevoTitulo, nuevaDescripcion, nuevoPrecio) => {
+    try {
+        const datosModificados = {
+            nuevoTitulo: nuevoTitulo,
+            nuevaDescripcion: nuevaDescripcion,
+            nuevoPrecio: nuevoPrecio
+        }
+        
+        const response = await apiClient.patch(`/productos/${idProducto}`, datosModificados);
+        return response.data
+    } catch(error){
+        console.error("Error al modificar los datos del producto", error);
+        throw error;
+    }
+}
+
+export const modificarStockProducto = async (idProducto, nuevoStock) => {
+    try{
+        
+        const response = await apiClient.patch(`/productos/${idProducto}/stock`, { nuevoStock: nuevoStock});
+        return response.data
+
+    } catch(error) {
+        console.error("Error al modificar el stock del producto", error);
+        throw error;
+    }
+}
+
+export const eliminarCategoria = async (idProducto, categoriaNombre) => {
+    try{
+        const response = await apiClient.put(`/productos/${idProducto}/categoria`, {
+            categoriaNombre: categoriaNombre
+        });
+        return response.data
+    } catch(error) {
+        console.error("Error al eliminar la categoría del producto.", error);
+        throw error;
+    }
+}
+
+export const agregarCategoria = async (idProducto, categoriaNombre) => {
+    try{
+        const response = await apiClient.patch(`/productos/${idProducto}/categoria`, {
+            categoriaNombre: categoriaNombre
+        });
+        return response.data
+    } catch(error) {
+        console.error("Error al agregar la categoría del producto.", error);
+        throw error;
+    }
+}

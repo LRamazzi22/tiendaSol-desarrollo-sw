@@ -37,10 +37,32 @@ export class Producto {
     eliminarProducto() {
         this.activo = false;
     }
+    
+    eliminarCategoria(categoria) {
+        return this.categorias = this.categorias.filter(c => c !== categoria);
+    }
 
     confirmarVenta() {
-        this.stock -= 1
+        //this.stock -= 1
         this.ventas += 1
+    }
+
+    definirStock(stockNuevo)
+    {
+        if( stockNuevo < 0 )
+        {
+            throw new DomainValidationException("¡No puedes tener stock negativo!");
+        }
+        this.stock = stockNuevo;
+    }
+
+    definirNuevoPrecio(nuevoPrecio)
+    {
+        if( nuevoPrecio < 0 )
+        {
+            throw new DomainValidationException("El precio no puede ser una cantidad negativa");
+        }
+        this.precio = nuevoPrecio;
     }
 
     estaDisponible(cantidad) {
