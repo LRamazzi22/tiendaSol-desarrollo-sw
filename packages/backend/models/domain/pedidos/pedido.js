@@ -5,15 +5,15 @@ import { TipoUsuario } from "../usuarios/tipoUsuario.js";
 
 export class Pedido {
     id;
-    total; // Campo calculado.
     estado;
     fechaCreacion;
     historialEstados;
-    constructor(comprador, moneda, direccionEntrega, items) {
-
+    vendedor;
+    constructor(vendedor, comprador, moneda, direccionEntrega, items) {
         if (comprador.tipo !== TipoUsuario.COMPRADOR) { //Validar que el usuario sea comprador
             throw new DomainValidationException("El usuario debe ser de tipo 'COMPRADOR' para crear un pedido.");
         }
+        this.vendedor = vendedor;
         this.comprador = comprador;
         this.moneda = moneda;
         this.direccionEntrega = direccionEntrega;
@@ -49,7 +49,7 @@ export class Pedido {
     }
 
     calcularTotal() {
-        this.total = this.items.reduce((acumulador, item) => acumulador + item.subTotal(), 0);
+        return this.items.reduce((acumulador, item) => acumulador + item.subTotal(), 0);
     }
 
     //agregar validaciones de estado, el estado no tiene que ser una lista. 

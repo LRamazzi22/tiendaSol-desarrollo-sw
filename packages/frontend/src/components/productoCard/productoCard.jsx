@@ -78,9 +78,9 @@ export default function ProductoCard({ producto }) {
          <Button
           variant="contained"
           sx={{ 
-            backgroundColor: '#d32f2f', 
+            backgroundColor: '#f39c12', 
             color: '#fff', 
-            '&:hover': { backgroundColor: '#5a87ad' }, 
+            '&:hover': { backgroundColor: '#a86d0cff' }, 
             textTransform: 'none' 
           }}
           onClick = {handleEdit}

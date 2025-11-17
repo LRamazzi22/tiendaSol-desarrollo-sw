@@ -14,14 +14,12 @@ const HistorialDePedidosVendedor = () => {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
   
-  // Estados para el motivo
   const [motivo, setMotivo] = useState("");
   const [errorMotivo, setErrorMotivo] = useState("");
   
   const { usuario } = useSesion();
   const userId = usuario?.id || usuario?.sub;
 
-  // Cargar pedidos del vendedor
   useEffect(() => {
     const cargarPedidos = async () => {
       if (!userId) return;
@@ -30,6 +28,7 @@ const HistorialDePedidosVendedor = () => {
         setCargando(true);
         setError(null);
         const historial = await fetchPedidos(userId);
+        console.log("Historial de pedidos cargado:", historial);
         setPedidos(sortPedidos(historial || []));
       } catch (error) {
         console.error("Error cargando pedidos:", error);
@@ -43,7 +42,6 @@ const HistorialDePedidosVendedor = () => {
     cargarPedidos();
   }, [userId]);
 
-  // Ordena los pedidos según el estado y la fecha de creación
   const sortPedidos = (pedidos) => {
     return [...pedidos].sort((a, b) => {
       const aInactive = a.estado === EstadoPedido.ENTREGADO || a.estado === EstadoPedido.CANCELADO;
@@ -61,7 +59,7 @@ const HistorialDePedidosVendedor = () => {
       [EstadoPedido.PENDIENTE]: { label: "Pendiente", progress: 0, color: "#f39c12" },
       [EstadoPedido.CONFIRMADO]: { label: "Confirmado", progress: 25, color: "#3498db" },
       [EstadoPedido.EN_PREPARACION]: { label: "En Preparación", progress: 50, color: "#9b59b6" },
-      [EstadoPedido.ENVIADO]: { label: "Enviado", progress: 75, color: "#e77e23ff" },
+      [EstadoPedido.ENVIADO]: { label: "Enviado", progress: 75, color: "#e67e22" },
       [EstadoPedido.ENTREGADO]: { label: "Entregado", progress: 100, color: "#27ae60" },
       [EstadoPedido.CANCELADO]: { label: "Cancelado", progress: 0, color: "#95a5a6" }
     };
@@ -69,17 +67,33 @@ const HistorialDePedidosVendedor = () => {
   };
 
   const formatCurrency = (amount, moneda) => {
+    const numericAmount = Number(amount);
+    const finalAmount = isNaN(numericAmount) || numericAmount === null ? 0 : numericAmount;
+
     const symbol = {
       [Moneda.PESO_ARG]: "$",
       [Moneda.DOLAR_USA]: "USD $",
       [Moneda.REAL]: "R$"
     };
-    return `${symbol[moneda] || "$"} ${amount.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    
+    return `${symbol[moneda] || "$"} ${finalAmount.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
 
   const formatDate = (isoDate) => {
     const date = new Date(isoDate);
     return date.toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' });
+  };
+
+  // Obtener el último cambio de estado con motivo
+  const getUltimoCambioEstado = (pedido) => {
+    if (!pedido.historialEstados || pedido.historialEstados.length === 0) {
+      return null;
+    }
+    
+    const estadosConMotivo = pedido.historialEstados.filter(h => h.motivo);
+    if (estadosConMotivo.length === 0) return null;
+    
+    return estadosConMotivo[estadosConMotivo.length - 1];
   };
 
   const openConfirmModal = (orderId) => {
@@ -235,6 +249,7 @@ const HistorialDePedidosVendedor = () => {
           {pedidos.map((order) => {
             const statusInfo = getStatusInfo(order.estado);
             const inactive = isInactive(order.estado);
+            const ultimoCambio = getUltimoCambioEstado(order);
             
             return (
               <div key={order.id} className={`order-card ${inactive ? 'inactive' : ''}`}>
@@ -261,11 +276,25 @@ const HistorialDePedidosVendedor = () => {
                   ></div>
                 </div>
 
+                {/* Mostrar motivo del último cambio de estado */}
+                {ultimoCambio && (
+                  <div className="estado-motivo">
+                    <div className="motivo-header">
+                      <i className="fa-solid fa-info-circle"></i>
+                      <span className="motivo-label">Último mensaje:</span>
+                    </div>
+                    <p className="motivo-text">{ultimoCambio.motivo}</p>
+                    <span className="motivo-fecha">
+                      {formatDate(ultimoCambio.fecha)}
+                    </span>
+                  </div>
+                )}
+
                 <div className="order-items">
                   <h4 className="items-title">Resumen de productos:</h4>
                   {order.items?.map((item, index) => (
                     <div key={index} className="order-item">
-                      <span className="item-name">{item.nombre} x{item.cantidad}</span>
+                      <span className="item-name">{item.producto.titulo} x{item.cantidad}</span>
                       <span className="item-price">
                         {formatCurrency(item.precioUnitario * item.cantidad, order.moneda)}
                       </span>
@@ -276,8 +305,7 @@ const HistorialDePedidosVendedor = () => {
                 <div className="order-address">
                   <p className="address-title">Dirección de entrega:</p>
                   <p className="address-text">
-                    {order.direccionEntrega?.calle}, {order.direccionEntrega?.ciudad}, 
-                    {order.direccionEntrega?.provincia} ({order.direccionEntrega?.cp})
+                    {order.direccionEntrega?.calle} {order.direccionEntrega?.altura}, {order.direccionEntrega?.departamento && `depto: ${order.direccionEntrega.departamento}, `} {order.direccionEntrega?.ciudad}, {order.direccionEntrega?.provincia} ({order.direccionEntrega?.codigoPostal})
                   </p>
                 </div>
 

@@ -10,10 +10,10 @@ export class ItemPedido {
     subTotal() {
         return this.precioUnitario * this.cantidad
     }
-        
+
     // estamos seteando dentro del atributo.
     // hay que disminuir el stock cuando el estado es confimado
     restituirStock() {
-        this.producto.aumentarStock(this.cantidad);
+        this.producto.sumarStock(this.cantidad);
     }
 }

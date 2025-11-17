@@ -7,7 +7,7 @@ import { getCategorias } from '../../api/productoApi';
 export default function Filters({ initial = {}, onClose }) {
 
   const navigate = useNavigate();
-  const location = useLocation();
+  //const location = useLocation();
   const [vendedor, setVendedor] = useState(initial.vendedor || '');
   const [descripcion, setDescripcion] = useState(initial.descripcion || '');
   const [categoria, setCategoria] = useState(initial.categoria || '');
@@ -16,6 +16,7 @@ export default function Filters({ initial = {}, onClose }) {
   const [orden, setOrden] = useState(initial.orden || '');
   const [vendedores, setVendedores] = useState([]);
   const [categorias, setCategorias] = useState([]);
+  const [errores, setErrores] = useState({});
 
   useEffect(() => {
     const fetchData = async () => {
@@ -41,7 +42,36 @@ export default function Filters({ initial = {}, onClose }) {
       return vendedorToRet._id;
   }
 
+  const validarFiltros = () => {
+    const nuevosErrores = {};
+
+    // Validar que los precios no sean negativos
+    if (precioMin && parseFloat(precioMin) < 0) {
+      nuevosErrores.precioMin = 'El precio mínimo no puede ser negativo';
+    }
+
+    if (precioMax && parseFloat(precioMax) < 0) {
+      nuevosErrores.precioMax = 'El precio máximo no puede ser negativo';
+    }
+
+    // Validar que precio mínimo no sea mayor al precio máximo
+    if (precioMin && precioMax) {
+      const min = parseFloat(precioMin);
+      const max = parseFloat(precioMax);
+      if (!isNaN(min) && !isNaN(max) && min > max) {
+        nuevosErrores.precioMin = 'El precio mínimo no puede ser mayor al precio máximo';
+      }
+    }
+
+    setErrores(nuevosErrores);
+    return Object.keys(nuevosErrores).length === 0;
+  };
+
   const applyFilters = () => {
+    if (!validarFiltros()) {
+      return; 
+    }
+
     const query = new URLSearchParams(window.location.search);
 
     if(vendedor) {
@@ -83,6 +113,7 @@ export default function Filters({ initial = {}, onClose }) {
     setPrecioMin('');
     setPrecioMax('');
     setOrden('');
+    setErrores({});
     navigate('/productos');
     if (onClose) onClose(); // cerrar panel
   };
@@ -111,11 +142,56 @@ export default function Filters({ initial = {}, onClose }) {
       </div>
       <div className="filter-group">
         <label>Precio mínimo</label>
-        <input type="number" value={precioMin} onChange={e => setPrecioMin(e.target.value)} />
+        <input 
+          type="number" 
+          min="0"
+          value={precioMin} 
+          onChange={e => {
+            setPrecioMin(e.target.value);
+            // Limpiar error cuando el usuario empiece a escribir
+            if (errores.precioMin) {
+              setErrores(prev => ({ ...prev, precioMin: undefined }));
+            }
+            
+    
+          }}
+
+          onKeyDown={e => {
+              // Bloquear el signo menos
+              if (e.key === '-' || e.key === 'e') {
+                e.preventDefault();
+              }}}
+
+          className={errores.precioMin ? 'error-input' : ''}
+        />
+        {errores.precioMin && <span className="error-message">{errores.precioMin}</span>}
       </div>
       <div className="filter-group">
         <label>Precio máximo</label>
-        <input type="number" value={precioMax} onChange={e => setPrecioMax(e.target.value)} />
+        <input 
+          type="number" 
+          min="0"
+          value={precioMax} 
+          onChange={e => {
+            setPrecioMax(e.target.value);
+            // Limpiar error cuando el usuario empiece a escribir
+            if (errores.precioMax) {
+              setErrores(prev => ({ ...prev, precioMax: undefined }));
+            }
+            // También limpiar error de precioMin si existe (porque puede que ahora sean válidos)
+            if (errores.precioMin && precioMin) {
+              setErrores(prev => ({ ...prev, precioMin: undefined }));
+            }
+          }}
+          onKeyDown={e => {
+              // Bloquear el signo menos
+              if (e.key === '-' || e.key === 'e') {
+                e.preventDefault();
+              }}}
+              
+          className={errores.precioMax ? 'error-input' : ''}
+        />
+        {errores.precioMax && <span className="error-message">{errores.precioMax}</span>}
       </div>
       <div className="filter-group">
         <label>Orden</label>

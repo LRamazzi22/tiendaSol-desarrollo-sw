@@ -38,7 +38,6 @@ export const fetchNotificaciones = async(userid, leidas) => {
     try {
         const response = await apiClient.get('/notificaciones', {
             params: {
-                user: userid,
                 leidas: leidas
             }
         });
@@ -51,11 +50,20 @@ export const fetchNotificaciones = async(userid, leidas) => {
 
 export const marcarNotificacionLeida = async(notificacionId) => {
     try {
-        const response = await apiClient.patch(`/notificaciones/leida/${notificacionId}
-                    `);
+        const response = await apiClient.patch(`/notificaciones/leida/${notificacionId}`);
         return response.data;
     } catch (error) {
         console.error("No se pudo marcar la notificación como leída")
+        throw error;
+    }
+}
+
+export const eliminarNotificacion = async(notificacionId) => {
+    try {
+        const response = await apiClient.delete(`/notificaciones/${notificacionId}`);
+        return response.data;
+    } catch (error) {
+        console.error("No se pudo eliminar la notificacion")
         throw error;
     }
 }

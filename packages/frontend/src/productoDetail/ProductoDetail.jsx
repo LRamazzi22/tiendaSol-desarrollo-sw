@@ -7,11 +7,11 @@ import { useCart } from "../components/context/CarritoContext.jsx";
 import ProductoCard from "../components/productoCard/productoCard.jsx";
 import { Typography } from "@mui/material";
 import { getImage } from '../api/mediaApi';
-import ProductoCardSkeleton  from "../components/productoCard/productoCardSkeleton.jsx";
+import ProductoCardSkeleton from "../components/productoCard/productoCardSkeleton.jsx";
 import ProductoDetailSkeleton from "./productoDetailSkeleton.jsx";
 import { useSesion } from "../components/context/SesionContext.jsx";
+
 const ProductoDetail = () => {
- 
   const { id } = useParams();
   const [producto, setProducto] = useState();
   const [sugeridos, setSugeridos] = useState([]);
@@ -60,33 +60,69 @@ const ProductoDetail = () => {
       
       cargarProductoPrincipal();
     }, [id]); 
+  const [imagenActual, setImagenActual] = useState(0);
+  const [items, setItems] = useState(1);
+
+  const { carrito, agregarAlCarrito } = useCart();
+  const { usuario } = useSesion();
+  const esVendedor = usuario?.tipo === 'VENDEDOR';
+  const cantPagsProdsSug = Math.ceil(totalSugeridos / 4);
 
   useEffect(() => {
-    if (!producto) return; 
+    setLoadingProducto(true);
+    setLoadingSugeridos(true);
+    setError(null);
+    setProducto(null);
+    setSugeridos([]);
+    setPagina(1);
+    setItems(1);
+
+    const cargarProductoPrincipal = async () => {
+      try {
+        const data = await fetchOneProducto(id);
+        if (!data) {
+          setError("Producto no encontrado");
+          return;
+        }
+        data.fotos = data.fotos.map(path => getImage(path));
+        setProducto(data);
+        setImagenActual(0);
+      } catch (err) {
+        console.error("Error cargando producto:", err);
+        setError("No se pudo cargar el producto.");
+      } finally {
+        setLoadingProducto(false);
+      }
+    };
+
+    cargarProductoPrincipal();
+  }, [id]);
+
+  useEffect(() => {
+    if (!producto) return;
     const cargarSugeridos = async () => {
-      setLoadingSugeridos(true); 
+      setLoadingSugeridos(true);
 
       try {
         const categoriaNombre = producto.categorias[0].nombre;
         const productoActualId = producto._id;
 
         const params = {
-          page: pagina, 
+          page: pagina,
           limit: 4,
           total: 0,
           categoria: categoriaNombre,
           excluirId: productoActualId,
           activo: true
         };
-        
+
         const resultadoSugeridos = await getProductos(params);
         setSugeridos(resultadoSugeridos.data);
         setTotalSugeridos(resultadoSugeridos.total);
-
       } catch (err) {
         console.error("Error cargando sugeridos:", err);
       } finally {
-        setLoadingSugeridos(false); 
+        setLoadingSugeridos(false);
       }
     };
     const productoPropioValue = producto.vendedor === userId;
@@ -94,20 +130,12 @@ const ProductoDetail = () => {
     cargarSugeridos();
   }, [producto, pagina]);
 
-  const [items, setItems] = useState(1);
-  
-  const cantPagsProdsSug = Math.ceil(totalSugeridos / 4);
-
-  useEffect(() => {
-    setItems(1);
-  }, [id]);
-
-  const { carrito, agregarAlCarrito } = useCart();
-  
   const incrementarItems = () => {
-    setItems(items + 1);
+    if (items < producto.stock) {
+      setItems(items + 1);
+    }
   };
-  
+
   const decrementarItems = () => {
     if (items > 1) {
       setItems(items - 1);
@@ -122,7 +150,6 @@ const ProductoDetail = () => {
     setPagina(pagina - 1);
   };
 
-  
   const siguienteImagen = () => {
     if (producto?.fotos) {
       setImagenActual((prev) => (prev + 1) % producto.fotos.length);
@@ -144,7 +171,7 @@ const ProductoDetail = () => {
     setSuccessMessage(`¡"${producto.titulo}" se agregó al carrito!`);
     setShowSuccessModal(true);
   };
-  
+
   if (error) {
     return (
       <div className="producto-detail-container">
@@ -171,28 +198,26 @@ const ProductoDetail = () => {
       <div className="producto-detail-container">
         <div className="producto-header">
           <h1 className="producto-nombre">{producto.titulo}</h1>
-          <Typography 
-            variant="body2" 
-            sx={{ 
-              mt: -1, 
+          <Typography
+            variant="body2"
+            sx={{
+              mt: -1,
               color: 'text.secondary'
             }}
           >
             Vendido por {producto.nombreVendedor}
           </Typography>
           <div className="producto-categoria">
-              {producto.categorias?.length > 0 ? (
-                producto.categorias.map((cat, index) => (
-                  <span key={index} className="text_categoria">
-                    {cat.nombre}
-                    {index < producto.categorias.length - 1}
-                  </span>
-                ))
-              ) : (
-                <span className="text_categoria">Sin categoría</span>
-              )}
-            </div>
-
+            {producto.categorias?.length > 0 ? (
+              producto.categorias.map((cat, index) => (
+                <span key={index} className="text_categoria">
+                  {cat.nombre}
+                </span>
+              ))
+            ) : (
+              <span className="text_categoria">Sin categoría</span>
+            )}
+          </div>
         </div>
 
         <div className="producto-content">
@@ -203,25 +228,24 @@ const ProductoDetail = () => {
                 alt={`${producto.titulo} - imagen ${imagenActual + 1}`}
                 className="producto-imagen"
               />
-              
+
               {fotos.length > 1 && (
                 <>
-                  <button 
+                  <button
                     className="imagen-btn imagen-btn-left"
                     onClick={anteriorImagen}
                     aria-label="Imagen anterior"
                   >
                     ◀
                   </button>
-                  <button 
+                  <button
                     className="imagen-btn imagen-btn-right"
                     onClick={siguienteImagen}
                     aria-label="Siguiente imagen"
                   >
                     ▶
                   </button>
-                  
-                  
+
                   <div className="imagen-indicadores">
                     {fotos.map((_, index) => (
                       <button
@@ -244,7 +268,7 @@ const ProductoDetail = () => {
             <div className="producto-price-section">
               <div className="producto-precio">$ {producto.precio?.toLocaleString()}</div>
               <div className="price-details">Impuestos incluidos</div>
-              <div className="stock-info">Últimos {producto.stock} disponibles</div>        
+              <div className="stock-info">Últimos {producto.stock} disponibles</div>
             </div>
           </div>
         </div>
@@ -266,29 +290,47 @@ const ProductoDetail = () => {
             <button className="comprar" onClick={comprar}>Añadir al carrito</button>
           )}
         </div>
+        {!esVendedor && (
+          <div className="comprar-container">
+            <ButtonGroup variant="outlined" aria-label="outlined button group">
+              <Button onClick={decrementarItems} disabled={items === 1}>-</Button>
+              <Button disabled>{items}</Button>
+              <Button
+                onClick={incrementarItems}
+                disabled={items >= producto.stock}
+              >
+                +
+              </Button>
+            </ButtonGroup>
+            {carrito.some(item => item._id === producto._id) ? (
+              <button className="en_carrito">En carrito.</button>
+            ) : (
+              <button className="comprar" onClick={comprar}>Añadir al carrito</button>
+            )}
+          </div>
+        )}
       </div>
 
-      
       {sugeridos.length > 0 && (
-        <div className="carousel-container sugeridos-section"> 
+        <div className="carousel-container sugeridos-section">
           <h2 className="carousel-title">También te podría interesar</h2>
-    
+
           <div className="carousel-wrapper">
             <div className="carousel-viewport">
-              <div className="carousel-track"> 
+              <div className="carousel-track">
                 {loadingSugeridos ? (
-                [...Array(4)].map((_, i) => (
-                  <div className="carousel-card" key={i}>
-                    <ProductoCardSkeleton /> 
-                  </div>
-                ))
-              ) : (
-                sugeridos.map((prod) => (
-                  <div className="carousel-card" key={prod._id}>
-                    <ProductoCard producto={prod} />
-                  </div>
-                ))
-              )}
+                  [...Array(4)].map((_, i) => (
+                    <div className="carousel-card" key={i}>
+                      <ProductoCardSkeleton />
+                    </div>
+                  ))
+                ) : (
+                  sugeridos.map((prod) => (
+                    <div className="carousel-card" key={prod._id}>
+                      <ProductoCard producto={prod} />
+                    </div>
+                  ))
+                )}
               </div>
             </div>
             {cantPagsProdsSug > 1 && (
@@ -313,7 +355,6 @@ const ProductoDetail = () => {
         </div>
       )}
 
-      
       {showSuccessModal && (
         <div className="modal-overlay" onClick={() => setShowSuccessModal(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
@@ -325,7 +366,7 @@ const ProductoDetail = () => {
               {successMessage}
             </p>
             <div className="modal-actions">
-              <button 
+              <button
                 className="modal-button modal-button-primary"
                 onClick={() => setShowSuccessModal(false)}
               >

@@ -37,6 +37,11 @@ export default function Register() {
     confirmPassword: "",
   });
 
+     const validateEmail = (email) => {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return emailRegex.test(email);
+    };
+
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [error, setError] = useState("");
@@ -57,6 +62,13 @@ export default function Register() {
       setLoading(false);
       return;
     }
+
+    if (!validateEmail(form.email)) {
+            setError("Ingresa un email válido");
+            return;
+        }
+
+
 
     if (form.password !== form.confirmPassword) {
       setError("Las contraseñas no coinciden.");

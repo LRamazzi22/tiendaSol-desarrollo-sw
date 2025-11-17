@@ -22,7 +22,8 @@ export class PedidoController {
 
     async modificarEstadoPedido(req, res, next) {
         try {
-            const pedidoModificado = await this.pedidoService.modificarEstadoPedido(req.param.id, req.body.motivo, req.param.estadoNuevo, req.body.usuarioId);
+
+            const pedidoModificado = await this.pedidoService.modificarEstadoPedido(req.params.id, req.body.motivo, req.params.estadoNuevo, req.body.usuarioId);
 
             if (pedidoModificado === null) {
                 return res.status(400).json({ error: "No se pudo cancelar el pedido" });
@@ -38,7 +39,7 @@ export class PedidoController {
     async obtenerHistorialPedidos(req, res, next) {
         try {
 
-            const idUsuario = req.param.idUsuario;
+            const idUsuario = req.params.id;
 
             const historialPedidos = await this.pedidoService.obtenerHistorialPedidos(idUsuario);
 

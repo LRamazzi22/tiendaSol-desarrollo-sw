@@ -43,23 +43,19 @@ export const crearPedido = async(pedido) => {
 };
 
 export const fetchPedidos = async(userId) => {
-        try {
-            const response = await apiClient.get('/usuario/pedidos', {
-                param: {
-                    idUsuario: userId
-                }
-            })
-            return response.data
-        } catch (error) {
-            console.error("No se pudo obtener el pedido")
-            throw error;
-        }
+    try {
+        const response = await apiClient.get(`usuario/${userId}/pedidos`)
+        return response.data
+    } catch (error) {
+        console.error("No se pudo obtener el pedido")
+        throw error;
     }
-    //confirmarPedido, marcarPedidoEnviado
+}
+
 export const confirmarPedido = async(idPedido, motivo, usuarioId) => {
     try {
 
-        const response = await apiClient.patch(`/estado/CONFIRMADO/${idPedido}`, { motivo, usuarioId })
+        const response = await apiClient.patch(`pedidos/estado/CONFIRMADO/${idPedido}`, { motivo, usuarioId })
         return response.data
     } catch (error) {
         console.error("No se pudo actualizar el pedido")
@@ -67,10 +63,23 @@ export const confirmarPedido = async(idPedido, motivo, usuarioId) => {
     }
 
 }
+
+export const marcarPedidoCancelado = async(idPedido, motivo, usuarioId) => {
+    try {
+
+        const response = await apiClient.patch(`pedidos/estado/CANCELADO/${idPedido}`, { motivo, usuarioId })
+        return response.data
+    } catch (error) {
+        console.error("No se pudo actualizar el pedido")
+        throw error;
+    }
+
+}
+
 export const marcarPedidoEnviado = async(idPedido, motivo, usuarioId) => {
     try {
 
-        const response = await apiClient.patch(`/estado/ENVIADO/${idPedido}`, { motivo, usuarioId })
+        const response = await apiClient.patch(`pedidos/estado/ENVIADO/${idPedido}`, { motivo, usuarioId })
         return response.data
     } catch (error) {
         console.error("No se pudo actualizar el pedido")
