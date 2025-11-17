@@ -158,7 +158,7 @@ async guardarImagenes(archivos) {
 
     // Lucas: Hice modificaciones en el findByIdVendeor acá y en el repository para que, en caso de no mandar id, se mande todo
     // DISCUTIR POR LAS DUDAS CON EL TEAM
-    async findByIdVendedor(idVendedor, page, limit, filtros) {
+    async findByFilter(idVendedor, page, limit, filtros) {
 
         if( idVendedor )
         {
@@ -173,7 +173,7 @@ async guardarImagenes(archivos) {
                 throw new ServicesValidationException("El usuario seleccionado no es un vendedor")
             }
         }
-        const productosPaginados = await this.productoRepository.findByIdVendedor(idVendedor, page, limit, filtros);
+        const productosPaginados = await this.productoRepository.findByFilter(idVendedor, page, limit, filtros);
         return await this.productosPaginadosToDTO(productosPaginados)
     }
 }

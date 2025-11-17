@@ -1,0 +1,251 @@
+.finalizar_compra {
+    text-align: center;
+    color: #333;
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+}
+
+.pantalla_general {
+    display: flex;
+    flex-wrap: wrap; 
+    justify-content: center;
+    gap: 2rem;
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+
+.producto_contenido {
+    flex: 2;
+    min-width: 320px; 
+}
+
+.formulario_final {
+    flex: 1;
+    min-width: 320px;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    background-color: #fdfdfd;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    height: fit-content;
+}
+
+.grupo_vendedor {
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    overflow: hidden; 
+}
+
+.nombre_vendedor {
+    background-color: #f9f9f9;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.texto_nombreVendedor {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #444;
+}
+
+.productos_en_carrito {
+    padding: 0.5rem 1.5rem;
+}
+
+.producto_carrito {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1rem;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.producto_carrito:last-child {
+    border-bottom: none;
+}
+
+.imagen_producto {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #eee;
+}
+
+.detalles_producto {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.nombre_producto {
+    font-weight: 600;
+    color: #333;
+}
+
+.cantidad_producto {
+    font-size: 0.9rem;
+    color: #777;
+}
+
+.precio {
+    text-align: right;
+    min-width: 100px;
+}
+
+.precio_final {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.precio_unitario {
+    font-size: 0.85rem;
+    color: #888;
+    margin: 0;
+}
+
+.subtotal_vendedor {
+    padding: 1rem 1.5rem;
+    background-color: #f9f9f9;
+    text-align: right;
+    border-top: 1px solid #e0e0e0;
+}
+
+.precio_vendedor {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #28af60;
+}
+
+.texto_envio {
+    margin-top: 0;
+    text-align: center;
+    color: #333;
+}
+
+.formulario_posta {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.campos_pequenios {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem; 
+}
+
+.campos_pequenios > .campo_altura,
+.campos_pequenios > .campo_departamento {
+    flex: 1;
+}
+
+
+.campo_calle,
+.campo_codigo_postal,
+.campo_provincia,
+.campo_altura,
+.campo_departamento,
+.campo_ciudad {
+    display: flex;
+    flex-direction: column;
+}
+
+.formulario_posta label {
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #555;
+}
+
+.input_calle,
+.input_codigo_postal,
+.input_provincia,
+.input_altura,
+.input_departamento,
+.input_ciudad {
+
+    width: 100%;                  
+    box-sizing: border-box;
+    padding: 0.8rem;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1rem;
+    background-color: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input_calle:focus,
+.input_codigo_postal:focus,
+.input_provincia:focus,
+.input_altura:focus,
+.input_departamento:focus,
+.input_ciudad:focus {
+    outline: none;
+    border-color: #28af60;
+    box-shadow: 0 0 0 2px rgba(40, 175, 96, 0.2);
+}
+
+.input_codigo_postal::-webkit-outer-spin-button,
+.input_codigo_postal::-webkit-inner-spin-button,
+.input_altura::-webkit-outer-spin-button,        
+.input_altura::-webkit-inner-spin-button,         
+.input_departamento::-webkit-outer-spin-button,   
+.input_departamento::-webkit-inner-spin-button {  
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.total {
+    border-top: 2px solid #e0e0e0;
+    padding-top: 1rem;
+    margin-top: 1rem;
+}
+
+.total_text {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.total_text span:first-child {
+    color: #444;
+}
+
+.total_text span:last-child {
+    color: #28af60;
+}
+
+/* --- Media Query para Mobile --- */
+@media (max-width: 768px) {
+    .pantalla_general {
+        /* Ya tiene flex-wrap, así que se apilarán naturalmente */
+        gap: 1.5rem;
+    }
+
+    .formulario_final {
+        /* order: 1; */
+        padding: 1.5rem;
+    }
+
+    .producto_carrito {
+        gap: 0.75rem;
+        padding: 0.75rem 0;
+    }
+
+    .imagen_producto {
+        width: 60px;
+        height: 60px;
+    }
+
+    .precio_final {
+        font-size: 1rem;
+    }
+}

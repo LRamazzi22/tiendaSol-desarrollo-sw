@@ -9,7 +9,7 @@ export class NotificacionRepository {
 
     async find(filter) {
         // filter expected to be an object
-        return await this.model.find(filter);
+        return (await this.model.find(filter).sort({ fechaAlta: -1 }));
     }
 
     async save(notificacion) {
@@ -20,9 +20,7 @@ export class NotificacionRepository {
     async markAsRead(id) {
         this.validarIdIngresado(id);
         const updated = await this.model.findByIdAndUpdate(
-            id,
-            { leida: true, fechaLeida: new Date() },
-            { new: true }
+            id, { leida: true, fechaLeida: new Date() }, { new: true }
         );
         return updated;
     }
@@ -33,4 +31,3 @@ export class NotificacionRepository {
         }
     }
 }
-

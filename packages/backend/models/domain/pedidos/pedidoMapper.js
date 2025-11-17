@@ -1,6 +1,7 @@
-export class PedidoMapper{
-    static toPersitance(pedidoDomain){
-        return{
+export class PedidoMapper {
+    static toPersitance(pedidoDomain) {
+        return {
+            vendedor: pedidoDomain.vendedor.id,
             comprador: pedidoDomain.comprador.id,
             moneda: pedidoDomain.moneda,
             direccionEntrega: {

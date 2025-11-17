@@ -110,6 +110,21 @@
 }
 
 
+/* ERROR STYLES */
+
+.error-input {
+    border-color: #e74c3c !important;
+    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1) !important;
+}
+
+.error-message {
+    color: #e74c3c;
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+    font-weight: 500;
+}
+
+
 /* RESPONSIVE */
 
 @media (max-width: 768px) {

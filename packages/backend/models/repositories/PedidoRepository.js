@@ -10,49 +10,63 @@ export class PedidoRepository {
         this.model = PedidoModel
     }
 
-    async findAll()
-    {
-        const pedidos = await this.model.find().populate("comprador").populate("items.producto").populate("historialEstados.usuario");
+    async findAll() {
+        const pedidos = await this.model.find().populate("comprador").populate("vendedor").populate("items.producto").populate("historialEstados.usuario");
         return pedidos.map(p => this.reconstruirPedido(p));
     }
 
-    async findById(id)
-    {
+    async findById(id) {
         this.validarIdIngresado(id);
-        const pedidoRet = await this.model.findById(id).populate("comprador").populate("items.producto") .populate("direccionEntrega");
+        const pedidoRet = await this.model.findById(id).populate("comprador").populate("vendedor").populate("items.producto").populate("direccionEntrega");
         return this.reconstruirPedido(pedidoRet);
     }
 
-    async save(pedido)
-    {
+    async save(pedido) {
         const pedidoNuevo = new this.model(pedido);
         return await pedidoNuevo.save();
     }
 
-    async update(id, pedidoActualizado)
-    {
+    async update(id, pedidoActualizado) {
         this.validarIdIngresado(id);
         //const pedidoAGuardar = new this.model(pedidoActualizado);
-        return await this.model.findByIdAndUpdate(id, pedidoActualizado, { new: true});
+        return await this.model.findByIdAndUpdate(id, pedidoActualizado, { new: true });
     }
 
-    async delete(id)
-    {
+    async delete(id) {
         this.validarIdIngresado(id);
         return await this.model.findByIdAndDelete(id);
     }
 
-    async obtenerHistorialPedidos(id)
-    {
-        this.validarIdIngresado(id)
-        const pedidos = this.findAll();
-        return (await pedidos).filter(p => p.comprador.equals(id));
+    async obtenerHistorialPedidos(rol, id) {
+        this.validarIdIngresado(id);
+        let filtro = {};
+        if (rol == "COMPRADOR") {
+            filtro = {
+                comprador: id,
+            };
+        }
+        if (rol == "VENDEDOR") {
+            filtro = {
+                vendedor: id,
+            };
+        }
+        const orden = {
+            fechaCreacion: -1
+        };
+
+        const pedidos = await this.model.find(filtro)
+            .sort(orden)
+            .populate("comprador")
+            .populate("vendedor")
+            .populate("items.producto")
+            .populate("historialEstados.usuario")
+            .populate("direccionEntrega");
+
+        return pedidos.map(p => this.reconstruirPedido(p));
     }
 
-    validarIdIngresado(id)
-    {
-        if( !(mongoose.Types.ObjectId.isValid(id)) )
-        {
+    validarIdIngresado(id) {
+        if (!(mongoose.Types.ObjectId.isValid(id))) {
             throw new DomainValidationException("Se ha ingresado un id con formato inválido.");
         }
     }
@@ -62,8 +76,7 @@ export class PedidoRepository {
 
     reconstruirPedido(pedidoData) {
 
-        if( !pedidoData )
-        {
+        if (!pedidoData) {
             return null;
         }
 
@@ -79,7 +92,7 @@ export class PedidoRepository {
         );
 
         // Construimos cada item de pedido.
-        const itemsPedidos = pedidoData.items.map(itemData => 
+        const itemsPedidos = pedidoData.items.map(itemData =>
             new ItemPedido(
                 itemData.producto,
                 itemData.cantidad,
@@ -89,6 +102,7 @@ export class PedidoRepository {
 
         // Construimos pedido
         const pedido = new Pedido(
+            pedidoData.vendedor,
             pedidoData.comprador,
             pedidoData.moneda,
             direccionEntrega,
@@ -102,7 +116,7 @@ export class PedidoRepository {
         pedido.total = pedidoData.total;
 
         if (pedidoData.historialEstados && pedidoData.historialEstados.length > 0) {
-            pedido.historialEstados = pedidoData.historialEstados.map(historialData => 
+            pedido.historialEstados = pedidoData.historialEstados.map(historialData =>
                 new CambioEstadoPedido(
                     historialData.estadoPedido,
                     pedido,

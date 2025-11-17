@@ -40,7 +40,7 @@ const path = "/productos";
         });
 
         router.get(path, verifyToken, (req, res, next) => {
-            getController(ProductoController).findByIdVendedor(req, res, next);
+            getController(ProductoController).findByFilter(req, res, next);
         });
         router.get(path +"/:id", verifyToken, (req, res, next) => {
             getController(ProductoController).findById(req, res, next);

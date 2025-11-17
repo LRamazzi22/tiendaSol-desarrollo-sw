@@ -92,13 +92,13 @@ export class ProductoController {
     }
 
     // Antes lo mandabamos como path param, ahora lo haremos mediante query param
-    async findByIdVendedor(req, res, next) {
+    async findByFilter(req, res, next) {
         try {
             const idVendedor = req.query.idVendedor;
             const { page = 1, limit = 10 } = req.query;
             const filtros = req.query;
 
-            const productosPaginados = await this.productoService.findByIdVendedor(
+            const productosPaginados = await this.productoService.findByFilter(
                 idVendedor,
                 page,
                 limit,

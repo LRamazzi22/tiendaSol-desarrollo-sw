@@ -15,10 +15,10 @@ const mockRepo = {
     update: jest.fn(),
     findById: jest.fn(),
     deleteById: jest.fn(),
-    findByIdVendedor: jest.fn()
+    findByFilter: jest.fn()
 };
 
-mockRepo.findByIdVendedor.mockResolvedValue({
+mockRepo.findByFilter.mockResolvedValue({
     total: 1,
     page: 1,
     limit: 10,
@@ -40,7 +40,7 @@ app.delete("/productos/:id", (req, res, next) => productoController.eliminarProd
 app.delete("/productos/:id", (req, res, next) => productoController.eliminarProducto(req, res, next));
 app.patch("/productos/:id/stock", (req, res, next) => productoController.agregarStock(req, res, next));
 app.patch("/productos/categoria", (req, res, next) => productoController.agregarCategoria(req, res, next));
-app.get("/productos/:idVendedor", (req, res, next) => productoController.findByIdVendedor(req, res, next));
+app.get("/productos/:idVendedor", (req, res, next) => productoController.findByFilter(req, res, next));
 
 
 // Tests
@@ -128,7 +128,7 @@ describe("GET /productos/:idVendedor", () => {
             data: [{ titulo: "Producto1" }]
         };
 
-        mockRepo.findByIdVendedor.mockResolvedValue(productos);
+        mockRepo.findByFilter.mockResolvedValue(productos);
 
         const res = await request(app).get("/productos/64a0f3f6a0b5d");
 

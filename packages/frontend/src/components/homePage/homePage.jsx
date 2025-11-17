@@ -34,23 +34,65 @@ export default function HomePage() {
     navigate(`?${query.toString()}`);
   };
 
-  useEffect(() => {
-    setCargando(true);
-    const params = buildParamsFromQuery();
+  const construirMensajeSinResultados = () => {
+    const query = new URLSearchParams(location.search);
+    const mensajes = [];
 
-    getProductos(params)
-      .then(res => {
-        const productos = Array.isArray(res.data) ? res.data : res.data?.data || [];
-        setProductos(productos);
-        setPaginaActual(Number(res.page) || 1);
-        setTotalPaginas(Math.ceil(res.total / res.limit));
-      })
-      .catch(err => {
-        console.error('Error al traer productos', err);
-        setProductos([]);
-      })
-      .finally(() => setTimeout(() => setCargando(false), 300));
-  }, [location.search]);
+    // Verificar búsqueda por título
+    const titulo = query.get('titulo');
+    if (titulo) {
+      mensajes.push(`con el título "${titulo}"`);
+    }
+
+    // Verificar filtro por categoría
+    const categoria = query.get('categoria');
+    if (categoria) {
+      mensajes.push(`en la categoría "${categoria}"`);
+    }
+
+    // Verificar filtro por rango de precio
+    const minPrice = query.get('minPrice');
+    const maxPrice = query.get('maxPrice');
+    if (minPrice || maxPrice) {
+      if (minPrice && maxPrice) {
+        mensajes.push(`en el rango de precio $${minPrice} - $${maxPrice}`);
+      } else if (minPrice) {
+        mensajes.push(`con precio mínimo de $${minPrice}`);
+      } else if (maxPrice) {
+        mensajes.push(`con precio máximo de $${maxPrice}`);
+      }
+    }
+
+    // Verificar otros filtros
+    const descripcion = query.get('descripcion');
+    if (descripcion) {
+      mensajes.push(`con la descripción "${descripcion}"`);
+    }
+
+    if (mensajes.length === 0) {
+      return 'No se encontraron productos.';
+    }
+
+    return `No se encontraron productos ${mensajes.join(', ')}.`;
+  };
+
+  useEffect(() => {
+        setCargando(true);
+        const params = buildParamsFromQuery();
+
+        getProductos(params)
+          .then(res => {
+            const productos = Array.isArray(res.data) ? res.data : res.data?.data || [];
+            setProductos(productos);
+            setPaginaActual(Number(res.page) || 1);
+            setTotalPaginas(Math.ceil(res.total / res.limit));
+          })
+          .catch(err => {
+            console.error('Error al traer productos', err);
+            setProductos([]);
+          })
+          .finally(() => setTimeout(() => setCargando(false), 300));
+    }, [location.search]);
 
   return (
     <div className="home-container">
@@ -70,7 +112,7 @@ export default function HomePage() {
             {cargando ? (
               <ProductoSkeleton />
             ) : productos.length === 0 ? (
-            <p className="no-results">No se encontraron productos.</p>
+            <p className="no-results">{construirMensajeSinResultados()}</p>
             ) : (
             <>
          <div className="productos-grid">

@@ -13,6 +13,25 @@ export const useCart = () => {
 export const CarritoProvider = ({ children }) => {
     const [carrito, setCarrito] = useState([]);
 
+    const [ vendedorCheckout, setVendedorCheckout] = useState(null);
+
+    const setVendedor = (idVendedor) => {
+        setVendedorCheckout(idVendedor);
+    };
+
+    const carritoFiltrado = () => {
+        if( vendedorCheckout ) 
+        {
+            const productosPorVendedor = agruparPorVendedor();
+            const toRet = productosPorVendedor.filter(p => p.vendedorId === vendedorCheckout )
+            return toRet;
+        }
+        else
+        {
+            return agruparPorVendedor();
+        }
+    };
+
     const agregarAlCarrito = (producto, cantidad) => {
         setCarrito(prevCarrito => {
             const itemExistente = prevCarrito.find(item => item._id === producto._id);
@@ -117,7 +136,9 @@ export const CarritoProvider = ({ children }) => {
         obtenerVendedor,
         agruparPorVendedor,
         limpiarCarritoPorVendedor,
-        obtenerTotal
+        obtenerTotal,
+        carritoFiltrado,
+        setVendedor
     };
 
     return (

@@ -17,6 +17,9 @@ import CrearProducto from './components/producto/CrearProducto.jsx';
 import React from 'react';
 import { SessionContextProvider } from './components/context/SesionContext.jsx';
 import { ProtectedRoute } from './components/protectedRoute.jsx'; 
+import Checkout from './components/checkout/Checkout.jsx';
+import NotFoundPage from './components/NotFoundPage/NotFoundPage.jsx';
+import { NotificacionesProvider } from './components/context/NotificacionesContext.jsx';
 
 const theme = createTheme({
   palette: {
@@ -30,6 +33,7 @@ function App() {
       <CssBaseline />
       <BrowserRouter>
         <SessionContextProvider>
+          <NotificacionesProvider>
           <CarritoProvider>
             <div className="App">
               <Routes>
@@ -55,13 +59,13 @@ function App() {
                     </ProtectedRoute>
                   } />
                   
-                  <Route path="historial/:id" element={
+                  <Route path="historial" element={
                     <ProtectedRoute>
                       <Historial />
                     </ProtectedRoute>
                   } />
                   
-                  <Route path="perfil/:userId" element={
+                  <Route path="perfil" element={
                     <ProtectedRoute>
                       <MiPerfil />
                     </ProtectedRoute>
@@ -85,6 +89,14 @@ function App() {
                     </ProtectedRoute>
                   } />
                   
+                  <Route path="checkout" element={
+                    <ProtectedRoute>
+                      <Checkout/>
+                    </ProtectedRoute>} 
+                    />
+
+                  <Route path="*" element={<NotFoundPage />} />  
+
                   <Route path="notificaciones" element={
                     <ProtectedRoute>
                       <ListaNotificaciones />
@@ -94,7 +106,8 @@ function App() {
               </Routes>
             </div>
           </CarritoProvider>
-        </SessionContextProvider>
+          </NotificacionesProvider>
+        </SessionContextProvider>  
       </BrowserRouter>
     </ThemeProvider>
   );

@@ -29,8 +29,9 @@ export class ProductoRepository {
 
     async update(id, productoModificado) {
         this.validarIdIngresado(id);
-        const productoModified = new this.model(productoModificado);
-        return await this.model.findByIdAndUpdate(id, productoModified, { new: true });
+        return await this.model.findByIdAndUpdate(
+            id, { $set: productoModificado }, { new: true }
+        );
     }
 
     async delete(id) {
@@ -44,7 +45,7 @@ export class ProductoRepository {
         }
     }
 
-    async findByIdVendedor(idVendedor, page = 1, limit = 10, filtros) {
+    async findByFilter(idVendedor, page = 1, limit = 10, filtros) {
         const query = {};
 
         // 2. Solo si idVendedor existe, lo convierte y lo agrega al query
@@ -52,16 +53,12 @@ export class ProductoRepository {
             const vendedorID = new mongoose.Types.ObjectId(idVendedor);
             query.vendedor = vendedorID;
         }
-
-
         filtros = filtros || {};
-
-
 
         // Filtros dinámicos
         if (filtros.excluirId) {
-             query._id = { $ne: new mongoose.Types.ObjectId(filtros.excluirId) };
-}
+            query._id = { $ne: new mongoose.Types.ObjectId(filtros.excluirId) };
+        }
         if (filtros.titulo) {
             query.titulo = { $regex: filtros.titulo, $options: 'i' };
         }
@@ -75,42 +72,22 @@ export class ProductoRepository {
 
 
         }
-
-        /* if (filtros.categoria) {
+        if (filtros.categoria) {
             const nombres = Array.isArray(filtros.categoria) ?
                 filtros.categoria : [filtros.categoria];
 
-            const categorias = await CategoriaModel.find({ nombre: { $in: nombres } });
-            const categoriaIds = categorias.map(c => c._id);
+            const categoriaRepo = new CategoriaRepository();
 
-            if (!categoriaIds.length) {
-                return { total: 0, page: Number(page), limit: Number(limit), data: [] };
-            }
+            const categorias = await Promise.all(
+                nombres.map(nombre => categoriaRepo.findByNombre(nombre))
+            );
+
+            const categoriaIds = categorias
+                .filter(cat => cat !== null)
+                .map(cat => cat._id);
 
             query.categorias = { $in: categoriaIds };
         }
-
-        if (filtros.activo !== undefined) {
-            query.activo = filtros.activo;
-        } */
-
-           if (filtros.categoria) {
-    const nombres = Array.isArray(filtros.categoria)
-        ? filtros.categoria
-        : [filtros.categoria];
-
-    const categoriaRepo = new CategoriaRepository();
-
-    const categorias = await Promise.all(
-        nombres.map(nombre => categoriaRepo.findByNombre(nombre))
-    );
-
-    const categoriaIds = categorias
-        .filter(cat => cat !== null)
-        .map(cat => cat._id);
-
-    query.categorias = { $in: categoriaIds };
-}
 
 
         // Ordenamiento

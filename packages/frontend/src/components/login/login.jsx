@@ -8,10 +8,7 @@ import {
     Paper,
     InputAdornment,
     IconButton,
-    Checkbox,
-    FormControlLabel,
     Link,
-    Divider,
     Alert,
     CircularProgress
 } from "@mui/material";
@@ -19,9 +16,7 @@ import {
     Visibility,
     VisibilityOff,
     Email,
-    Lock,
-    Google,
-    Facebook
+    Lock
 } from "@mui/icons-material";
 
 import { login } from "../../api/usuarioApi";
@@ -33,33 +28,63 @@ export default function Login() {
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+    const [emailError, setEmailError] = useState("");
+    const [passwordError, setPasswordError] = useState("");
+    
     const navigate = useNavigate();
     const { iniciarSesion } = useSesion();
 
-       const handleLogin = async (e) => {
+    const validateEmail = (email) => {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return emailRegex.test(email);
+    };
+
+    const handleLogin = async (e) => {
         e.preventDefault();
         setError("");
+        setEmailError("");
+        setPasswordError("");
+        
+        // Validaciones
+        let hasError = false;
+
+        if (!email.trim()) {
+            setEmailError("El email es obligatorio");
+            hasError = true;
+        } else if (!validateEmail(email)) {
+            setEmailError("Ingresa un email válido");
+            hasError = true;
+        }
+
+        if (!password.trim()) {
+            setPasswordError("La contraseña es obligatoria");
+            hasError = true;
+        } else if (password.length < 6) {
+            setPasswordError("La contraseña debe tener al menos 6 caracteres");
+            hasError = true;
+        }
+
+        if (hasError) {
+            return;
+        }
+
         setLoading(true);
 
         try {
-            const resp = await login( email, password );
+            const resp = await login(email, password);
             console.log("Token recibido:", resp.token);
-            if (email && password) {
 
-
-                const exito = iniciarSesion(resp.token);
-                console.log("Inicio de sesión exitoso:", exito);
-                if (exito) {
-                    navigate("/productos")
-                } else {
-                    setError("Error al iniciar sesión");
-                }
+            const exito = iniciarSesion(resp.token);
+            console.log("Inicio de sesión exitoso:", exito);
+            
+            if (exito) {
+                navigate("/productos");
             } else {
-                setError("Por favor completa todos los campos");
+                setError("Error al iniciar sesión. Por favor, intenta de nuevo.");
             }
         } catch (err) {
-            setError("Email o contraseña incorrectos");
             console.error("Error en login:", err);
+            setError("Email o contraseña incorrectos");
         } finally {
             setLoading(false);
         }
@@ -135,13 +160,19 @@ export default function Login() {
                         variant="outlined"
                         placeholder="tu@email.com"
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        onChange={(e) => {
+                            setEmail(e.target.value);
+                            setEmailError("");
+                            setError("");
+                        }}
                         required
+                        error={!!emailError}
+                        helperText={emailError}
                         sx={{ mb: 2 }}
                         InputProps={{
                             startAdornment: (
                                 <InputAdornment position="start">
-                                    <Email color="primary" />
+                                    <Email color={emailError ? "error" : "primary"} />
                                 </InputAdornment>
                             ),
                         }}
@@ -155,13 +186,19 @@ export default function Login() {
                         variant="outlined"
                         placeholder="••••••••"
                         value={password}
-                        onChange={(e) => setPassword(e.target.value)}
+                        onChange={(e) => {
+                            setPassword(e.target.value);
+                            setPasswordError("");
+                            setError("");
+                        }}
                         required
+                        error={!!passwordError}
+                        helperText={passwordError}
                         sx={{ mb: 2 }}
                         InputProps={{
                             startAdornment: (
                                 <InputAdornment position="start">
-                                    <Lock color="primary" />
+                                    <Lock color={passwordError ? "error" : "primary"} />
                                 </InputAdornment>
                             ),
                             endAdornment: (
@@ -180,21 +217,10 @@ export default function Login() {
                     <Box
                         sx={{
                             display: "flex",
-                            justifyContent: "space-between",
-                            alignItems: "center",
+                            justifyContent: "flex-end",
                             mb: 2,
-                            flexWrap: "wrap",
-                            gap: 1,
                         }}
                     >
-                        <FormControlLabel
-                            control={<Checkbox size="small" />}
-                            label={
-                                <Typography variant="body2" color="text.secondary">
-                                    Recordarme
-                                </Typography>
-                            }
-                        />
                         <Link
                             href="#"
                             variant="body2"
@@ -227,6 +253,9 @@ export default function Login() {
                             "&:active": {
                                 transform: "translateY(0)",
                             },
+                            "&:disabled": {
+                                background: "linear-gradient(45deg, #a0a0a0 30%, #808080 90%)",
+                            }
                         }}
                     >
                         {loading ? (
@@ -240,7 +269,6 @@ export default function Login() {
                     </Button>
                 </Box>
 
-          
                 <Box sx={{ textAlign: "center", mt: 3 }}>
                     <Typography variant="body2" color="text.secondary">
                         ¿No tienes una cuenta?{" "}
