@@ -63,8 +63,8 @@ export default function Register() {
       return;
     }
 
-    if (!validateEmail(email)) {
-            setEmailError("Ingresa un email válido");
+    if (!validateEmail(form.email)) {
+            setError("Ingresa un email válido");
             return;
         }
 

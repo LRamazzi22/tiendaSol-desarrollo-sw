@@ -34,4 +34,14 @@ export class NotificacionController {
             next(err)
         }
     }
+
+    async eliminar(req, res, next) {
+        try {
+            const notificacion = req.params.id;
+            const result = await this.notificacionService.eliminarNotificacion(notificacion);
+            res.status(200).json(result)
+        } catch (err) {
+            next(err);
+        }
+    }
 }

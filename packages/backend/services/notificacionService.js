@@ -44,4 +44,8 @@ export class NotificacionService {
         };
         return await this.repo.save(payload);
     }
+
+    async eliminarNotificacion(notificacion) {
+        return await this.repo.eliminarNotificacion(notificacion)
+    }
 }

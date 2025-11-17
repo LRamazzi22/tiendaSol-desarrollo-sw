@@ -9,6 +9,7 @@ import { Typography } from "@mui/material";
 import { getImage } from '../api/mediaApi';
 import ProductoCardSkeleton from "../components/productoCard/productoCardSkeleton.jsx";
 import ProductoDetailSkeleton from "./productoDetailSkeleton.jsx";
+import { useSesion } from "../components/context/SesionContext.jsx";
 
 const ProductoDetail = () => {
   const { id } = useParams();
@@ -25,6 +26,8 @@ const ProductoDetail = () => {
   const [items, setItems] = useState(1);
 
   const { carrito, agregarAlCarrito } = useCart();
+  const { usuario } = useSesion();
+  const esVendedor = usuario?.tipo === 'VENDEDOR';
   const cantPagsProdsSug = Math.ceil(totalSugeridos / 4);
 
   useEffect(() => {
@@ -227,23 +230,25 @@ const ProductoDetail = () => {
           </div>
         </div>
 
-        <div className="comprar-container">
-          <ButtonGroup variant="outlined" aria-label="outlined button group">
-            <Button onClick={decrementarItems} disabled={items === 1}>-</Button>
-            <Button disabled>{items}</Button>
-            <Button
-              onClick={incrementarItems}
-              disabled={items >= producto.stock}
-            >
-              +
-            </Button>
-          </ButtonGroup>
-          {carrito.some(item => item._id === producto._id) ? (
-            <button className="en_carrito">En carrito.</button>
-          ) : (
-            <button className="comprar" onClick={comprar}>Añadir al carrito</button>
-          )}
-        </div>
+        {!esVendedor && (
+          <div className="comprar-container">
+            <ButtonGroup variant="outlined" aria-label="outlined button group">
+              <Button onClick={decrementarItems} disabled={items === 1}>-</Button>
+              <Button disabled>{items}</Button>
+              <Button
+                onClick={incrementarItems}
+                disabled={items >= producto.stock}
+              >
+                +
+              </Button>
+            </ButtonGroup>
+            {carrito.some(item => item._id === producto._id) ? (
+              <button className="en_carrito">En carrito.</button>
+            ) : (
+              <button className="comprar" onClick={comprar}>Añadir al carrito</button>
+            )}
+          </div>
+        )}
       </div>
 
       {sugeridos.length > 0 && (

@@ -30,4 +30,9 @@ export class NotificacionRepository {
             throw new DomainValidationException("Se ha ingresado un id con formato inválido.");
         }
     }
+
+    async eliminarNotificacion(notificacion) {
+        const notificacionBorrada = await this.model.findByIdAndDelete(notificacion);
+        return notificacionBorrada;
+    }
 }

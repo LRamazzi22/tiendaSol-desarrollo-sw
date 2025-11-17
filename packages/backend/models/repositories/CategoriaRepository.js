@@ -7,31 +7,10 @@ export class CategoriaRepository
     constructor()
     {
         this.model = CategoriaModel;
-        this.initializeData();
+    
     }
 
-    async initializeData() {
-        const cantCategorias = await this.model.countDocuments();
-        if( cantCategorias === 0 )
-        {
-            await this.save(new Categoria(
-                "Tecnología"
-            ));
-
-            await this.save(new Categoria(
-                "Deporte"
-            ));
-
-            await this.save(new Categoria(
-                "Hogar"
-            ));
-
-            await this.save(new Categoria(
-                "Alimentos"
-            ));
-        }
-    }
-
+    
     async findAll()
     {
         const categorias = await this.model.find();

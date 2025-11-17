@@ -1,18 +1,43 @@
 import React, { useState } from "react";
 import "./ListaNotificaciones.css";
-import { marcarNotificacionLeida } from "../../api/notificacionesApi.js";
+import { marcarNotificacionLeida, eliminarNotificacion } from "../../api/notificacionesApi.js";
 import { useNotificaciones } from "../context/NotificacionesContext.jsx";
-import { generarTituloDesdeMensaje } from "./TituloFactory.js"
+import { generarTituloDesdeMensaje } from "./TituloFactory.js";
 
 const ListaNotificaciones = () => {
     const [vistaActual, setVistaActual] = useState("noLeidas"); // "noLeidas" o "leidas"
     const { notificacionesLeidas, notificacionesNoLeidas, obtenerNotificaciones } = useNotificaciones();
 
-    const eliminar = (id) => {
-        // modal de confirmacion antes de eliminar una notificacion
-        if (!window.confirm("¿Eliminar esta notificación?")) return;
-        // TODO: Implementar llamada al backend para eliminar
-        console.log("Eliminar notificación:", id);
+    // --- NUEVOS ESTADOS PARA EL MODAL DE ELIMINAR ---
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [selectedId, setSelectedId] = useState(null);
+    const [isDeleting, setIsDeleting] = useState(false); // Para el estado de carga
+
+    // --- Esta función AHORA solo abre el modal ---
+    const openDeleteModal = (id) => {
+        setSelectedId(id);
+        setShowDeleteModal(true);
+    };
+
+    // --- Esta nueva función maneja la lógica de eliminación ---
+    const handleDeleteConfirm = async () => {
+        if (!selectedId || isDeleting) return;
+
+        setIsDeleting(true);
+        try {
+            await eliminarNotificacion(selectedId);
+            // Refrescar la lista de notificaciones
+            await obtenerNotificaciones(); 
+            // Cerrar el modal
+            setShowDeleteModal(false);
+            setSelectedId(null);
+        } catch (error) {
+            console.error("Error al eliminar la notificación:", error);
+            // Aquí podrías mostrar un modal de error
+            alert("No se pudo eliminar la notificación.");
+        } finally {
+            setIsDeleting(false);
+        }
     };
 
     const marcarLeida = async (id) => {
@@ -25,7 +50,6 @@ const ListaNotificaciones = () => {
         }
     };
 
-    // Determinar qué notificaciones mostrar según la vista actual
     const notificacionesMostradas = vistaActual === "noLeidas" 
         ? notificacionesNoLeidas 
         : notificacionesLeidas;
@@ -76,7 +100,6 @@ const ListaNotificaciones = () => {
                         </div>
 
                         <div className="notif-actions">
-                            {/* Solo mostrar botón de marcar como leída en vista de no leídas */}
                             {vistaActual === "noLeidas" && (
                                 <button
                                     className="btn btn-outline"
@@ -86,13 +109,50 @@ const ListaNotificaciones = () => {
                                     Marcar como leído
                                 </button>
                             )}
-                            <button className="btn btn-link" onClick={() => eliminar(n.id)}>
+                            
+                            {/* --- ONCLICK CORREGIDO --- 
+                                Antes tenías: onClick={eliminarNotificacion(n.id)}
+                                Eso ejecuta la función al renderizar.
+                                La forma correcta es con una función flecha.
+                            */}
+                            <button className="btn btn-link" onClick={() => openDeleteModal(n.id)}>
                                 Eliminar
                             </button>
                         </div>
                     </div>
                 ))}
             </div>
+
+            {/* --- NUEVO MODAL DE CONFIRMACIÓN --- */}
+            {showDeleteModal && (
+                <div className="modal-overlay" onClick={() => !isDeleting && setShowDeleteModal(false)}>
+                    <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                        <div className="modal-header">
+                            <i className="fa-solid fa-triangle-exclamation modal-icon-warning"></i>
+                            <h2>Confirmar Eliminación</h2>
+                        </div>
+                        <p className="modal-text">
+                            ¿Estás seguro de que deseas eliminar esta notificación? Esta acción no se puede deshacer.
+                        </p>
+                        <div className="modal-actions">
+                            <button
+                                className="modal-button modal-button-secondary"
+                                onClick={() => setShowDeleteModal(false)}
+                                disabled={isDeleting}
+                            >
+                                Cancelar
+                            </button>
+                            <button
+                                className="modal-button modal-button-danger"
+                                onClick={handleDeleteConfirm}
+                                disabled={isDeleting}
+                            >
+                                {isDeleting ? "Eliminando..." : "Sí, Eliminar"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

@@ -23,5 +23,10 @@ export default function notificacionesRoutes(getController) {
         getController(NotificacionController).crear(req, res, next)
     });
 
+    router.delete(path +"/:id", verifyToken, (req, res, next) => {
+        getController(NotificacionController).eliminar(req, res, next)
+    });
+    
+
     return router;
 }

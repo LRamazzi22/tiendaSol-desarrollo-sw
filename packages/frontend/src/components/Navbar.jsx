@@ -17,6 +17,7 @@ console.log("Usuario en Navbar:", usuario);
 const userId = usuario?.id || usuario?.sub;
 const userName = usuario?.nombre || usuario?.name || "Usuario";
 const esVendedor = tieneRol("VENDEDOR");
+const esComprador = tieneRol("COMPRADOR");
 
  const [busqueda, setBusqueda] = useState('');
 
@@ -105,13 +106,13 @@ const { carrito } = useCart();
       </div>
 
       <div className="navbar-right">
-        <NotificacionNav/>
-
+         <NotificacionNav/>
+        {esComprador &&(
         <Link to="/carrito" className="navbar-icon" aria-label="Carrito">
           <i className="fa-solid fa-cart-shopping"></i>
           <span className="cantidad_carrito">{carrito.length}</span> 
         </Link>
-        
+        )}
         
         <div className="user-menu-container" ref={menuRef}>
           <button 
