@@ -42,7 +42,7 @@
 .order-header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: flex-end;
     margin-bottom: 1rem;
     flex-wrap: wrap;
     gap: 10px

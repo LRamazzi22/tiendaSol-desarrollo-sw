@@ -22,8 +22,7 @@ export class PedidoController {
 
     async modificarEstadoPedido(req, res, next) {
         try {
-            console.log(req.params);
-            console.log(req.body);
+
             const pedidoModificado = await this.pedidoService.modificarEstadoPedido(req.params.id, req.body.motivo, req.params.estadoNuevo, req.body.usuarioId);
 
             if (pedidoModificado === null) {
