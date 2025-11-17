@@ -2,18 +2,18 @@
 import { useParams } from 'react-router-dom';
 import HistorialDePedidosVendedor from './HistorialDePedidosVendedor';
 import HistorialDePedidosComprador from './HistorialDePedidosComprador';
-import { pedidosMock } from './mockData/pedidosMocked.js'; // Ajusta la ruta
 import {useSesion} from "./context/SesionContext.jsx";
 
 function Historial() {
-  const { id } = useParams();
+ 
   const { usuario } = useSesion();
-  
-  // verificar el rolm(aca esta con los mocks)
+
+   const id = usuario?.id || usuario?.sub;
+ 
   const esComprador = usuario.tipo === 'COMPRADOR' && usuario.id === id;
   const esVendedor = usuario.tipo === 'VENDEDOR' && usuario.id === id;
+ 
   
-  // validacion de roles
   if (!esComprador && !esVendedor) {
     return (
       <div style={{ padding: '20px', textAlign: 'center' }}>

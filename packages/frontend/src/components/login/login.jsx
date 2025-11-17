@@ -187,14 +187,6 @@ export default function Login() {
                             gap: 1,
                         }}
                     >
-                        <FormControlLabel
-                            control={<Checkbox size="small" />}
-                            label={
-                                <Typography variant="body2" color="text.secondary">
-                                    Recordarme
-                                </Typography>
-                            }
-                        />
                         <Link
                             href="#"
                             variant="body2"

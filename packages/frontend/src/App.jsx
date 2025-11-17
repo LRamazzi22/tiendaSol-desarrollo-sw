@@ -59,13 +59,13 @@ function App() {
                     </ProtectedRoute>
                   } />
                   
-                  <Route path="historial/:id" element={
+                  <Route path="historial" element={
                     <ProtectedRoute>
                       <Historial />
                     </ProtectedRoute>
                   } />
                   
-                  <Route path="perfil/:userId" element={
+                  <Route path="perfil" element={
                     <ProtectedRoute>
                       <MiPerfil />
                     </ProtectedRoute>

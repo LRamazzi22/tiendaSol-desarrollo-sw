@@ -38,7 +38,6 @@ export const fetchNotificaciones = async(userid, leidas) => {
     try {
         const response = await apiClient.get('/notificaciones', {
             params: {
-                user: userid,
                 leidas: leidas
             }
         });

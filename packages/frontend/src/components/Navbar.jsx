@@ -57,7 +57,7 @@ const { carrito } = useCart();
   };
 
   const irAMisPedidos = () => {
-    navigate(`/historial/${userId}`);
+    navigate(`/historial`);
     setMenuAbierto(false);
   };
 
@@ -66,7 +66,7 @@ const { carrito } = useCart();
     setMenuAbierto(false);
   };
 
-  const irAMiPerfil = () => { navigate(`/perfil/${userId}`); setMenuAbierto(false); };
+  const irAMiPerfil = () => { navigate(`/perfil`); setMenuAbierto(false); };
 
   const irACrearProducto = () => {
     navigate("/crear-producto");
