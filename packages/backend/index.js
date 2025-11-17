@@ -2,10 +2,10 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import routes from "./routes/routes.js"
-import { ErrorHandler } from "./middleware/ErrorHandler.js";
+import { ErrorHandler } from "./middleware/errorHandler.js";
 import dotenv from "dotenv"
 import { Server } from "./server.js"
-import { UsuarioRepository } from "./models/repositories/UsuarioRepository.js";
+import { UsuarioRepository } from "./models/repositories/usuarioRepository.js";
 import { PedidoRepository } from "./models/repositories/PedidoRepository.js";
 import { ProductoRepository } from "./models/repositories/productoRepository.js";
 import { CategoriaRepository } from "./models/repositories/CategoriaRepository.js";
