@@ -9,9 +9,7 @@ export default function ProductoCard({ producto }) {
   const navigate = useNavigate();
   
   // getImage devuelve un STRING con la URL completa
-  const imagen = producto.fotos?.[0] 
-    ? getImage(producto.fotos[0])  // Convierte "/media/camisetaBulls.jpg" → "http://localhost:3001/media/camisetaBulls.jpg"
-    : getImage('camisetaLakers.jpg'); // Imagen por defecto
+  const imagen = getImage(producto.fotos[0]) 
 
   
   const { usuario } = useSesion();

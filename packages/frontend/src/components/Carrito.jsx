@@ -15,7 +15,8 @@ const Carrito = () => {
         limpiarCarritoPorVendedor,
         agruparPorVendedor,
         obtenerTotal,
-        setVendedor
+        setVendedor,
+        convertirValor
     } = useCart();
 
     const [showWarning, setShowWarning] = useState(false);

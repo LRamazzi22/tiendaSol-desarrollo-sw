@@ -14,6 +14,8 @@ export const CarritoProvider = ({ children }) => {
     const [carrito, setCarrito] = useState([]);
 
     const [ vendedorCheckout, setVendedorCheckout] = useState(null);
+    const [valorDolar, setValorDolar] = useState(1400);
+    const [valorReal, setValorReal] = useState(264);
 
     const setVendedor = (idVendedor) => {
         setVendedorCheckout(idVendedor);
@@ -85,6 +87,21 @@ export const CarritoProvider = ({ children }) => {
         });
     };
 
+    const convertirValor = (producto) => {
+        if( producto.moneda === "PESO_ARG" )
+        {
+            return producto.precio;
+        }
+        if( producto.moneda === "DOLAR_USA" )
+        {
+            return producto.precio*valorDolar;
+        }
+        if( producto.moneda === "REAL")
+        {
+            return producto.precio*valorReal;
+        }
+  }
+
     const agruparPorVendedor = () => {
         const grupos = {};
         
@@ -102,7 +119,7 @@ export const CarritoProvider = ({ children }) => {
             }
             
             grupos[vendedorId].productos.push(producto);
-            grupos[vendedorId].subtotal += producto.precio * producto.cantidad;
+            grupos[vendedorId].subtotal += convertirValor(producto) * producto.cantidad;
         });
         
         return Object.values(grupos);
@@ -123,7 +140,7 @@ export const CarritoProvider = ({ children }) => {
     };
 
     const obtenerTotal = () => {
-        return carrito.reduce((total, producto) => total + producto.precio * producto.cantidad, 0);
+        return carrito.reduce((total, producto) => total + convertirValor(producto) * producto.cantidad, 0);
     };
 
     const value = {
@@ -138,6 +155,7 @@ export const CarritoProvider = ({ children }) => {
         limpiarCarritoPorVendedor,
         obtenerTotal,
         carritoFiltrado,
+        convertirValor,
         setVendedor
     };
 

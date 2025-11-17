@@ -27,10 +27,15 @@ const ProductoDetail = () => {
   // verificamos que el usuario sea dueño del producto
   const { usuario } = useSesion();
   const userId = usuario?.id || usuario?.sub;
+  const [imagenActual, setImagenActual] = useState(0);
+  const [items, setItems] = useState(1);
+
+  const { carrito, agregarAlCarrito } = useCart();
+  const esVendedor = usuario?.tipo === 'VENDEDOR';
+  const cantPagsProdsSug = Math.ceil(totalSugeridos / 4);
 
   const navigate = useNavigate();
  
-  const [imagenActual, setImagenActual] = useState(0);
   useEffect(() => {
       setLoadingProducto(true);
       setLoadingSugeridos(true);
@@ -38,6 +43,7 @@ const ProductoDetail = () => {
       setProducto(null);
       setSugeridos([]);
       setPagina(1);
+      setItems(1);
 
       const cargarProductoPrincipal = async () => {
         try {
@@ -60,43 +66,6 @@ const ProductoDetail = () => {
       
       cargarProductoPrincipal();
     }, [id]); 
-  const [imagenActual, setImagenActual] = useState(0);
-  const [items, setItems] = useState(1);
-
-  const { carrito, agregarAlCarrito } = useCart();
-  const { usuario } = useSesion();
-  const esVendedor = usuario?.tipo === 'VENDEDOR';
-  const cantPagsProdsSug = Math.ceil(totalSugeridos / 4);
-
-  useEffect(() => {
-    setLoadingProducto(true);
-    setLoadingSugeridos(true);
-    setError(null);
-    setProducto(null);
-    setSugeridos([]);
-    setPagina(1);
-    setItems(1);
-
-    const cargarProductoPrincipal = async () => {
-      try {
-        const data = await fetchOneProducto(id);
-        if (!data) {
-          setError("Producto no encontrado");
-          return;
-        }
-        data.fotos = data.fotos.map(path => getImage(path));
-        setProducto(data);
-        setImagenActual(0);
-      } catch (err) {
-        console.error("Error cargando producto:", err);
-        setError("No se pudo cargar el producto.");
-      } finally {
-        setLoadingProducto(false);
-      }
-    };
-
-    cargarProductoPrincipal();
-  }, [id]);
 
   useEffect(() => {
     if (!producto) return;
@@ -273,23 +242,8 @@ const ProductoDetail = () => {
           </div>
         </div>
 
-        <div className="comprar-container">
-          <ButtonGroup variant="outlined" aria-label="outlined button group">
-            <Button onClick={decrementarItems} disabled={items === 1}>-</Button>
-            <Button disabled>{items}</Button>
-            <Button onClick={incrementarItems}>+</Button>
-          </ButtonGroup>
-          {productoPropio && (
-            <button className="editar" onClick={handleEdit}> 
-              Editar Producto 
-            </button>
-          )}
-          {carrito.some(item => item._id === producto._id) ? (
-            <button className="en_carrito">En carrito.</button>
-          ) : (
-            <button className="comprar" onClick={comprar}>Añadir al carrito</button>
-          )}
-        </div>
+
+        
         {!esVendedor && (
           <div className="comprar-container">
             <ButtonGroup variant="outlined" aria-label="outlined button group">
@@ -302,6 +256,7 @@ const ProductoDetail = () => {
                 +
               </Button>
             </ButtonGroup>
+            
             {carrito.some(item => item._id === producto._id) ? (
               <button className="en_carrito">En carrito.</button>
             ) : (
@@ -309,7 +264,17 @@ const ProductoDetail = () => {
             )}
           </div>
         )}
+
+      {productoPropio && (
+        <div className="editar-container"> 
+            <button className="editar" onClick={handleEdit}> 
+              Editar Producto 
+            </button>
+        </div>
+        )}
       </div>
+
+      
 
       {sugeridos.length > 0 && (
         <div className="carousel-container sugeridos-section">

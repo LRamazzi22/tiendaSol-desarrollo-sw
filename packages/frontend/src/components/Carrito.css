@@ -92,12 +92,13 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
-.imagen_producto_carrito {
+.carrito_container .productos_en_carrito .producto_carrito .imagen_producto_carrito {
     width: 100px;
     height: 100px;
     object-fit: cover;
     border-radius: 6px;
     flex-shrink: 0;
+    max-width: none; 
 }
 
 .info_y_eliminar {

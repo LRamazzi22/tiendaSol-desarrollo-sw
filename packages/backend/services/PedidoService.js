@@ -38,7 +38,7 @@ export class PedidoService {
                 motivo: h.motivo,
                 fecha: h.fecha
             })),
-            total: pedido.calcularTotal()
+            total: pedido.total
         }
     }
 
@@ -99,20 +99,19 @@ export class PedidoService {
         );
 
         const itemsPedidos = await Promise.all(
-            data.items.map(async({ idProducto, cantidad }) => {
+            data.items.map(async({ idProducto, cantidad, precioActual }) => {
                 const producto = await validarProductoEncontrado(idProducto, this.productoRepository);
                 if (!producto.estaDisponible(cantidad)) {
                     throw new ServicesValidationException(`El producto ${producto.titulo} no tiene stock suficiente.`);
                 }
                 producto.reducirStock(cantidad);
                 await this.productoRepository.update(producto._id, producto);
-                return new ItemPedido(producto, cantidad, producto.precio);
+                return new ItemPedido(producto, cantidad, precioActual);
             }));
 
         const pedidoNuevo = new Pedido(vendedor, comprador, Moneda[data.monedaCodigo], direccionEntrega, itemsPedidos);
         pedidoNuevo.nuevoPedido() // se completan atributos para la creación de un nuevo pedido.
         pedidoNuevo.calcularTotal(); // calculamos el pedido antes de guardarlo
-
 
         const pedidoMapeado = PedidoMapper.toPersitance(pedidoNuevo); // antes de persistirlo, lo mapeamos a un formato persistente
 

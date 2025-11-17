@@ -270,10 +270,14 @@ body {
     background-color: #4a7090;
 }
 
-.editar{
-    background-color: #D32F2F;
+.editar {
+  background-color: #f39c12;
+  color: #fff;
 }
 
+.editar:hover {
+  background-color: #a86d0c;
+}
 .en_carrito {
     background-color: #28a745;
     cursor: default;
@@ -357,6 +361,12 @@ body {
 
 .modal-button:hover {
     background-color: #0056b3;
+}
+
+.editar-container {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 24px 20px;      
 }
 
 /* === RESPONSIVE === */

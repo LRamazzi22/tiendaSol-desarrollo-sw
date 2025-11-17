@@ -49,7 +49,7 @@ export class Pedido {
     }
 
     calcularTotal() {
-        return this.items.reduce((acumulador, item) => acumulador + item.subTotal(), 0);
+        return this.total = this.items.reduce((acumulador, item) => acumulador + item.subTotal(), 0);
     }
 
     //agregar validaciones de estado, el estado no tiene que ser una lista. 

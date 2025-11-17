@@ -347,7 +347,7 @@ const HistorialDePedidosVendedor = () => {
               <h2>Confirmar Pedido</h2>
             </div>
             <p className="modal-text">
-              ¿Deseas confirmar este pedido? El cliente será notificado y el stock se reducirá.
+              ¿Deseas confirmar este pedido? El cliente será notificado.
             </p>
             
             <div className="modal-form">

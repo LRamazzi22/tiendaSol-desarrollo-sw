@@ -48,13 +48,15 @@ const Checkout = () => {
   const { 
           carritoFiltrado,
           limpiarCarritoPorVendedor,
-          vendedorCheckout
+          convertirValor
   } = useCart();
 
   const [productosFinal, setProductosFinal] = useState([]);
 
   // Verificamos que haya entrado desde el carrito
   const calcularTotalCheckout = () => {
+    console.log("CÓMO SE VE VALOR PRODUCTOS FINAL")
+    console.log(productosFinal);
     const precios = productosFinal.map(p => p.subtotal);
     return precios.reduce((acumulador, valorActual) => { return acumulador + valorActual}, 0);
   }
@@ -129,6 +131,7 @@ const Checkout = () => {
         {
           const items = productosPorVendedor.productos.map(p => ({
             idProducto: p._id,
+            precioActual: convertirValor(p), 
             cantidad: p.cantidad
           }) );
 
@@ -169,6 +172,12 @@ const Checkout = () => {
     }
   }
 
+  const calcularSubtotal = (producto) => {
+    return producto.cantidad * convertirValor(producto);
+  }
+
+  
+
   const handleSubmit = (e) => {
       e.preventDefault(); 
       enviarMensajeConfirmacion(); 
@@ -204,10 +213,10 @@ const Checkout = () => {
                                       </div>
                                       <div className="precio">
                                         <p className="precio_final">
-                                          ${(producto.precio * producto.cantidad).toLocaleString('es-AR')}
+                                          ${(calcularSubtotal(producto)).toLocaleString('es-AR')}
                                         </p>
                                         <p className="precio_unitario">
-                                          (${producto.precio.toFixed(2).toLocaleString('es-AR')} c/u)
+                                          (${producto.moneda} ${producto.precio.toFixed(2).toLocaleString('es-AR')} c/u (precios convertidos a peso))
                                         </p>
                                       </div>
                                     </div>
@@ -263,13 +272,19 @@ const Checkout = () => {
                 <label>
                   Departamento
                 </label>
-                <input className="input_departamento"
-                  type="number"
-                  min="0"
+                <input 
+                  className="input_departamento"
+                  type="text"
                   id="departamento"
                   value={departamento}
-                  onChange={(e) => setDepartamento(e.target.value)}
-                  placeholder="1"
+                  onChange={(e) => {
+                    const valor = e.target.value.toUpperCase();
+                    if (/^\d*[A-Z]?$/.test(valor)) {
+                      setDepartamento(valor);
+                    }
+                  }}
+                  placeholder="1A"
+                  maxLength="4" 
                 />
               </div>
 
