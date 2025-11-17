@@ -11,7 +11,7 @@ export class UsuarioController {
         try {
             const { email, password, nombre, tipo, telefono} = req.body;
 
-            console.log("Datos recibidos en el controlador:", req.body);
+            //console.log("Datos recibidos en el controlador:", req.body);
 
             if (!email || !password || !nombre || !tipo || !telefono) {
                 return res.status(400).json({ err: "Faltan datos obligatorios" });

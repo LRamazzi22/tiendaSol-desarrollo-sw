@@ -216,7 +216,7 @@ const Checkout = () => {
                                           ${(calcularSubtotal(producto)).toLocaleString('es-AR')}
                                         </p>
                                         <p className="precio_unitario">
-                                          (${producto.moneda} ${producto.precio.toFixed(2).toLocaleString('es-AR')} c/u (precios convertidos a peso))
+                                          (${producto.moneda} ${producto.precio.toFixed(2).toLocaleString('es-AR')} c/u (precios convertidos a pesos argentinos))
                                         </p>
                                       </div>
                                     </div>

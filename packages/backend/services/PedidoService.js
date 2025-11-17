@@ -69,10 +69,10 @@ export class PedidoService {
 
     // Creación de pedido -> Completado -> falta persisitir notificacion
     async crearPedido(data) {
-        console.log("id producto: ", data.items[0].idProducto);
+        //console.log("id producto: ", data.items[0].idProducto);
 
         const comprador = await validarUsuarioEncontrado(data.compradorId, this.usuarioRepository);
-        console.log("Comprador encontrado: ", comprador);
+        //console.log("Comprador encontrado: ", comprador);
         const producto = await this.productoRepository.findById(data.items[0].idProducto);
         const vendedorId = producto.vendedor;
         const vendedor = await this.usuarioRepository.findById(vendedorId)
@@ -137,9 +137,9 @@ export class PedidoService {
 
     async modificarEstadoPedido(pedidoId, motivo, nuevoEstado, usuarioId) {
         const usuario = await validarUsuarioEncontrado(usuarioId, this.usuarioRepository);
-        console.log("Usuario que modifica el estado del pedido: ", usuario);
+        //console.log("Usuario que modifica el estado del pedido: ", usuario);
         const pedido = await this.validarPedidoEncontrado(pedidoId);
-        console.log("Pedido encontrado: ", pedido);
+        //console.log("Pedido encontrado: ", pedido);
 
         if (pedido.estado === nuevoEstado) {
             throw new ServicesValidationException(`El pedido ya está en estado ${nuevoEstado}.`);
@@ -157,9 +157,9 @@ export class PedidoService {
                 if (nuevoEstado === EstadoPedido.ENVIADO || nuevoEstado === EstadoPedido.CANCELADO || nuevoEstado === EstadoPedido.CONFIRMADO) {
 
                     const pedidoActualizado = await this.pedidoRepository.findById(pedido.id);
-                    console.log("Pedido actualizado para notificacion: ", pedidoActualizado);
+                    //console.log("Pedido actualizado para notificacion: ", pedidoActualizado);
                     const notificacion = this.factoryNotificacion.crearSegunPedido(pedidoActualizado);
-                    console.log("Notificacion creada: ", notificacion);
+                    //console.log("Notificacion creada: ", notificacion);
 
                     try {
                         await this.notificacionService.crear(notificacion);

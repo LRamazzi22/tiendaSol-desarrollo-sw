@@ -32,7 +32,7 @@ export class ProductoController {
                 categorias: JSON.parse(req.body.categorias || '[]'),
                 archivos: req.files // Multer pone los archivos aquí
             };
-            console.log(data.categorias);
+            //console.log(data.categorias);
             const producto = await this.productoService.crearProducto(data);
             res.status(201).json(producto);
         } catch (error) {
@@ -56,8 +56,8 @@ export class ProductoController {
 
     async modificarStock(req, res, next) {
         try {
-                        console.log("Estoy en el controller");
-            console.log(req.body.nuevoStock);
+            //console.log("Estoy en el controller");
+            //console.log(req.body.nuevoStock);
             const productoModificado = await this.productoService.modificarStock(req.params.id, req.body.nuevoStock);
 
             if (productoModificado === null) {

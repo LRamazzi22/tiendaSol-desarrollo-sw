@@ -5,6 +5,7 @@ import { validarProductoEncontrado } from "./funciones.js";
 import { NotFoundError } from "../errors/NotFoundError.js";
 import { UsuarioModel } from "../models/schemas/usuarioSchema.js";
 import { ServicesValidationException } from "../errors/ServicesValidationException.js"
+import { Categoria } from "../models/domain/productos/categoria.js";
 import fs from 'fs/promises';
 import path from 'path';
 
@@ -117,8 +118,6 @@ export class ProductoService {
     }
 
     async modificarDatos(idProducto, nuevoTitulo, nuevaDescripcion, nuevoPrecio){ // Quizá a futuro sea conveniente agregar una validacion del usuario que lo hace
-        
-        console.log(idProducto);
         const producto = await validarProductoEncontrado(idProducto, this.productoRepository);
 
         if( nuevoTitulo )
@@ -135,11 +134,9 @@ export class ProductoService {
         {
             producto.definirNuevoPrecio(nuevoPrecio);
         }
-        console.log("llegue hasta acá papi")
-        console.log(producto);
+
         await this.productoRepository.update(producto._id, producto);
-        console.log("antes de devolver");
-        console.log(producto);
+
         return producto;
     }
 
@@ -154,6 +151,7 @@ export class ProductoService {
             throw new NotFoundError("No se ha encontrado la categoría.")
         }
 
+        console.log(categoria);
         producto.agregarCategoria(categoria);
 
         await this.productoRepository.update(producto._id, producto);
@@ -163,23 +161,16 @@ export class ProductoService {
 
     async eliminarCategoria(idProducto, categoriaNombre)
     {
-        console.log("HOLA ESTAMOS EN SERVICE")
-        console.log(categoriaNombre)
-
         const producto = await validarProductoEncontrado(idProducto, this.productoRepository);
-        console.log(producto.categorias);
 
         const categoria = await this.categoriaRepository.findByNombre(categoriaNombre);
 
-        console.log(categoria);
         if( !categoria )
         {
             throw new NotFoundError("No se ha encontrado la categoría.")
         }
 
-        producto.eliminarCategoriaProduct(categoria.nombre);
-
-        console.log(producto.categorias);
+        producto.eliminarCategoriaProduct(categoria);
 
         await this.productoRepository.update(producto._id, producto);
 
@@ -235,8 +226,6 @@ export class ProductoService {
 
         const nombreImagen = nombreImagenRecibida.split('/').pop(); 
 
-        console.log(`Intentando borrar: ${nombreImagen}`);
-
         const existe = producto.fotos.includes(nombreImagen)
 
         if (!existe) {
@@ -248,7 +237,6 @@ export class ProductoService {
         try {
             const rutaFisica = path.join(this.mediaPath, nombreImagen);
             await fs.unlink(rutaFisica);
-            console.log(`Archivo eliminado del disco: ${nombreImagen}`);
         } catch (error) {
             console.warn(`No se pudo borrar el archivo físico ${nombreImagen}:`, error.message);
         }

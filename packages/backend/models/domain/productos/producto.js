@@ -43,11 +43,7 @@ export class Producto {
     }
     
     eliminarCategoriaProduct(categoriaNombre) {
-        console.log("////////////")
-        console.log(categoriaNombre);
-        console.log(this.categorias);
       this.categorias = this.categorias.filter(c => c.nombre !== categoriaNombre);
-      console.log(this.categorias);
     }
 
 
