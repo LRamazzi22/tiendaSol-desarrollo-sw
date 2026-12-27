@@ -1,3 +1,11 @@
+# Tienda Sol
+
+E-commerce donde los vendedores publican productos y los compradores los buscan, arman un carrito y hacen pedidos. Incluye registro e inicio de sesión, historial de pedidos y notificaciones.
+
+**Tecnologías:** React, Material UI, Node.js, Express, MongoDB, JWT, Jest y Cypress.
+
+Trabajo grupal de la UTN FRBA.
+
 link de la pagina: https://grupo2-tiendasol.netlify.app/
 
 el backend esta desplegado en render y el front en netlify (tarda 1 min aprox en redesplegarse si estuvo inactivo)
